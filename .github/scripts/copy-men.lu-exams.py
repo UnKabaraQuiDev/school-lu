@@ -6,1780 +6,981 @@ import argparse
 import re
 import shutil
 import subprocess
-from collections import defaultdict
+import sys
+import unicodedata
 from pathlib import Path
 
 
-# ============================================================
-# Configuration
-# ============================================================
+YEARS = range(2019, 2027)
 
-SECTIONS = [
-    "CA",
-    "CB",
-    "CC",
-    "CD",
-    "CE",
-    "CF",
-    "CG",
-    "CI",
-    "GACV",
-    "GCC",
-    "GCG",
-    "GED",
-    "GIG",
-    "GIN",
-    "GSE",
-    "GSH",
-    "GSI",
-    "GSN",
-    "GSO",
-]
+# Organisation metadata. These are NEVER subjects.
+ORGANISATIONS = {
+    "ESG",
+    "ESC",
+}
 
-GIT_DIR = Path(
-    subprocess.check_output(
-        [
-            "git",
-            "-C",
-            str(Path(__file__).resolve().parent),
-            "rev-parse",
-            "--show-toplevel",
-        ],
-        text=True,
-    ).strip()
-)
+SEASON_SUMMER = {
+    "MAI",
+    "JUIN",
+}
 
-DOWNLOADS_DIR = (
-    GIT_DIR
+SEASON_SEPTEMBER = {
+    "SEPT",
+    "SEPTEMBRE",
+    "AUTOMNE",
+}
+
+RETRY_REPECHAGE = {
+    "REPECHAGE",
+    "REPÊCHAGE",
+}
+
+RETRY_AJOURNEMENT = {
+    "AJOURNEMENT",
+}
+
+TYPE_ENONCE = {
+    "ENONCE",
+    "ÉNONCÉ",
+}
+
+TYPE_CORRIGE = {
+    "CORRIGE",
+    "CORRIGÉ",
+}
+
+TYPE_ORAL = {
+    "ORAL",
+}
+
+TYPE_DATA = {
+    "DATA",
+}
+
+LANGUAGE_SUFFIXES = {
+    "VF": "FR",
+    "VD": "DE",
+}
+
+
+def get_root_dir() -> Path:
+    """Get the git repository root from this script's location."""
+    script_dir = Path(__file__).resolve().parent
+
+    try:
+        return Path(
+            subprocess.check_output(
+                [
+                    "git",
+                    "-C",
+                    str(script_dir),
+                    "rev-parse",
+                    "--show-toplevel",
+                ],
+                text=True,
+            ).strip()
+        )
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(
+            f"{script_dir} is not inside a git repository"
+        ) from exc
+
+
+ROOT_DIR = get_root_dir()
+
+EXAM_DIR = ROOT_DIR / "exams"
+
+INPUT_DIR = (
+    ROOT_DIR
     / "men.lu"
     / "downloads"
+    / "ESG"
 )
 
-EXAMS_DIR = (
-    GIT_DIR
-    / "exams"
-)
-
-INVALID_DIR = (
-    EXAMS_DIR
-    / ".invalid"
-)
-
-
-# ============================================================
-# Destination filename pattern
-# ============================================================
-
-FILENAME_PATTERN = re.compile(
-    r"""
-    ^
-    (?P<prefix>.+?)
-    _
-    (?P<year>\d{4})
-    _
-    (?P<season>[A-Z]+)
-    (?P<retry>_REP)?
-    (?:
-        _
-        (?P<name>.+?)
-    )?
-    _
-    (?P<type>DATA|CORRIGE|ENONCE|ORAL)
-    \.(?P<extension>pdf|zip)
-    $
-    """,
-    re.IGNORECASE | re.VERBOSE,
-)
-
-
-# ============================================================
-# General helpers
-# ============================================================
+INVALID_DIR = EXAM_DIR / ".invalid"
 
 
 def normalize_text(value: str) -> str:
-    value = value.replace("\u00a0", " ")
+    """
+    Normalize text for comparisons.
+
+    Accents are removed and the result is uppercase.
+    """
+    value = unicodedata.normalize("NFD", value)
+
+    value = "".join(
+        char
+        for char in value
+        if unicodedata.category(char) != "Mn"
+    )
+
+    return value.upper()
+
+
+def output_text(value: str) -> str:
+    """
+    Normalize text for output.
+
+    Removes accents and converts everything to uppercase.
+    """
+    value = normalize_text(value)
+
     value = re.sub(r"\s+", " ", value)
-    return value.strip()
+    value = value.strip()
+
+    return value
 
 
-def normalize_for_matching(value: str) -> str:
-    value = value.lower()
-
-    replacements = {
-        "ê": "e",
-        "é": "e",
-        "è": "e",
-        "ë": "e",
-    }
-
-    for old, new in replacements.items():
-        value = value.replace(old, new)
-
-    return normalize_text(value)
-
-
-# ============================================================
-# Section helpers
-# ============================================================
-
-SECTION_NAMES = sorted(
-    SECTIONS,
-    key=len,
-    reverse=True,
-)
-
-
-def is_section_token(token: str) -> bool:
-    return normalize_text(token).upper() in SECTIONS
-
-
-def split_sectionish_token(
-    token: str,
-) -> tuple[str, list[str]]:
+def clean_subject(value: str) -> str:
     """
-    Split a token into non-section text and section codes.
+    Remove the parenthesized translation from a subject.
 
-    Examples:
-
-        CB-4LANG
-            -> ("4LANG", ["CB"])
-
-        CB-CI
-            -> ("", ["CB", "CI"])
-
-        GA3D-GSN-GSO
-            -> ("", ["GA3D", "GSN", "GSO"])
-
-        4LANG
-            -> ("4LANG", [])
+    ALLEM (Allemand) -> ALLEM
+    FRANC (Français) -> FRANC
     """
-
-    parts = [
-        normalize_text(part)
-        for part in re.split(r"[-,;]", token)
-        if normalize_text(part)
-    ]
-
-    if not parts:
-        return "", []
-
-    section_parts = [
-        part
-        for part in parts
-        if is_section_token(part)
-    ]
-
-    non_section_parts = [
-        part
-        for part in parts
-        if not is_section_token(part)
-    ]
-
-    return (
-        "-".join(non_section_parts),
-        section_parts,
-    )
-
-
-def is_sectionish_token(
-    token: str,
-) -> bool:
-    """
-    Return True if the complete token consists only of known
-    section codes.
-    """
-
-    token = normalize_text(token)
-
-    parts = [
-        normalize_text(part)
-        for part in re.split(r"[-,;]", token)
-        if normalize_text(part)
-    ]
-
-    if not parts:
-        return False
-
-    return all(
-        is_section_token(part)
-        for part in parts
-    )
-
-
-def contains_section_metadata(
-    value: str,
-) -> bool:
-    """
-    Check whether a value contains at least one known section.
-    """
-
-    upper = value.upper()
-
-    for section in SECTION_NAMES:
-        if re.search(
-            rf"(?<![A-Z0-9]){re.escape(section)}"
-            rf"(?![A-Z0-9])",
-            upper,
-        ):
-            return True
-
-    return False
-
-
-def remove_trailing_section_metadata(
-    prefix: str,
-) -> str:
-    """
-    Remove section metadata from the RIGHT side of a prefix.
-
-    Examples:
-
-        FRANC_CB_CC_CD_CE_CF_CG
-            -> FRANC
-
-        ANGLA_CB-CI
-            -> ANGLA
-
-        LATIN_CA_CB_CC_CD_CE_CF_CG_CI
-            -> LATIN
-
-        ESG_ALLEM_GA3D, GACV, GIG, GIN, GSE, GSN
-            -> ESG_ALLEM
-
-        CHINO_CB-4LANG
-            -> CHINO_4LANG
-
-        SOCIO_FR
-            -> SOCIO_FR
-    """
-
-    value = normalize_text(prefix)
-
-    parts = [
-        normalize_text(part)
-        for part in value.split("_")
-        if normalize_text(part)
-    ]
-
-    trailing_count = 0
-    preserved_suffix: list[str] = []
-
-    for part in reversed(parts):
-        cleaned, sections = split_sectionish_token(part)
-
-        if not sections:
-            break
-
-        trailing_count += 1
-
-        # Preserve non-section text, e.g. CB-4LANG -> 4LANG.
-        if cleaned:
-            preserved_suffix.append(cleaned)
-
-    base_parts = parts[
-        :len(parts) - trailing_count
-    ]
-
-    base_parts.extend(
-        reversed(preserved_suffix)
-    )
-
-    return "_".join(
-        part
-        for part in base_parts
-        if part
-    ).strip(" _,-;")
-
-
-def strip_section_suffix(
-    prefix: str,
-) -> str:
-    """
-    Remove organisation and section metadata.
-
-    The section ALWAYS comes from the directory.
-    """
-
-    value = normalize_text(prefix)
-
-    # Remove trailing section metadata.
-    value = remove_trailing_section_metadata(
-        value
-    )
-
-    # Remove trailing organisation marker.
-    parts = [
-        normalize_text(part)
-        for part in value.split("_")
-        if normalize_text(part)
-    ]
-
-    if (
-        len(parts) > 1
-        and parts[-1].upper() in {
-            "ESG",
-            "ESC",
-            "EGS",
-        }
-    ):
-        parts.pop()
-
-    value = "_".join(parts)
-
-    # Remove an organisation prefix.
-    parts = [
-        normalize_text(part)
-        for part in value.split("_")
-        if normalize_text(part)
-    ]
-
-    if (
-        len(parts) > 1
-        and parts[0].upper() in {
-            "ESG",
-            "ESC",
-            "EGS",
-        }
-    ):
-        parts.pop(0)
-
-    return normalize_text(
-        "_".join(parts).strip(" _,-;")
-    )
-
-
-# ============================================================
-# Subject normalization
-# ============================================================
-
-
-def normalize_subject(
-    subject_with_description: str,
-) -> str:
-    """
-    Convert the raw subject into the destination subject.
-    """
-
-    value = normalize_text(
-        subject_with_description
-    )
-
-    match = re.search(
-        r"\(\s*([^)]*?)\s*\)",
-        value,
-    )
-
-    code = (
-        normalize_text(match.group(1))
-        if match
-        else None
-    )
-
-    base = normalize_text(
-        re.sub(
-            r"\s*\([^)]*\)",
-            "",
-            value,
-        )
-    )
-
-    base_upper = base.upper()
-
-    # --------------------------------------------------------
-    # MATHE / MATIN
-    # --------------------------------------------------------
-
-    if base_upper == "MATHE" or base_upper == "MATIN":
-
-        if code:
-            code_upper = code.upper()
-
-            if code_upper == "MATH1":
-                return "MATHE1"
-
-            if code_upper == "MATH2":
-                return "MATHE2"
-
-            if code_upper == "ANALY":
-                return "MATHE1"
-
-            if code_upper == "ANA":
-                return "MATHE1"
-
-            if code_upper == "STRUC":
-                return "MATHE2"
-
-            if code_upper == "INFOR":
-                return "INFOR"
-
-        return "MATHE"
-
-    return base.upper().strip(" _,-;").replace("_ESC", "").replace("_ESG", "")
-
-
-# ============================================================
-# Name classification
-# ============================================================
-
-
-def classify_name(
-    raw_subject: str,
-) -> str | None:
-    """
-    Determine the optional destination name.
-    """
-
-    value = normalize_for_matching(
-        raw_subject
-    )
-
-    match = re.search(
-        r"\(\s*([^)]*?)\s*\)",
-        value,
-    )
-
-    code = (
-        normalize_text(match.group(1))
-        if match
-        else ""
-    )
-
-    code_upper = code.upper()
-
-    # Explicit codes.
-    if "TXINC" in code_upper:
-        return "TXINC"
-
-    if "TXCON" in code_upper:
-        return "TXCON"
-
-    if "DISLI" in code_upper:
-        return "DISSERTATION"
-
-    if "ANTXT" in code_upper:
-        return "ANALYSE"
-
-    if "ANLTI" in code_upper:
-        return "ANALYSE"
-
-    # Keyword matching.
-    if "inconnu" in value:
-        return "TXINC"
-
-    if "connu" in value:
-        return "TXCON"
-
-    if "dissertation" in value:
-        return "DISSERTATION"
-
-    if "analyse" in value:
-        return "ANALYSE"
-
-    # Parenthesized short codes.
-    if code:
-        code_clean = re.sub(
-            r"[^A-Z0-9]",
-            "",
-            code_upper,
-        )
-
-        descriptive_codes = {
-            "ALLEMAND",
-            "ANGLAIS",
-            "MATHEMATIQUES",
-            "MATHEMATIQUE",
-            "MATHS",
-            "FRANCAIS",
-            "FRANÇAIS",
-        }
-
-        if (
-            code_clean
-            and code_clean not in descriptive_codes
-            and len(code_clean) <= 12
-        ):
-            if code_clean not in {
-                "MATH1",
-                "MATH2",
-                "ANALY",
-                "STRUC",
-                "INFOR",
-            }:
-                return code_clean
-
-    return None
-
-
-# ============================================================
-# Version classification
-# ============================================================
-
-
-def classify_version(
-    stem: str,
-) -> str | None:
-    """
-    "(2)" and TRAD are VF.
-    """
-
-    value = normalize_for_matching(stem)
-
-    if re.search(
-        r"\(\s*2\s*\)",
-        value,
-    ):
-        return "VF"
-
-    if re.search(
-        r"\btrad\b",
-        value,
-    ):
-        return "VF"
-
-    return None
-
-
-def resolve_versions(
-    files: list[dict],
-) -> None:
-    """
-    If a VF counterpart exists, an otherwise unversioned file
-    becomes VD.
-
-    Examples:
-
-        file.pdf
-        file (2).pdf
-
-            normal -> VD
-            (2)    -> VF
-
-        file.pdf
-        file TRAD.pdf
-
-            normal -> VD
-            TRAD   -> VF
-    """
-
-    groups: dict[
-        tuple,
-        list[dict],
-    ] = defaultdict(list)
-
-    for file in files:
-        key = (
-            file["section"],
-            file["subject"],
-            file["year"],
-            file["destination_season"],
-            file["destination_retry"],
-            file["name"],
-            file["oral"],
-            file["extension"],
-        )
-
-        groups[key].append(file)
-
-    for group in groups.values():
-
-        has_vf = any(
-            file["version"] == "VF"
-            for file in group
-        )
-
-        for file in group:
-            if file["version"] == "VF":
-                file["destination_version"] = "VF"
-
-        if has_vf:
-            for file in group:
-                if file["version"] is None:
-                    file["destination_version"] = "VD"
-
-        else:
-            for file in group:
-                if file["version"] is None:
-                    file["destination_version"] = None
-
-
-# ============================================================
-# Oral detection
-# ============================================================
-
-
-def is_oral(
-    value: str,
-) -> bool:
-    return bool(
-        re.search(
-            r"\boral\b",
-            normalize_for_matching(value),
-        )
-    )
-
-
-# ============================================================
-# Season classification
-# ============================================================
-
-
-SEASON_RETRY_PATTERN = re.compile(
-    r"""
-    (?:
-        ^
-        |
-        [^a-z0-9]
-    )
-    (?:
-        repechage
-        |
-        epechage
-        |
-        epêchage
-        |
-        rep
-        |
-        rpêchage
-    )
-    (?:
-        $
-        |
-        [^a-z0-9]
-    )
-    """,
-    re.IGNORECASE | re.VERBOSE,
-)
-
-
-def classify_season(
-    suffix: str,
-) -> tuple[str | None, bool]:
-    """
-    Return:
-
-        (season, retry)
-
-    Rules:
-
-        septembre / octobre / automne
-            -> SEPT
-
-        juin / mai / été
-            -> ETE
-
-        explicit retry
-            -> retry=True
-
-        juin_rep
-            -> ETE + retry=True
-
-    IMPORTANT:
-
-        juin is NOT automatically ETE_REP.
-
-        The special mai/juin rule is handled later by
-        resolve_seasons(), and only applies when the two files
-        would otherwise collide.
-    """
-
-    value = normalize_for_matching(
-        suffix
-    )
-
-    retry = bool(
-        SEASON_RETRY_PATTERN.search(value)
-    )
-
-    if "ajournement" in value:
-        return "AJO", retry
-
-    if any(
-        keyword in value
-        for keyword in (
-            "septembre",
-            "octobre",
-            "automne",
-            "auomne",
-        )
-    ):
-        return "SEPT", retry
-
-    if any(
-        keyword in value
-        for keyword in (
-            "juin",
-            "mai",
-            "ete",
-        )
-    ):
-        return "ETE", retry
-
-    if retry:
-        return "ETE", True
-
-    return None, False
-
-
-# ============================================================
-# Input parsing
-# ============================================================
-
-
-SEASON_SEARCH_PATTERN = re.compile(
-    r"""
-    (?:
-        septembre
-        |
-        octobre
-        |
-        automne
-        |
-        auomne
-        |
-        juin
-        |
-        mai
-        |
-        été
-        |
-        ete
-        |
-        ajournement
-        |
-        repechage
-        |
-        epechage
-        |
-        epêchage
-        |
-        rpêchage
-    )
-    """,
-    re.IGNORECASE | re.VERBOSE,
-)
-
-
-MODE_PATTERN = re.compile(
-    r"""
-    (?:
-        ^
-        |
-        [_\s]
-    )
-    (?P<mode>écrit|ecrit|oral)
-    (?=
-        [_\s]
-        |
-        $
-    )
-    """,
-    re.IGNORECASE | re.VERBOSE,
-)
-
-
-def split_input_stem(
-    stem: str,
-) -> tuple[str, str, str]:
-    """
-    Split an input filename into:
-
-        prefix
-        mode
-        suffix
-
-    If there is no explicit mode, assume ecrit.
-    """
-
-    stem = normalize_text(stem)
-
-    # Explicit mode.
-    mode_matches = list(
-        MODE_PATTERN.finditer(stem)
-    )
-
-    if mode_matches:
-        match = mode_matches[-1]
-
-        prefix = stem[
-            :match.start()
-        ].strip(" _")
-
-        suffix = stem[
-            match.end():
-        ].strip(" _")
-
-        return (
-            prefix,
-            match.group("mode").lower(),
-            suffix,
-        )
-
-    # No explicit mode. Find the season/retry portion.
-    season_matches = list(
-        SEASON_SEARCH_PATTERN.finditer(stem)
-    )
-
-    if season_matches:
-        match = season_matches[-1]
-
-        prefix = stem[
-            :match.start()
-        ].strip(" _")
-
-        suffix = stem[
-            match.start():
-        ].strip(" _")
-
-        return (
-            prefix,
-            "ecrit",
-            suffix,
-        )
-
-    # No mode and no season.
-    return (
-        stem,
-        "ecrit",
+    value = re.sub(
+        r"\s*\([^)]*\)",
         "",
+        value,
     )
 
+    return output_text(value)
 
-def parse_input_file(
-    path: Path,
-    section: str,
-    year: int,
-) -> dict:
 
-    extension = (
-        path.suffix
-        .lower()
-        .lstrip(".")
-    )
+def clean_spaces(value: str) -> str:
+    return re.sub(r"\s+", " ", value).strip()
 
-    if extension not in {
-        "pdf",
-        "zip",
-    }:
-        raise ValueError(
-            f"Unsupported extension: .{extension}"
+
+def get_sections() -> set[str]:
+    """
+    The directories directly below EXAM_DIR are the authoritative
+    list of section names.
+    """
+    if not EXAM_DIR.is_dir():
+        raise RuntimeError(
+            f"Exam directory does not exist: {EXAM_DIR}"
         )
-
-    prefix, mode, suffix = split_input_stem(
-        path.stem
-    )
-
-    if not prefix:
-        raise ValueError(
-            "Could not determine subject prefix"
-        )
-
-    # Subject.
-    subject_with_description = (
-        strip_section_suffix(prefix)
-    )
-
-    if not subject_with_description:
-        raise ValueError(
-            f"Could not determine subject "
-            f"from '{prefix}'"
-        )
-
-    subject = normalize_subject(
-        subject_with_description
-    )
-
-    if not subject:
-        raise ValueError(
-            f"Could not normalize subject "
-            f"from '{subject_with_description}'"
-        )
-
-    # Name.
-    name = classify_name(
-        subject_with_description
-    )
-
-    # Oral.
-    oral = (
-        mode == "oral"
-        or is_oral(prefix)
-    )
-
-    # Season.
-    season, retry = classify_season(
-        suffix
-    )
-
-    if season is None:
-        raise ValueError(
-            f"Could not determine season "
-            f"from '{suffix}'"
-        )
-
-    # Version.
-    version = classify_version(
-        path.stem
-    )
 
     return {
-        "path": path,
-        "section": section.upper(),
-        "year": year,
-        "subject": subject,
-        "subject_with_description": (
-            subject_with_description
-        ),
-        "name": name,
-        "season": season,
-        "retry": retry,
-        "oral": oral,
-        "version": version,
-        "extension": extension,
+        path.name
+        for path in EXAM_DIR.iterdir()
+        if path.is_dir()
+        and path.name != ".invalid"
     }
 
 
-# ============================================================
-# Season disambiguation
-# ============================================================
+def section_tokens(value: str) -> list[str]:
+    """
+    Split a section list.
+
+    Supported separators:
+
+        _
+        -
+        ,
+        ;
+        whitespace
+
+    Examples:
+
+        GA3D-GSN-GSO
+        GA3D, GSN, GSO
+        GA3D GSN GSO
+        GA3D_GSN_GSO
+
+    become:
+
+        ["GA3D", "GSN", "GSO"]
+    """
+    return [
+        token
+        for token in re.split(
+            r"[_\-,;\s]+",
+            normalize_text(value),
+        )
+        if token
+    ]
 
 
-def is_mai_file(
-    file: dict,
+def get_section_tokens(
+    sections: set[str],
+) -> set[str]:
+    """
+    Build a set containing all section names and their individual
+    components.
+
+    This allows things such as:
+
+        GA3D-GSN-GSO
+
+    to be recognized as section metadata.
+    """
+    result: set[str] = set()
+
+    for section in sections:
+        normalized = normalize_text(section)
+
+        result.add(normalized)
+        result.update(
+            section_tokens(section)
+        )
+
+    return result
+
+
+def is_section_list(
+    value: str,
+    section_tokens_set: set[str],
 ) -> bool:
     """
-    Determine whether the original filename explicitly contains
-    "mai".
+    Return True if every token in a value is a known section.
+
+    Examples:
+
+        GA3D-GSN-GSO -> True
+        GA3D GSN GSO -> True
+        GSO          -> True
+        GA3D-UNKNOWN -> False
     """
+    tokens = section_tokens(value)
 
-    stem = normalize_for_matching(
-        file["path"].stem
-    )
-
-    return bool(
-        re.search(
-            r"\bmai\b",
-            stem,
-        )
-    )
-
-
-def is_juin_file(
-    file: dict,
-) -> bool:
-    """
-    Determine whether the original filename explicitly contains
-    "juin".
-    """
-
-    stem = normalize_for_matching(
-        file["path"].stem
-    )
-
-    return bool(
-        re.search(
-            r"\bjuin\b",
-            stem,
-        )
+    return bool(tokens) and all(
+        token in section_tokens_set
+        for token in tokens
     )
 
 
-def season_collision_key(
-    file: dict,
-) -> tuple:
+def normalized_set(
+    values: set[str],
+) -> set[str]:
+    return {
+        normalize_text(value)
+        for value in values
+    }
+
+
+REPECHAGE_TOKENS = normalized_set(
+    RETRY_REPECHAGE
+)
+
+AJOURNEMENT_TOKENS = normalized_set(
+    RETRY_AJOURNEMENT
+)
+
+TYPE_ENONCE_TOKENS = normalized_set(
+    TYPE_ENONCE
+)
+
+TYPE_CORRIGE_TOKENS = normalized_set(
+    TYPE_CORRIGE
+)
+
+TYPE_ORAL_TOKENS = normalized_set(
+    TYPE_ORAL
+)
+
+TYPE_DATA_TOKENS = normalized_set(
+    TYPE_DATA
+)
+
+
+def parse_filename(
+    filename: str,
+    section: str,
+    year: int,
+    sections: set[str],
+) -> tuple[
+    str,
+    str,
+    str,
+    str,
+    str,
+    str,
+] | None:
     """
-    Return the parts of a destination that are identical for
-    ordinary May and June files.
+    Parse an input filename.
 
-    Season and retry are deliberately excluded.
+    Returns:
 
-    If a May file and a June file have the same key, they would
-    otherwise produce the same ETE destination.
+        subject,
+        name,
+        retry,
+        season,
+        type,
+        extension
+
+    Supported examples:
+
+        PEDAG_GSO_écrit_FR_juin.pdf
+
+        ESG_PROGR_GIN_ecrit_automne.pdf
+
+        GA3D_ESG_2024_CONMO_GA3D GACV GGH GIG GIN GSE GSN_ECRIT_SEPTEMBER_ENONCE.pdf
+
+    Important:
+
+    - ESG and ESC are organisations, never subjects.
+    - The section directory is authoritative.
+    - The first token being ESG/ESC is skipped.
+    - A filename beginning with:
+          <section>_ESG_<year>_<subject>_...
+      is also supported.
     """
 
-    return (
-        file["section"],
-        file["subject"],
-        file["year"],
-        file["name"],
-        file["oral"],
-        file["extension"],
-        file.get("version"),
+    path = Path(filename)
+
+    if path.suffix.lower() != ".pdf":
+        return None
+
+    stem = path.stem.strip()
+
+    if not stem:
+        return None
+
+    if "_" not in stem:
+        return None
+
+    parts = [
+        clean_spaces(part)
+        for part in stem.split("_")
+        if clean_spaces(part)
+    ]
+
+    if not parts:
+        return None
+
+    normalized_sections = {
+        normalize_text(section_name)
+        for section_name in sections
+    }
+
+    section_token_set = get_section_tokens(
+        sections
     )
 
+    normalized_section = normalize_text(section)
 
-def resolve_seasons(
-    files: list[dict],
-) -> None:
-    """
-    Resolve summer exam seasons.
+    # ------------------------------------------------------------
+    # Determine subject and remove leading metadata.
+    # ------------------------------------------------------------
 
-    Rules:
+    subject: str | None = None
 
-        1. June is normally ETE.
-
-        2. May is normally ETE.
-
-        3. If a May file and a June file would produce the SAME
-           destination, then:
-           
-               May  -> ETE
-               June -> ETE_REP
-
-        4. If there is no May/June collision, June remains ETE.
-
-        5. Explicit retry markers such as:
-           
-               juin_rep
-               juin repêchage
-               repechage
-
-           always remain ETE_REP.
-
-        6. SEPT retry becomes SEPT_REP.
-
-    This means:
-
-        subject_mai.pdf
-        subject_juin.pdf
-
-    only become:
-
-        ..._ETE_ENONCE.pdf
-        ..._ETE_REP_ENONCE.pdf
-
-    when they actually collide.
-    """
-
-    # --------------------------------------------------------
-    # First assign the normal destination season.
-    # --------------------------------------------------------
-
-    for file in files:
-
-        file["destination_season"] = (
-            file["season"]
-        )
-
-        file["destination_retry"] = (
-            file["retry"]
-        )
-
-    # --------------------------------------------------------
-    # Find May/June pairs which would actually collide.
+    # Format:
     #
-    # We group by everything except season/retry.
-    # --------------------------------------------------------
+    # GA3D_ESG_2024_CONMO_...
+    #
+    # Here:
+    #   GA3D  = section
+    #   ESG   = organisation
+    #   2024  = year
+    #   CONMO = subject
+    #
+    if (
+        len(parts) >= 4
+        and normalize_text(parts[0])
+        == normalized_section
+        and normalize_text(parts[1])
+        in ORGANISATIONS
+        and normalize_text(parts[2])
+        == str(year)
+    ):
+        subject = clean_subject(parts[3])
+        parts = parts[4:]
 
-    groups: dict[
-        tuple,
-        list[dict],
-    ] = defaultdict(list)
-
-    for file in files:
-
-        # Only ordinary ETE files participate in the special
-        # May/June rule.
+    else:
+        # Normal formats:
+        #
+        # ESG_PROGR_GIN_ecrit_automne.pdf
+        # PEDAG_GSO_ecrit_FR_juin.pdf
+        #
+        # If the first token is ESG/ESC, it is organisation
+        # metadata and MUST NOT become the subject.
         if (
-            file["season"] == "ETE"
-            and not file["retry"]
+            parts
+            and normalize_text(parts[0])
+            in ORGANISATIONS
         ):
-            groups[
-                season_collision_key(file)
-            ].append(file)
+            parts = parts[1:]
 
-    # --------------------------------------------------------
-    # Apply the special rule only when BOTH May and June exist
-    # in the same destination group.
-    # --------------------------------------------------------
+        if not parts:
+            return None
 
-    for group in groups.values():
+        # Optional leading section.
+        #
+        # Example:
+        #
+        # GIN_ESG_PROGR_ecrit_automne.pdf
+        #
+        # The section directory is authoritative.
+        if (
+            len(parts) >= 2
+            and normalize_text(parts[0])
+            == normalized_section
+        ):
+            parts = parts[1:]
 
-        mai_files = [
-            file
-            for file in group
-            if is_mai_file(file)
-        ]
+            # After removing the section, also remove
+            # organisation metadata if present.
+            if (
+                parts
+                and normalize_text(parts[0])
+                in ORGANISATIONS
+            ):
+                parts = parts[1:]
 
-        juin_files = [
-            file
-            for file in group
-            if is_juin_file(file)
-        ]
+        # Remove organisation metadata appearing immediately
+        # after the leading section.
+        while (
+            parts
+            and normalize_text(parts[0])
+            in ORGANISATIONS
+        ):
+            parts = parts[1:]
 
-        if not mai_files or not juin_files:
+        if not parts:
+            return None
+
+        # Optional year metadata.
+        if (
+            parts
+            and normalize_text(parts[0])
+            == str(year)
+        ):
+            parts = parts[1:]
+
+        if not parts:
+            return None
+
+        # The first remaining token is the subject.
+        subject = clean_subject(parts[0])
+        parts = parts[1:]
+
+    if not subject:
+        return None
+
+    # An organisation can NEVER be the subject.
+    if normalize_text(subject) in ORGANISATIONS:
+        return None
+
+    # ------------------------------------------------------------
+    # Parse the remaining metadata.
+    # ------------------------------------------------------------
+
+    retries: list[str] = []
+
+    season: str | None = None
+
+    # Default type is ENONCE.
+    output_type = "ENONCE"
+
+    name_parts: list[str] = []
+
+    language_suffixes: list[str] = []
+
+    for original in parts:
+        original = clean_spaces(original)
+        normalized = normalize_text(original)
+
+        if not normalized:
             continue
 
-        # There is an actual May/June destination collision.
-        #
-        # May stays ETE.
-        for file in mai_files:
-            file["destination_season"] = "ETE"
-            file["destination_retry"] = False
+        # Organisation metadata.
+        if normalized in ORGANISATIONS:
+            continue
 
-        # June becomes ETE_REP.
-        for file in juin_files:
-            file["destination_season"] = "ETE"
-            file["destination_retry"] = True
+        # Year metadata.
+        if normalized == str(year):
+            continue
 
+        # Exact section metadata.
+        if normalized in normalized_sections:
+            continue
 
-# ============================================================
-# Destination
-# ============================================================
+        # Section lists.
+        if is_section_list(
+            original,
+            section_token_set,
+        ):
+            continue
 
+        # --------------------------------------------------------
+        # Seasons
+        # --------------------------------------------------------
 
-def make_destination_name(
-    file: dict,
-) -> str:
+        if normalized in normalized_set(
+            SEASON_SUMMER
+        ):
+            if (
+                season is not None
+                and season != "SUMMER"
+            ):
+                return None
 
-    section = file["section"]
-    subject = file["subject"]
-    year = file["year"]
+            season = "SUMMER"
+            continue
 
-    season = file[
-        "destination_season"
-    ]
+        if normalized in normalized_set(
+            SEASON_SEPTEMBER
+        ):
+            if (
+                season is not None
+                and season != "SEPTEMBER"
+            ):
+                return None
 
-    retry = file[
-        "destination_retry"
-    ]
+            season = "SEPTEMBER"
+            continue
 
-    name = file["name"]
+        # --------------------------------------------------------
+        # Retries
+        # --------------------------------------------------------
 
-    version = file.get(
-        "destination_version"
+        if normalized in REPECHAGE_TOKENS:
+            if "REP" not in retries:
+                retries.append("REP")
+
+            # Repêchage implies summer, unless an explicit
+            # season has already been provided.
+            if season is None:
+                season = "SUMMER"
+
+            continue
+
+        if normalized in AJOURNEMENT_TOKENS:
+            if "AJOU" not in retries:
+                retries.append("AJOU")
+
+            # Ajournement implies September, unless an explicit
+            # season has already been provided.
+            if season is None:
+                season = "SEPTEMBER"
+
+            continue
+
+        # --------------------------------------------------------
+        # Output type
+        # --------------------------------------------------------
+
+        if normalized in TYPE_CORRIGE_TOKENS:
+            output_type = "CORRIGE"
+            continue
+
+        if normalized in TYPE_ORAL_TOKENS:
+            output_type = "ORAL"
+            continue
+
+        if normalized in TYPE_DATA_TOKENS:
+            output_type = "DATA"
+            continue
+
+        if normalized in TYPE_ENONCE_TOKENS:
+            output_type = "ENONCE"
+            continue
+
+        # --------------------------------------------------------
+        # Language suffixes
+        # --------------------------------------------------------
+
+        if normalized in LANGUAGE_SUFFIXES:
+            language_suffixes.append(
+                LANGUAGE_SUFFIXES[normalized]
+            )
+            continue
+
+        # --------------------------------------------------------
+        # Everything else is part of the name.
+        # --------------------------------------------------------
+
+        name_parts.append(original)
+
+    # VF / VD become FR / DE and are appended to the name.
+    name_parts.extend(language_suffixes)
+
+    # A retry can imply a season.
+    # If no retry was present and no season was found, reject.
+    if season is None:
+        return None
+
+    if not name_parts:
+        return None
+
+    name = "_".join(
+        output_text(part)
+        for part in name_parts
     )
 
-    extension = file["extension"]
+    name = re.sub(
+        r"_+",
+        "_",
+        name,
+    ).strip("_")
 
-    result = (
-        f"{section}_{subject}_{year}_{season}"
-    )
-
-    if retry:
-        result += "_REP"
-
-    if name:
-        result += f"_{name}"
-
-    if version:
-        result += f"_{version}"
-
-    if file["oral"]:
-        result += "_ORAL"
-    else:
-        result += "_ENONCE"
+    if not name:
+        return None
 
     return (
-        f"{result}.{extension}"
+        output_text(subject),
+        name,
+        "_".join(retries),
+        season,
+        output_type,
+        path.suffix.lower(),
     )
 
 
 def make_destination(
-    file: dict,
+    section: str,
+    subject: str,
+    year: int,
+    name: str,
+    retry: str,
+    season: str,
+    output_type: str,
+    extension: str,
 ) -> Path:
+    section = output_text(section)
+    subject = output_text(subject)
 
-    section = file["section"]
-    subject = file["subject"]
-
-    destination_dir = (
-        EXAMS_DIR
+    directory = (
+        EXAM_DIR
         / section
         / f"{section}_{subject}"
     )
 
-    return (
-        destination_dir
-        / make_destination_name(file)
+    # Required order:
+    #
+    # SECTION_SUBJECT_YEAR_NAME_SEASON_RETRIES_TYPE
+    #
+    # Examples:
+    #
+    # CB_PHYSI_2019_SEPTEMBER_AJOU_ENONCE.pdf
+    # CB_PHYSI_2019_SEPTEMBER_REP_AJOU_ENONCE.pdf
+
+    filename_parts = [
+        section,
+        subject,
+        str(year),
+        output_text(name),
+        output_text(season),
+    ]
+
+    if retry:
+        filename_parts.extend(
+            output_text(value)
+            for value in retry.split("_")
+            if value
+        )
+
+    filename_parts.append(
+        output_text(output_type)
     )
 
+    filename = (
+        "_".join(filename_parts)
+        + extension.lower()
+    )
 
-# ============================================================
-# Invalid file handling
-# ============================================================
+    return directory / filename
 
 
-def invalid_destination(
+def make_invalid_destination(
     source: Path,
 ) -> Path:
     """
-    Preserve the complete path relative to DOWNLOADS_DIR.
+    Put invalid files into .invalid.
 
-    Example:
-
-        DOWNLOADS_DIR / ESC / 2023 / CB / file.pdf
-
-    becomes:
-
-        EXAMS_DIR / .invalid / ESC / 2023 / CB / file.pdf
+    Path components are normalized to uppercase with
+    accents removed.
     """
-
     try:
         relative = source.relative_to(
-            DOWNLOADS_DIR
+            INPUT_DIR
         )
-
     except ValueError:
-        # This should not normally happen.
-        relative = Path(
-            source.name
-        )
+        relative = Path(source.name)
 
-    return (
-        INVALID_DIR
-        / relative
-    )
+    parts = [
+        output_text(part)
+        for part in relative.parts
+    ]
+
+    return INVALID_DIR.joinpath(*parts)
 
 
-def copy_invalid_file(
+def copy_file(
     source: Path,
+    destination: Path,
     dry_run: bool,
+    overwrite: bool,
 ) -> bool:
-    """
-    Copy an invalid/problematic source into .invalid while
-    preserving its path relative to DOWNLOADS_DIR.
-
-    Returns True on success.
-    """
-
-    destination = invalid_destination(
-        source
-    )
+    if (
+        destination.exists()
+        and not overwrite
+    ):
+        print(
+            f"SKIP    {source} -> {destination} "
+            f"[already exists]"
+        )
+        return False
 
     if dry_run:
+        action = (
+            "OVERWRITE"
+            if destination.exists()
+            else "COPY"
+        )
 
         print(
-            f"[INVALID] {source}"
-        )
-        print(
-            f"        -> {destination}"
+            f"{action}  {source} -> {destination}"
         )
 
         return True
 
-    try:
-
-        destination.parent.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
-
-        shutil.copy2(
-            source,
-            destination,
-        )
-
-    except OSError as exc:
-
-        print(
-            "[ERROR] Could not copy invalid file:"
-        )
-        print(
-            f"        {source}"
-        )
-        print(
-            f"        -> {destination}"
-        )
-        print(
-            f"        {exc}"
-        )
-
-        return False
-
-    print(
-        f"[INVALID] {source}"
+    destination.parent.mkdir(
+        parents=True,
+        exist_ok=True,
     )
+
+    shutil.copy2(
+        source,
+        destination,
+    )
+
     print(
-        f"        -> {destination}"
+        f"COPY    {source} -> {destination}"
     )
 
     return True
 
 
-# ============================================================
-# Indexing
-# ============================================================
-
-
-def index_files(
-    invalid_sources: set[Path],
-) -> tuple[list[dict], int]:
-
-    indexed: list[dict] = []
-    skipped = 0
-
-    for institution in (
-        "ESG",
-        "ESC",
-    ):
-
-        institution_dir = (
-            DOWNLOADS_DIR
-            / institution
-        )
-
-        if not institution_dir.is_dir():
-            continue
-
-        for year_dir in sorted(
-            institution_dir.iterdir()
-        ):
-
-            if not year_dir.is_dir():
-                continue
-
-            if not year_dir.name.isdigit():
-                continue
-
-            year = int(
-                year_dir.name
-            )
-
-            for section in SECTIONS:
-
-                section_dir = (
-                    year_dir
-                    / section
-                )
-
-                if not section_dir.is_dir():
-                    continue
-
-                # The directory is authoritative.
-                #
-                # The filename never determines the section.
-
-                for path in sorted(
-                    section_dir.iterdir()
-                ):
-
-                    if not path.is_file():
-                        continue
-
-                    if path.suffix.lower() not in {
-                        ".pdf",
-                        ".zip",
-                    }:
-                        continue
-
-                    try:
-
-                        file = parse_input_file(
-                            path,
-                            section,
-                            year,
-                        )
-
-                        indexed.append(
-                            file
-                        )
-
-                    except ValueError as exc:
-
-                        skipped += 1
-
-                        invalid_sources.add(
-                            path
-                        )
-
-                        print(
-                            f"[SKIP] {path}"
-                        )
-                        print(
-                            f"       {exc}"
-                        )
-
-    return indexed, skipped
-
-
-# ============================================================
-# Destination collision detection
-# ============================================================
-
-
-def find_destination_collisions(
-    files: list[dict],
-) -> dict[Path, list[dict]]:
-
-    destinations: dict[
-        Path,
-        list[dict],
-    ] = defaultdict(list)
-
-    for file in files:
-
-        destination = make_destination(
-            file
-        )
-
-        destinations[
-            destination
-        ].append(file)
-
-    return {
-        destination: source_files
-        for destination, source_files
-        in destinations.items()
-        if len(source_files) > 1
-    }
-
-
-# ============================================================
-# Processing
-# ============================================================
-
-
-def process_file(
-    file: dict,
+def copy_invalid(
+    source: Path,
     dry_run: bool,
-) -> str:
-
-    source = file["path"]
-
-    destination = make_destination(
-        file
+    overwrite: bool,
+) -> bool:
+    destination = make_invalid_destination(
+        source
     )
 
-    # --------------------------------------------------------
-    # Validate generated destination filename.
-    # --------------------------------------------------------
-
-    if not FILENAME_PATTERN.match(
-        destination.name
+    if (
+        destination.exists()
+        and not overwrite
     ):
-
         print(
-            f"[ERROR] {source}"
+            f"SKIP    {source} -> {destination} "
+            f"[already exists]"
         )
-        print(
-            "        Generated filename does not "
-            "match destination pattern:"
-        )
-        print(
-            f"        {destination.name}"
-        )
-
-        return "error"
-
-    # --------------------------------------------------------
-    # Already exists.
-    # --------------------------------------------------------
-
-    if destination.exists():
-
-        print(
-            f"[EXISTS] {destination}"
-        )
-        print(
-            f"         Source: {source}"
-        )
-
-        return "exists"
-
-    # --------------------------------------------------------
-    # Dry run.
-    # --------------------------------------------------------
+        return False
 
     if dry_run:
+        action = (
+            "OVERWRITE"
+            if destination.exists()
+            else "COPY"
+        )
 
         print(
-            f"[COPY]   {source}"
-        )
-        print(
-            f"      -> {destination}"
+            f"{action}  {source} -> {destination} "
+            f"[INVALID]"
         )
 
-        return "dry-run"
+        return True
 
-    # --------------------------------------------------------
-    # Actual copy.
-    # --------------------------------------------------------
-
-    try:
-
-        destination.parent.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
-
-        shutil.copy2(
-            source,
-            destination,
-        )
-
-    except OSError as exc:
-
-        print(
-            f"[ERROR] {source}"
-        )
-        print(
-            f"        Destination: "
-            f"{destination}"
-        )
-        print(
-            f"        {exc}"
-        )
-
-        return "error"
-
-    print(
-        f"[COPIED] {source}"
-    )
-    print(
-        f"       -> {destination}"
+    destination.parent.mkdir(
+        parents=True,
+        exist_ok=True,
     )
 
-    return "copied"
+    shutil.copy2(
+        source,
+        destination,
+    )
+
+    print(
+        f"INVALID {source} -> {destination}"
+    )
+
+    return True
 
 
-# ============================================================
-# Main
-# ============================================================
+def process(
+    dry_run: bool,
+    overwrite: bool,
+) -> None:
+    if not INPUT_DIR.exists():
+        raise RuntimeError(
+            f"Input directory does not exist: "
+            f"{INPUT_DIR}"
+        )
+
+    sections = get_sections()
+
+    print("Sections:")
+
+    for section in sorted(sections):
+        print(f"  {section}")
+
+    print()
+
+    stats = {
+        "found": 0,
+        "copied": 0,
+        "rejected": 0,
+        "skipped_existing": 0,
+    }
+
+    for year in YEARS:
+        year_dir = INPUT_DIR / str(year)
+
+        if not year_dir.is_dir():
+            continue
+
+        for section_dir in sorted(
+            path
+            for path in year_dir.iterdir()
+            if path.is_dir()
+        ):
+            section = section_dir.name
+
+            # Section names are authoritative.
+            if section not in sections:
+                print(
+                    f"SKIP SECTION {section_dir} "
+                    f"[not present in EXAM_DIR]"
+                )
+                continue
+
+            for source in sorted(
+                section_dir.rglob("*")
+            ):
+                if not source.is_file():
+                    continue
+
+                if source.suffix.lower() != ".pdf":
+                    continue
+
+                stats["found"] += 1
+
+                parsed = parse_filename(
+                    source.name,
+                    section,
+                    year,
+                    sections,
+                )
+
+                if parsed is None:
+                    if copy_invalid(
+                        source,
+                        dry_run=dry_run,
+                        overwrite=overwrite,
+                    ):
+                        stats["rejected"] += 1
+                    else:
+                        stats["skipped_existing"] += 1
+
+                    continue
+
+                (
+                    subject,
+                    name,
+                    retry,
+                    season,
+                    output_type,
+                    extension,
+                ) = parsed
+
+                destination = make_destination(
+                    section=section,
+                    subject=subject,
+                    year=year,
+                    name=name,
+                    retry=retry,
+                    season=season,
+                    output_type=output_type,
+                    extension=extension,
+                )
+
+                if (
+                    destination.exists()
+                    and not overwrite
+                ):
+                    stats["skipped_existing"] += 1
+
+                    print(
+                        f"SKIP    {source} -> "
+                        f"{destination} "
+                        f"[already exists]"
+                    )
+
+                    continue
+
+                if copy_file(
+                    source,
+                    destination,
+                    dry_run=dry_run,
+                    overwrite=overwrite,
+                ):
+                    stats["copied"] += 1
+
+    print()
+    print("=" * 60)
+    print("Statistics")
+    print("=" * 60)
+    print(
+        f"PDF files found:       "
+        f"{stats['found']}"
+    )
+    print(
+        f"Would/were copied:     "
+        f"{stats['copied']}"
+    )
+    print(
+        f"Rejected:              "
+        f"{stats['rejected']}"
+    )
+    print(
+        f"Skipped (existing):    "
+        f"{stats['skipped_existing']}"
+    )
+    print("=" * 60)
 
 
-def main() -> None:
-
+def main() -> int:
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
         "--dry-run",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
+        default=True,
         help=(
-            "Print what would happen without "
-            "copying anything."
+            "Only print what would happen "
+            "(default: true)"
         ),
+    )
+
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Overwrite existing destination files",
     )
 
     args = parser.parse_args()
 
-    print(
-        f"Git directory: {GIT_DIR}"
-    )
-    print(
-        f"Input:         {DOWNLOADS_DIR}"
-    )
-    print(
-        f"Destination:   {EXAMS_DIR}"
-    )
-    print(
-        f"Invalid:       {INVALID_DIR}"
-    )
-    print(
-        "Mode:          "
-        + (
-            "DRY RUN"
-            if args.dry_run
-            else "COPY"
-        )
-    )
+    print(f"ROOT_DIR:  {ROOT_DIR}")
+    print(f"INPUT_DIR: {INPUT_DIR}")
+    print(f"EXAM_DIR:  {EXAM_DIR}")
+    print(f"INVALID:   {INVALID_DIR}")
+    print(f"DRY RUN:   {args.dry_run}")
     print()
 
-    # --------------------------------------------------------
-    # Collect all invalid/problematic source files here.
-    #
-    # A set prevents the same source from being copied to
-    # .invalid more than once.
-    # --------------------------------------------------------
-
-    invalid_sources: set[Path] = set()
-
-    # --------------------------------------------------------
-    # 1. Index.
-    # --------------------------------------------------------
-
-    files, skipped = index_files(
-        invalid_sources
+    process(
+        dry_run=args.dry_run,
+        overwrite=args.overwrite,
     )
 
-    print()
-    print(
-        f"Indexed {len(files)} file(s)."
-    )
-    print(
-        f"Skipped {skipped} file(s)."
-    )
-    print()
-
-    # --------------------------------------------------------
-    # 2. Resolve seasons.
-    #
-    # IMPORTANT:
-    #
-    # This now happens BEFORE collision detection.
-    #
-    # A June file only becomes ETE_REP if a May file would
-    # otherwise collide with it.
-    # --------------------------------------------------------
-
-    grouped: dict[
-        tuple[str, str, int],
-        list[dict],
-    ] = defaultdict(list)
-
-    for file in files:
-
-        grouped[
-            (
-                file["section"],
-                file["subject"],
-                file["year"],
-            )
-        ].append(file)
-
-    for group in grouped.values():
-        resolve_seasons(group)
-
-    # --------------------------------------------------------
-    # 3. Resolve versions.
-    # --------------------------------------------------------
-
-    resolve_versions(
-        files
-    )
-
-    # --------------------------------------------------------
-    # 4. Detect destination collisions before copying.
-    # --------------------------------------------------------
-
-    collisions = find_destination_collisions(
-        files
-    )
-
-    collision_sources: set[Path] = set()
-
-    for destination, source_files in sorted(
-        collisions.items(),
-        key=lambda item: str(item[0]),
-    ):
-
-        print(
-            "[ERROR] Destination collision:"
-        )
-
-        for file in source_files:
-
-            print(
-                f"        {file['path']}"
-            )
-
-            collision_sources.add(
-                file["path"]
-            )
-
-            invalid_sources.add(
-                file["path"]
-            )
-
-        print(
-            f"        -> {destination}"
-        )
-        print()
-
-    # --------------------------------------------------------
-    # 5. Process valid files.
-    # --------------------------------------------------------
-
-    stats = defaultdict(int)
-
-    for file in files:
-
-        if file["path"] in collision_sources:
-
-            stats["error"] += 1
-
-            continue
-
-        result = process_file(
-            file,
-            args.dry_run,
-        )
-
-        if result == "error":
-
-            invalid_sources.add(
-                file["path"]
-            )
-
-        stats[result] += 1
-
-    # --------------------------------------------------------
-    # 6. Copy every invalid/problematic file to .invalid.
-    #
-    # This includes:
-    #
-    #   - skipped files
-    #   - destination collision files
-    #   - files which failed during copying
-    #
-    # Their original filename and complete relative directory
-    # structure are preserved.
-    # --------------------------------------------------------
-
-    invalid_copied = 0
-    invalid_copy_errors = 0
-
-    for source in sorted(
-        invalid_sources,
-    ):
-
-        if copy_invalid_file(
-            source,
-            args.dry_run,
-        ):
-
-            invalid_copied += 1
-
-        else:
-
-            invalid_copy_errors += 1
-
-    # --------------------------------------------------------
-    # 7. Summary.
-    # --------------------------------------------------------
-
-    print()
-    print("=" * 60)
-    print("Summary")
-    print("=" * 60)
-
-    print(
-        f"Indexed:    {len(files)}"
-    )
-
-    if args.dry_run:
-
-        print(
-            f"Would copy: {stats['dry-run']}"
-        )
-
-    else:
-
-        print(
-            f"Copied:     {stats['copied']}"
-        )
-
-    print(
-        f"Existing:   {stats['exists']}"
-    )
-
-    print(
-        f"Skipped:    {skipped}"
-    )
-
-    print(
-        f"Errors:     {stats['error']}"
-    )
-
-    print(
-        f"Invalid:    {invalid_copied}"
-    )
-
-    if invalid_copy_errors:
-
-        print(
-            f"Invalid errors: {invalid_copy_errors}"
-        )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
