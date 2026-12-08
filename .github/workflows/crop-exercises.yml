@@ -113,33 +113,25 @@ jobs:
       - name: Pull LFS
         run: git lfs pull
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        continue-on-error: true
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          python-version: "3.13"
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: .github/scripts/crop-exams/pom.xml
 
-      - name: Create virtual environment
+      - name: Build headless cropper
         run: |
-          python -m venv .github/.venv
-          .github/.venv/bin/python -m pip install --upgrade pip
-          .github/.venv/bin/pip install -r .github/requirements.txt
-
-      - name: Check Python environment
-        run: |
-          .github/.venv/bin/python --version
-          .github/.venv/bin/python -c "import pymupdf; print('PyMuPDF:', pymupdf.__version__)"
-          .github/.venv/bin/python -c "import PySide6; print('PySide6:', PySide6.__version__)"
+          mvn -B -f .github/scripts/crop-exams/pom.xml -Pcrop-headless clean package
 
       - name: Export exam images
         env:
-          QT_QPA_PLATFORM: offscreen
-          PYTHONUNBUFFERED: "1"
+          CROP_MATCHER: ${{ github.event_name == 'workflow_dispatch' && inputs.path || '*' }}
         run: |
-          .github/.venv/bin/python .github/scripts/crop-exams.py \
-            --headless \
+          java -jar .github/scripts/crop-exams/target/school-lu.jar \
             --workers 1 \
-            --matcher "${{ github.event_name == 'workflow_dispatch' && inputs.path || '*' }}"
+            --matcher "$CROP_MATCHER"
 
       - name: Configure Git
         run: |
@@ -148,7 +140,7 @@ jobs:
 
       - name: Commit & Push changes
         run: |
-          git add exams/**/*.webp
+          git add -A -- ':(glob)exams/**/*.webp'
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
