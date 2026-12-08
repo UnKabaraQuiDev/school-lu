@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+module=.github/scripts/crop-exams
+
+mapfile -d '' -t files < <(
+    git diff --cached --name-only --diff-filter=ACMR -z -- "$module/src/main/java" "$module/src/test/java"
+)
+
+java_files=()
+patterns=()
+for file in "${files[@]}"; do
+    [[ $file == *.java && ! -L $file ]] || continue
+    if ! git --literal-pathspecs diff --quiet -- "$file"; then
+        printf >&2 'Spotless requires staging all changes to %s before committing it.\n' "$file"
+        exit 1
+    fi
+    java_files+=("$file")
+    # Spotless takes comma-separated Java regexes matched against absolute filenames.
+    absolute="$root/$file"
+    absolute=${absolute//\\E/\\E\\\\E\\Q}
+    absolute=${absolute//,/\\E\\x2c\\Q}
+    patterns+=("\\Q$absolute\\E")
+done
+
+if (( ${#java_files[@]} == 0 )); then
+    exit 0
+fi
+
+printf 'Formatting staged cropper Java files with Spotless...\n'
+file_patterns=$(IFS=,; printf '%s' "${patterns[*]}")
+mvn -B -q -f "$module/pom.xml" -Pformat initialize spotless:apply "-DspotlessFiles=$file_patterns"
+git --literal-pathspecs add -- "${java_files[@]}"
