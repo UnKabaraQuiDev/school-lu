@@ -3,7 +3,7 @@ set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
-module=.github/scripts/crop-exams
+module=app
 
 mapfile -d '' -t files < <(
     git diff --cached --name-only --diff-filter=ACMR -z -- "$module/src/main/java" "$module/src/test/java"
@@ -29,7 +29,7 @@ if (( ${#java_files[@]} == 0 )); then
     exit 0
 fi
 
-printf 'Formatting staged cropper Java files with Spotless...\n'
+printf 'Formatting staged app Java files with Spotless...\n'
 file_patterns=$(IFS=,; printf '%s' "${patterns[*]}")
 mvn -B -q -f "$module/pom.xml" -Pformat initialize spotless:apply "-DspotlessFiles=$file_patterns"
 git --literal-pathspecs add -- "${java_files[@]}"

@@ -119,17 +119,17 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-          cache-dependency-path: .github/scripts/crop-exams/pom.xml
+          cache-dependency-path: app/pom.xml
 
       - name: Build headless cropper
         run: |
-          mvn -B -f .github/scripts/crop-exams/pom.xml -Pcrop-headless clean package
+          mvn -B -f app/pom.xml -Pcrop-headless clean package
 
       - name: Export exam images
         env:
           CROP_MATCHER: ${{ github.event_name == 'workflow_dispatch' && inputs.path || '*' }}
         run: |
-          java -jar .github/scripts/crop-exams/target/school-lu.jar \
+          java -jar app/target/school-lu.jar \
             --workers 1 \
             --matcher "$CROP_MATCHER"
 

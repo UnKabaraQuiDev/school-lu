@@ -1,0 +1,90 @@
+package lu.kbra.school_lu.indexmen;
+
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+import lu.kbra.school_lu.common.IndexCsv;
+import lu.kbra.school_lu.common.MaintenanceOptions;
+import lu.kbra.school_lu.common.Repository;
+
+public final class IndexMenLuExamsMain {
+	private static final URI PORTAL = URI.create("https://portal.education.lu");
+	private static final String ROOT_FOLDER = "1919";
+	private static final List<String> HEADER = List.of("Id", "ParentId", "Title", "CombinedTitle");
+
+	private final PortalSession portal;
+	private final Set<String> visited = new HashSet<>();
+	private final List<List<String>> rows = new ArrayList<>();
+
+	private IndexMenLuExamsMain(PortalSession portal) {
+		this.portal = portal;
+	}
+
+	public static void main(String[] args) throws IOException, InterruptedException {
+		if (MaintenanceOptions.help(args)) {
+			System.out.println("Usage: IndexMenLuExamsMain [--repo-root PATH]");
+			return;
+		}
+		run(Repository.fromArgs(args), PORTAL);
+	}
+
+	static void run(Repository repo, URI endpoint) throws IOException, InterruptedException {
+		try (var portal = new PortalSession(endpoint, repo.root().resolve(".local/cookies.txt"))) {
+			var index = new IndexMenLuExamsMain(portal);
+			index.visit(ROOT_FOLDER, "", "");
+			Path output = repo.root().resolve("men.lu/index.csv");
+			Files.createDirectories(output.getParent());
+			IndexCsv.write(output, HEADER, index.rows, "\r\n", true);
+			System.out.printf("Wrote %d entries to %s%n", index.rows.size(), output);
+		}
+	}
+
+	private void visit(String folderId, String parentId, String prefix) throws IOException, InterruptedException {
+		if (!visited.add(folderId)) {
+			return;
+		}
+		for (JsonNode item : folderItems(folderId)) {
+			String id = item.path("itemId").asText("");
+			String title = item.path("itemName").asText("");
+			if (title.isEmpty()) {
+				System.err.println("Skipping unnamed item " + id + " in folder " + folderId);
+				continue;
+			}
+			String combined = prefix + title;
+			rows.add(List.of(id, parentId, title, combined));
+			if (item.path("isFolder").asBoolean()) {
+				if (id.isEmpty()) {
+					throw new IOException("Missing folder ID for " + combined);
+				}
+				visit(id, id, combined + "/");
+			}
+		}
+	}
+
+	private List<JsonNode> folderItems(String folderId) throws IOException, InterruptedException {
+		var page = portal.page(folderId, 0);
+		if (!page.path("folder").isObject() || page.path("folder").isEmpty()) {
+			throw new IOException("Portal response has no folder object for " + folderId);
+		}
+		int total = page.path("totalCount").asInt();
+		List<JsonNode> items = new ArrayList<>();
+		page.path("items").forEach(items::add);
+		while (items.size() < total) {
+			var more = portal.page(folderId, items.size()).path("items");
+			if (more.isEmpty()) {
+				System.err.printf("No more items for folder %s at offset %d%n", folderId, items.size());
+				break;
+			}
+			more.forEach(items::add);
+		}
+		return items;
+	}
+}

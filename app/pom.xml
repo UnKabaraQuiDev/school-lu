@@ -10,39 +10,95 @@
 	<properties>
 		<maven.compiler.release>17</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<crop.mainClass>lu.kbra.school_lu.swing.SwingMain</crop.mainClass>
+		<maven.test.skip>true</maven.test.skip>
+		<app.mainClass>lu.kbra.school_lu.crop.SwingMain</app.mainClass>
 	</properties>
 
 	<profiles>
 		<profile>
 			<id>crop</id>
 			<properties>
-				<crop.mainClass>lu.kbra.school_lu.swing.SwingMain</crop.mainClass>
+				<app.mainClass>lu.kbra.school_lu.crop.SwingMain</app.mainClass>
 			</properties>
 		</profile>
 		<profile>
 			<id>crop-headless</id>
 			<properties>
-				<crop.mainClass>lu.kbra.school_lu.HeadlessMain</crop.mainClass>
+				<app.mainClass>lu.kbra.school_lu.crop.headless.HeadlessMain</app.mainClass>
 			</properties>
 		</profile>
 		<profile>
 			<id>categorizer</id>
 			<properties>
-				<crop.mainClass>lu.kbra.school_lu.categorizer.CategorizerMain</crop.mainClass>
+				<app.mainClass>lu.kbra.school_lu.categorizer.CategorizerMain</app.mainClass>
 			</properties>
 		</profile>
 		<profile>
 			<id>extract-pdf-from-zips</id>
 			<properties>
-				<crop.mainClass>lu.kbra.school_lu.ExtractPdfFromZipsMain</crop.mainClass>
+				<app.mainClass>lu.kbra.school_lu.extractpdf.ExtractPdfFromZipsMain</app.mainClass>
 			</properties>
 		</profile>
 		<profile>
 			<id>remove-duplicated-exams</id>
 			<properties>
-				<crop.mainClass>lu.kbra.school_lu.RemoveDuplicatedExamsMain</crop.mainClass>
+				<app.mainClass>lu.kbra.school_lu.deduplicate.RemoveDuplicatedExamsMain</app.mainClass>
 			</properties>
+		</profile>
+		<profile>
+			<id>index-exams</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.indexexams.IndexExamsMain</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>index-exercises</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.indexexercises.IndexExercisesMain</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>index-men.lu-exams</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.indexmen.IndexMenLuExamsMain</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>sort-exercises</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.sortexercises.SortExercisesMain</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>tests</id>
+			<properties>
+				<maven.test.skip>false</maven.test.skip>
+			</properties>
+		</profile>
+		<profile>
+			<id>format</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>com.diffplug.spotless</groupId>
+						<artifactId>spotless-maven-plugin</artifactId>
+						<version>3.10.2</version>
+						<configuration>
+							<java>
+								<eclipse>
+									<file>https://raw.githubusercontent.com/UnKabaraQuiDev/PCLib/main/eclipse-format.xml</file>
+								</eclipse>
+								<removeUnusedImports />
+								<importOrder>
+									<order>java,javax,org,com,lu</order>
+								</importOrder>
+								<trimTrailingWhitespace />
+								<endWithNewline />
+							</java>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
 		</profile>
 	</profiles>
 
@@ -78,6 +134,16 @@
 			<version>5.13.4</version>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>2.22.2</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents.client5</groupId>
+			<artifactId>httpclient5</artifactId>
+			<version>5.6.5</version>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -98,7 +164,7 @@
 				<artifactId>exec-maven-plugin</artifactId>
 				<version>3.8.0</version>
 				<configuration>
-					<mainClass>${crop.mainClass}</mainClass>
+					<mainClass>${app.mainClass}</mainClass>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -126,7 +192,7 @@
 									implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
 								<transformer
 									implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-									<mainClass>${crop.mainClass}</mainClass>
+									<mainClass>${app.mainClass}</mainClass>
 								</transformer>
 							</transformers>
 						</configuration>
