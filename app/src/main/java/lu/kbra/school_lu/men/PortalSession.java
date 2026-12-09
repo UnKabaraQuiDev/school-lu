@@ -1,4 +1,4 @@
-package lu.kbra.school_lu.indexmen;
+package lu.kbra.school_lu.men;
 
 import java.io.IOException;
 import java.net.URI;
@@ -17,6 +17,7 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.cookie.BasicClientCookie;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.net.URIBuilder;
 import org.apache.hc.core5.util.Timeout;
 
@@ -25,8 +26,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lu.kbra.school_lu.common.FileUpdates;
 
-final class PortalSession implements AutoCloseable {
-	static final int PAGE_SIZE = 20;
+public final class PortalSession implements AutoCloseable {
+	private static final int PAGE_SIZE = 20;
+	public static final URI PORTAL = URI.create("https://portal.education.lu");
+	private static final String ITEMS_API = "/DesktopModules/ResourceManager/API/Items/";
 	private static final String HTTP_ONLY = "#HttpOnly_";
 
 	private final BasicCookieStore cookies = new BasicCookieStore();
@@ -35,7 +38,7 @@ final class PortalSession implements AutoCloseable {
 	private final URI base;
 	private final Path cookieFile;
 
-	PortalSession(URI base, Path cookieFile) {
+	public PortalSession(URI base, Path cookieFile) {
 		this.base = base;
 		this.cookieFile = cookieFile;
 		loadCookies();
@@ -52,32 +55,16 @@ final class PortalSession implements AutoCloseable {
 				.build();
 	}
 
-	JsonNode page(String folder, int start) throws IOException, InterruptedException {
-		Thread.sleep(200);
-		var uri = new URIBuilder(base.resolve("/DesktopModules/ResourceManager/API/Items/GetFolderContent"))
-				.addParameter("folderId", folder)
+	public JsonNode page(String folder, int start) throws IOException, InterruptedException {
+		var uri = new URIBuilder(base.resolve(ITEMS_API + "GetFolderContent")).addParameter("folderId", folder)
 				.addParameter("startIndex", Integer.toString(start))
 				.addParameter("numItems", Integer.toString(PAGE_SIZE))
 				.addParameter("sorting", "ItemName");
-		var request = new HttpGet(uri.toString());
-		request.setHeader("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0");
-		request.setHeader("Accept", "application/json, */*");
-		request.setHeader("Accept-Language", "en,en-US;q=0.5");
-		request.setHeader("Referer", base.resolve("/Services/Examens").toString());
-		request.setHeader("groupid", "-1");
-		request.setHeader("moduleid", "21960");
-		request.setHeader("tabid", "2319");
-		request.setHeader("Sec-GPC", "1");
-		request.setHeader("Cache-Control", "no-cache");
-		request.setHeader("Pragma", "no-cache");
 		System.out.printf("Fetching folder %s at offset %d%n", folder, start);
+		var request = request(uri, "application/json, */*");
 		return client.execute(request, response -> {
-			int status = response.getCode();
-			if (status < 200 || status >= 300) {
-				throw new IOException("Portal returned HTTP " + status + " for folder " + folder);
-			}
-			var entity = response.getEntity();
-			if (entity == null || entity.getContentType() == null || !entity.getContentType().toLowerCase(Locale.ROOT).contains("json")) {
+			var entity = successfulBody(response.getCode(), response.getEntity(), "folder " + folder);
+			if (entity.getContentType() == null || !entity.getContentType().toLowerCase(Locale.ROOT).contains("json")) {
 				throw new IOException("Expected a JSON response for folder " + folder);
 			}
 			var page = json.readTree(entity.getContent());
@@ -86,6 +73,44 @@ final class PortalSession implements AutoCloseable {
 			}
 			return page;
 		});
+	}
+
+	public void download(String fileId, Path temporary) throws IOException, InterruptedException {
+		var uri = new URIBuilder(base.resolve(ITEMS_API + "Download")).addParameter("forceDownload", "true")
+				.addParameter("fileId", fileId)
+				.addParameter("tabId", "2319");
+		var request = request(uri, "*/*");
+		request.setConfig(RequestConfig.custom().setResponseTimeout(Timeout.ofSeconds(60)).build());
+		client.execute(request, response -> {
+			var entity = successfulBody(response.getCode(), response.getEntity(), "file " + fileId);
+			try (var content = entity.getContent(); var output = Files.newOutputStream(temporary)) {
+				content.transferTo(output);
+			}
+			return null;
+		});
+	}
+
+	private HttpGet request(URIBuilder uri, String accept) throws InterruptedException {
+		Thread.sleep(200);
+		var request = new HttpGet(uri.toString());
+		request.setHeader("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0");
+		request.setHeader("Accept", accept);
+		request.setHeader("Accept-Language", "en,en-US;q=0.5");
+		request.setHeader("Referer", base.resolve("/Services/Examens").toString());
+		request.setHeader("groupid", "-1");
+		request.setHeader("moduleid", "21960");
+		request.setHeader("tabid", "2319");
+		request.setHeader("Sec-GPC", "1");
+		request.setHeader("Cache-Control", "no-cache");
+		request.setHeader("Pragma", "no-cache");
+		return request;
+	}
+
+	private static HttpEntity successfulBody(int status, HttpEntity entity, String item) throws IOException {
+		if (status < 200 || status >= 300 || entity == null) {
+			throw new IOException("Portal returned HTTP " + status + " for " + item);
+		}
+		return entity;
 	}
 
 	private void loadCookies() {

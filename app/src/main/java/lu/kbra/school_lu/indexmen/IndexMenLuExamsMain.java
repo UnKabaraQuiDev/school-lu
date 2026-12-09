@@ -14,9 +14,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lu.kbra.school_lu.common.IndexCsv;
 import lu.kbra.school_lu.common.MaintenanceOptions;
 import lu.kbra.school_lu.common.Repository;
+import lu.kbra.school_lu.men.PortalSession;
 
 public final class IndexMenLuExamsMain {
-	private static final URI PORTAL = URI.create("https://portal.education.lu");
 	private static final String ROOT_FOLDER = "1919";
 	private static final List<String> HEADER = List.of("Id", "ParentId", "Title", "CombinedTitle");
 
@@ -33,7 +33,7 @@ public final class IndexMenLuExamsMain {
 			System.out.println("Usage: IndexMenLuExamsMain [--repo-root PATH]");
 			return;
 		}
-		run(Repository.fromArgs(args), PORTAL);
+		run(Repository.fromArgs(args), PortalSession.PORTAL);
 	}
 
 	static void run(Repository repo, URI endpoint) throws IOException, InterruptedException {

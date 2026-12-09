@@ -64,6 +64,12 @@
 			</properties>
 		</profile>
 		<profile>
+			<id>download-men.lu-exams</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.downloadmen.DownloadMenLuExamsMain</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
 			<id>sort-exercises</id>
 			<properties>
 				<app.mainClass>lu.kbra.school_lu.sortexercises.SortExercisesMain</app.mainClass>

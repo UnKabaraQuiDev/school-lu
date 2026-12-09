@@ -8,6 +8,7 @@ import java.util.List;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVPrinter;
+import org.apache.commons.io.input.BOMInputStream;
 
 public final class IndexCsv {
 	private static final CSVFormat INPUT = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get();
@@ -16,7 +17,17 @@ public final class IndexCsv {
 	}
 
 	public static CSVParser read(Path file) throws IOException {
-		return CSVParser.builder().setPath(file).setFormat(INPUT).get();
+		var input = BOMInputStream.builder().setPath(file).get();
+		try {
+			return CSVParser.builder().setInputStream(input).setFormat(INPUT).get();
+		} catch (IOException | RuntimeException ex) {
+			try {
+				input.close();
+			} catch (IOException closeError) {
+				ex.addSuppressed(closeError);
+			}
+			throw ex;
+		}
 	}
 
 	public static void write(Path file, List<String> headers, List<? extends List<?>> rows, String lineEnding, boolean bom)
