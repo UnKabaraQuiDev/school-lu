@@ -54,7 +54,11 @@ final class BoxTable extends JTable {
             getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
         moveColumn(6, 2);
-        setDefaultEditor(Object.class, new FieldEditor(tags));
+        var editor = new FieldEditor(tags);
+        var field = editor.getComponent();
+        field.setFont(getFont());
+        setRowHeight(Math.max(getRowHeight(), field.getPreferredSize().height + getRowMargin()));
+        setDefaultEditor(Object.class, editor);
         bind(this, KeyEvent.VK_DELETE, 0, delete);
         bindNavigation(this, KeyEvent.VK_TAB, 0, () -> navigate(1, false));
         bindNavigation(this, KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK, () -> navigate(-1, false));
