@@ -9,71 +9,99 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-public record ExamName(Session session, String name, String qualifier) {
+public record ExamName(Session session, String qualifier) {
 	private static final String SESSION = "(?<prefix>.+?)_(?<year>\\d{4})_(?<season>[A-Z]+)(?<retry>_REP|_AJOU)?";
+	private static final Pattern SUFFIX = Pattern.compile("(?i)(?:_(VD|VF|NONE|V[A-Z]{2,}))?_(DATA|CORRIGE|ENONCE|ORAL)\\.(pdf|zip)$");
 	private static final Pattern ATTACHMENT = Pattern
-			.compile(SESSION + "(?:_(?<name>.+?))?_(?<type>DATA|CORRIGE|ENONCE|ORAL)\\.(?:pdf|zip)", Pattern.CASE_INSENSITIVE);
-	private static final Pattern EXERCISE_PDF = Pattern.compile(SESSION + "_(?<type>ENONCE|CORRIGE)\\.pdf", Pattern.CASE_INSENSITIVE);
+			.compile(SESSION + "_(?<name>(?:.+_)?V[A-Z]{2,})_(?<type>DATA|CORRIGE|ENONCE|ORAL)\\.(?:pdf|zip)", Pattern.CASE_INSENSITIVE);
 	private static final Map<String, String> QUALIFIERS = Map
 			.of("ENONCE", "STATEMENT", "CORRIGE", "SOLUTION", "ORAL", "ORAL", "DATA", "DATA");
 
-	public record Session(String section, String subject, String year, String season, String subtype) {
-		private static final Map<String, Integer> SEASONS = Map.of("SUMMER", 0, "SEPT", 1, "SEPTEMBER", 1);
+	public record Session(String section, String subject, String year, String season, String subtype, String part) {
+		private static final Map<String, Integer> SEASONS = Map.of("JANUARY", 0, "SUMMER", 1, "ETE", 1, "SEPT", 2, "SEPTEMBER", 2);
 		private static final Map<String, Integer> SUBTYPES = Map.of("NORMAL", 0, "REP", 1, "AJOU", 2);
 
 		public static final Comparator<Session> ORDER = Comparator.comparing(Session::section)
 				.thenComparing(Session::subject)
 				.thenComparing(Session::year)
-				.thenComparingInt(session -> SEASONS.getOrDefault(session.season(), 999))
-				.thenComparingInt(session -> SUBTYPES.getOrDefault(session.subtype(), 999));
+				.thenComparingInt(session -> Session.SEASONS.getOrDefault(session.season(), 999))
+				.thenComparingInt(session -> Session.SUBTYPES.getOrDefault(session.subtype(), 999))
+				.thenComparing(Session::part);
 	}
 
-	public static ExamName attachment(Path path) {
-		return parse(path, ATTACHMENT, true);
+	/**
+	 * Keep the language in the part name so CSV headers and seven-field source keys stay compatible.
+	 */
+	public static String normalizedFilename(final String filename) {
+		final var suffix = SUFFIX.matcher(filename);
+		if (!suffix.find()) {
+			return filename;
+		}
+		final String language = switch (suffix.group(1) == null ? "NONE" : upper(suffix.group(1))) {
+		case "VD" -> "VGERMAN";
+		case "VF" -> "VFRENCH";
+		case "NONE" -> "VNONE";
+		default -> upper(suffix.group(1));
+		};
+		return filename.substring(0, suffix.start()) + "_" + language + "_" + upper(suffix.group(2)) + "." + suffix.group(3);
 	}
 
-	public static ExamName exercisePdf(Path path) {
-		return parse(path, EXERCISE_PDF, false);
+	public String name() {
+		return this.session.part();
 	}
 
-	private static ExamName parse(Path path, Pattern pattern, boolean named) {
-		var match = pattern.matcher(path.getFileName().toString());
+	public static ExamName exercisePdf(final Path path) {
+		if (!path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".pdf")) {
+			return null;
+		}
+		final ExamName exam = attachment(path);
+		return exam != null && ("STATEMENT".equals(exam.qualifier) || "SOLUTION".equals(exam.qualifier)) ? exam : null;
+	}
+
+	public static ExamName attachment(final Path path) {
+		final var match = ATTACHMENT.matcher(normalizedFilename(path.getFileName().toString()));
 		if (!match.matches()) {
 			return null;
 		}
-		String prefix = match.group("prefix");
-		int split = prefix.indexOf('_');
+		final String prefix = match.group("prefix");
+		final int split = prefix.indexOf('_');
 		if (split <= 0 || split == prefix.length() - 1) {
 			return null;
 		}
-		String retry = match.group("retry");
-		String subtype = "_REP".equals(retry) || "_AJOU".equals(retry) ? retry.substring(1) : "NORMAL";
-		var session = new Session(upper(prefix.substring(0, split)),
-				upper(prefix.substring(split + 1)),
+		final String retry = match.group("retry");
+		final String subtype = "_REP".equals(retry) || "_AJOU".equals(retry) ? retry.substring(1) : "NORMAL";
+		final var session = new Session(ExamName.upper(prefix.substring(0, split)),
+				ExamName.upper(prefix.substring(split + 1)),
 				match.group("year"),
-				upper(match.group("season")),
-				subtype);
-		String name = named ? match.group("name") : null;
-		return new ExamName(session, name == null ? "" : upper(name), QUALIFIERS.get(upper(match.group("type"))));
+				ExamName.upper(match.group("season")),
+				subtype,
+				upper(match.group("name")));
+		return new ExamName(session, ExamName.QUALIFIERS.get(ExamName.upper(match.group("type"))));
 	}
 
-	private static String upper(String value) {
+	private static String upper(final String value) {
 		return value.toUpperCase(Locale.ROOT);
 	}
 
 	public List<String> fields() {
-		return List.of(session.section(), session.subject(), session.year(), session.season(), session.subtype(), name, qualifier);
+		return List.of(this.session.section(),
+				this.session.subject(),
+				this.session.year(),
+				this.session.season(),
+				this.session.subtype(),
+				this.session.part(),
+				this.qualifier);
 	}
 
-	public static String sourceKey(Path path) {
+	public static String sourceKey(final Path path) {
 		if (Files.isSymbolicLink(path)) {
 			try {
-				ExamName target = attachment(path.toRealPath());
+				final ExamName target = ExamName.attachment(path.toRealPath());
 				if (target != null) {
 					return String.join(":", target.fields());
 				}
 				System.err.println("Could not decode symlink target for " + path);
-			} catch (IOException ex) {
+			} catch (final IOException ex) {
 				System.err.println("Could not resolve " + path + ": " + ex.getMessage());
 			}
 		}

@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
-import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -26,166 +25,172 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 final class CompletionField extends JPanel {
+	private static final long serialVersionUID = 6951605810640463596L;
 	private final JTextField text = new JTextField(16);
 	private final JButton browse = new JButton("▾");
 	private final JPopupMenu popup = new JPopupMenu();
 	private final JList<String> suggestions = new JList<>();
+	private final boolean multiple;
 	private boolean filling;
 
-	CompletionField(String label, Supplier<List<String>> choices, Runnable changed) {
-		super(new BorderLayout());
-		text.getAccessibleContext().setAccessibleName(label);
-		browse.getAccessibleContext().setAccessibleName("Show " + label.toLowerCase(Locale.ROOT) + " choices");
-		browse.setFocusable(false);
-		add(text, BorderLayout.CENTER);
-		add(browse, BorderLayout.EAST);
+	CompletionField(final String label, final Supplier<List<String>> choices, final Runnable changed) {
+		this(label, choices, changed, false);
+	}
 
-		popup.setFocusable(false);
-		suggestions.setFocusable(false);
-		suggestions.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		var scroll = new JScrollPane(suggestions);
+	CompletionField(final String label, final Supplier<List<String>> choices, final Runnable changed, final boolean multiple) {
+		super(new BorderLayout());
+		this.multiple = multiple;
+		this.text.getAccessibleContext().setAccessibleName(label);
+		this.browse.getAccessibleContext().setAccessibleName("Show " + label.toLowerCase(Locale.ROOT) + " choices");
+		this.browse.setFocusable(false);
+		this.add(this.text, BorderLayout.CENTER);
+		this.add(this.browse, BorderLayout.EAST);
+
+		this.popup.setFocusable(false);
+		this.suggestions.setFocusable(false);
+		this.suggestions.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		final var scroll = new JScrollPane(this.suggestions);
 		scroll.setFocusable(false);
-		popup.add(scroll);
-		suggestions.addMouseListener(new MouseAdapter() {
+		this.popup.add(scroll);
+		this.suggestions.addMouseListener(new MouseAdapter() {
 			@Override
-			public void mousePressed(MouseEvent event) {
-				int row = suggestions.locationToIndex(event.getPoint());
-				if (row >= 0 && suggestions.getCellBounds(row, row).contains(event.getPoint())) {
-					suggestions.setSelectedIndex(row);
-					accept();
+			public void mousePressed(final MouseEvent event) {
+				final int row = CompletionField.this.suggestions.locationToIndex(event.getPoint());
+				if (row >= 0 && CompletionField.this.suggestions.getCellBounds(row, row).contains(event.getPoint())) {
+					CompletionField.this.suggestions.setSelectedIndex(row);
+					CompletionField.this.accept();
 				}
 			}
 		});
-		text.addFocusListener(new FocusAdapter() {
+		this.text.addFocusListener(new FocusAdapter() {
 			@Override
-			public void focusLost(FocusEvent event) {
-				popup.setVisible(false);
+			public void focusLost(final FocusEvent event) {
+				CompletionField.this.popup.setVisible(false);
 			}
 		});
-		browse.addActionListener(event -> {
-			text.requestFocusInWindow();
-			if (popup.isVisible()) {
-				popup.setVisible(false);
+		this.browse.addActionListener(event -> {
+			this.text.requestFocusInWindow();
+			if (this.popup.isVisible()) {
+				this.popup.setVisible(false);
 			} else {
-				showChoices(choices.get(), "");
+				this.showChoices(choices.get(), "");
 			}
 		});
-		text.getDocument().addDocumentListener(new DocumentListener() {
+		this.text.getDocument().addDocumentListener(new DocumentListener() {
 			private void update() {
 				changed.run();
-				if (!filling && text.isFocusOwner()) {
+				if (!CompletionField.this.filling && CompletionField.this.text.isFocusOwner()) {
 					SwingUtilities.invokeLater(() -> {
-						if (text.isFocusOwner() && text.isEnabled()) {
-							showChoices(choices.get(), value().strip());
+						if (CompletionField.this.text.isFocusOwner() && CompletionField.this.text.isEnabled()) {
+							CompletionField.this.showChoices(choices.get(),
+									CompletionField.this.value().substring(CompletionField.this.tokenStart()).strip());
 						}
 					});
 				}
 			}
 
 			@Override
-			public void insertUpdate(DocumentEvent event) {
-				update();
+			public void insertUpdate(final DocumentEvent event) {
+				this.update();
 			}
 
 			@Override
-			public void removeUpdate(DocumentEvent event) {
-				update();
+			public void removeUpdate(final DocumentEvent event) {
+				this.update();
 			}
 
 			@Override
-			public void changedUpdate(DocumentEvent event) {
-				update();
+			public void changedUpdate(final DocumentEvent event) {
+				this.update();
 			}
 		});
 
-		bind(KeyEvent.VK_DOWN, 0, () -> {
-			if (popup.isVisible())
-				move(1);
-			else
-				showChoices(choices.get(), "");
+		this.bind(KeyEvent.VK_DOWN, 0, () -> {
+			if (this.popup.isVisible()) {
+				this.move(1);
+			} else {
+				this.showChoices(choices.get(), "");
+			}
 		});
-		bind(KeyEvent.VK_UP, 0, () -> move(-1));
-		bind(KeyEvent.VK_ESCAPE, 0, () -> popup.setVisible(false));
-		bind(KeyEvent.VK_ENTER, 0, () -> {
-			if (popup.isVisible())
-				accept();
-			else
-				text.transferFocus();
-		});
-		text.setFocusTraversalKeysEnabled(false);
-		bind(KeyEvent.VK_TAB, 0, () -> {
-			accept();
-			text.transferFocus();
-		});
-		bind(KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK, () -> {
-			popup.setVisible(false);
-			text.transferFocusBackward();
+		this.bind(KeyEvent.VK_UP, 0, () -> this.move(-1));
+		this.bind(KeyEvent.VK_ESCAPE, 0, () -> this.popup.setVisible(false));
+		this.bind(KeyEvent.VK_ENTER, 0, () -> {
+			if (this.popup.isVisible()) {
+				this.accept();
+			} else {
+				this.text.transferFocus();
+			}
 		});
 	}
 
 	JTextField editor() {
-		return text;
+		return this.text;
 	}
 
 	String value() {
-		return text.getText();
+		return this.text.getText();
 	}
 
-	void value(String value) {
-		filling = true;
+	void value(final String value) {
+		this.filling = true;
 		try {
-			text.setText(value);
-			popup.setVisible(false);
+			this.text.setText(value);
+			this.popup.setVisible(false);
 		} finally {
-			filling = false;
+			this.filling = false;
 		}
 	}
 
-	void editable(boolean enabled) {
-		text.setEnabled(enabled);
-		browse.setEnabled(enabled);
+	void editable(final boolean enabled) {
+		this.text.setEnabled(enabled);
+		this.browse.setEnabled(enabled);
 		if (!enabled) {
-			popup.setVisible(false);
+			this.popup.setVisible(false);
 		}
 	}
 
-	private void showChoices(List<String> choices, String prefix) {
-		String normalized = prefix.toUpperCase(Locale.ROOT).replace(' ', '_');
-		String[] matching = choices.stream().filter(value -> value.startsWith(normalized)).toArray(String[]::new);
-		if (!isShowing() || matching.length == 0 || matching.length == 1 && matching[0].equalsIgnoreCase(prefix)) {
-			popup.setVisible(false);
+	private void showChoices(final List<String> choices, final String prefix) {
+		final String normalized = prefix.toUpperCase(Locale.ROOT).replace(' ', '_');
+		final String[] matching = choices.stream().filter(value -> value.startsWith(normalized)).toArray(String[]::new);
+		if (!this.isShowing() || matching.length == 0 || matching.length == 1 && matching[0].equalsIgnoreCase(prefix)) {
+			this.popup.setVisible(false);
 			return;
 		}
-		suggestions.setListData(matching);
-		suggestions.setVisibleRowCount(Math.min(7, matching.length));
-		suggestions.setSelectedIndex(0);
-		popup.setPopupSize(getWidth(), suggestions.getPreferredScrollableViewportSize().height + 5);
-		if (!popup.isVisible()) {
-			popup.show(this, 0, getHeight());
+		this.suggestions.setListData(matching);
+		this.suggestions.setVisibleRowCount(Math.min(7, matching.length));
+		this.suggestions.setSelectedIndex(0);
+		this.popup.setPopupSize(this.getWidth(), this.suggestions.getPreferredScrollableViewportSize().height + 5);
+		if (!this.popup.isVisible()) {
+			this.popup.show(this, 0, this.getHeight());
 		}
 	}
 
-	private void move(int direction) {
-		if (popup.isVisible()) {
-			int row = Math.max(0, Math.min(suggestions.getModel().getSize() - 1, suggestions.getSelectedIndex() + direction));
-			suggestions.setSelectedIndex(row);
-			suggestions.ensureIndexIsVisible(row);
+	private void move(final int direction) {
+		if (this.popup.isVisible()) {
+			final int row = Math.max(0,
+					Math.min(this.suggestions.getModel().getSize() - 1, this.suggestions.getSelectedIndex() + direction));
+			this.suggestions.setSelectedIndex(row);
+			this.suggestions.ensureIndexIsVisible(row);
 		}
 	}
 
-	private void accept() {
-		if (popup.isVisible() && suggestions.getSelectedValue() != null) {
-			value(suggestions.getSelectedValue());
-			text.setCaretPosition(value().length());
+	private int tokenStart() {
+		return this.multiple ? this.value().lastIndexOf(',') + 1 : 0;
+	}
+
+	void accept() {
+		if (this.popup.isVisible() && this.suggestions.getSelectedValue() != null) {
+			this.value(this.value().substring(0, this.tokenStart()) + this.suggestions.getSelectedValue());
+			this.text.setCaretPosition(this.value().length());
 		}
 	}
 
-	private void bind(int key, int modifiers, Runnable handler) {
-		String action = "completion-" + key + "-" + modifiers;
-		text.getInputMap().put(KeyStroke.getKeyStroke(key, modifiers), action);
-		text.getActionMap().put(action, new AbstractAction() {
+	private void bind(final int key, final int modifiers, final Runnable handler) {
+		final String action = "completion-" + key + "-" + modifiers;
+		this.text.getInputMap().put(KeyStroke.getKeyStroke(key, modifiers), action);
+		this.text.getActionMap().put(action, new AbstractAction() {
 			@Override
-			public void actionPerformed(ActionEvent event) {
+			public void actionPerformed(final ActionEvent event) {
 				handler.run();
 			}
 		});

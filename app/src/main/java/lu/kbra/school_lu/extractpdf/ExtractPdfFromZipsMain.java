@@ -13,6 +13,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 
+import lu.kbra.school_lu.common.ExamName;
 import lu.kbra.school_lu.common.MaintenanceOptions;
 
 public final class ExtractPdfFromZipsMain {
@@ -21,13 +22,13 @@ public final class ExtractPdfFromZipsMain {
 	private ExtractPdfFromZipsMain() {
 	}
 
-	public static void main(String[] args) {
+	public static void main(final String[] args) {
 		if (MaintenanceOptions.help(args)) {
 			System.out.println("Usage: ExtractPdfFromZipsMain [--exams-dir PATH]");
 			return;
 		}
 		try {
-			if (run(MaintenanceOptions.parse(args, false).exams()) != 0) {
+			if (ExtractPdfFromZipsMain.run(MaintenanceOptions.parse(args, false).exams()) != 0) {
 				System.exit(1);
 			}
 		} catch (IOException | java.io.UncheckedIOException | IllegalArgumentException ex) {
@@ -36,11 +37,11 @@ public final class ExtractPdfFromZipsMain {
 		}
 	}
 
-	static int run(Path exams) throws IOException {
+	static int run(final Path exams) throws IOException {
 		if (!Files.isDirectory(exams)) {
 			throw new IOException("Exams directory does not exist: " + exams);
 		}
-		Path root = exams.toRealPath();
+		final Path root = exams.toRealPath();
 		List<Path> zips;
 		try (var paths = Files.walk(root)) {
 			zips = paths.filter(path -> path.getFileName().toString().endsWith(".zip")).filter(Files::isRegularFile).sorted().toList();
@@ -48,28 +49,28 @@ public final class ExtractPdfFromZipsMain {
 		System.out.printf("Found %d ZIP files.%n", zips.size());
 		int extracted = 0;
 		int warnings = 0;
-		for (Path zip : zips) {
+		for (final Path zip : zips) {
 			System.out.println("[ZIP] " + root.relativize(zip));
 			try (var archive = new ZipFile(zip.toFile(), java.nio.charset.Charset.forName("IBM437"))) {
-				var entries = archive.entries();
+				final var entries = archive.entries();
 				while (entries.hasMoreElements()) {
-					ZipEntry entry = entries.nextElement();
-					String member = entry.getName().replace('\\', '/');
-					String filename = member.substring(member.lastIndexOf('/') + 1);
-					if (entry.isDirectory() || SUFFIXES.stream().noneMatch(filename::endsWith)) {
+					final ZipEntry entry = entries.nextElement();
+					final String member = entry.getName().replace('\\', '/');
+					final String filename = member.substring(member.lastIndexOf('/') + 1);
+					if (entry.isDirectory() || ExtractPdfFromZipsMain.SUFFIXES.stream().noneMatch(filename::endsWith)) {
 						continue;
 					}
-					Path basename = Path.of(filename);
+					final Path basename = Path.of(ExamName.normalizedFilename(filename));
 					if (basename.getRoot() != null || basename.getNameCount() != 1) {
-						throw new ZipException("Invalid PDF filename: " + filename);
+						throw new ZipException("Invalid PDF filename: " + basename);
 					}
-					Path destination = zip.getParent().resolve(basename);
-					switch (extract(archive, entry, destination)) {
+					final Path destination = zip.getParent().resolve(basename);
+					switch (ExtractPdfFromZipsMain.extract(archive, entry, destination)) {
 					case EXTRACTED -> {
-						System.out.println("  [EXTRACT] " + filename);
+						System.out.println("  [EXTRACT] " + basename);
 						extracted++;
 					}
-					case IDENTICAL -> System.out.println("  [OK] Already exists: " + filename);
+					case IDENTICAL -> System.out.println("  [OK] Already exists: " + basename);
 					case DIFFERENT -> {
 						System.out.println("  [WARNING] Existing file differs: " + destination);
 						warnings++;
@@ -91,9 +92,9 @@ public final class ExtractPdfFromZipsMain {
 		DIFFERENT
 	}
 
-	private static Result extract(ZipFile archive, ZipEntry entry, Path destination) throws IOException {
-		Path staging = Files.createTempDirectory(destination.getParent(), ".exam-extract-");
-		Path temporary = staging.resolve("pdf");
+	private static Result extract(final ZipFile archive, final ZipEntry entry, final Path destination) throws IOException {
+		final Path staging = Files.createTempDirectory(destination.getParent(), ".exam-extract-");
+		final Path temporary = staging.resolve("pdf");
 		try {
 			try (var source = new CheckedInputStream(archive.getInputStream(entry), new CRC32());
 					var output = Files.newOutputStream(temporary)) {
@@ -106,7 +107,7 @@ public final class ExtractPdfFromZipsMain {
 				try {
 					Files.copy(temporary, destination);
 					return Result.EXTRACTED;
-				} catch (FileAlreadyExistsException ex) {
+				} catch (final FileAlreadyExistsException ex) {
 					// Another extraction published this filename while this entry was being read.
 				}
 			}

@@ -26,17 +26,17 @@ public final class CropImage {
 		BufferedImage get(int page) throws IOException;
 	}
 
-	static BufferedImage render(Box box, List<Rect> pages, float scale, PageImage pageImage) throws IOException {
-		Rect bounds = box.bounds();
-		int width = Math.max(1, pixel(bounds.width(), scale));
-		int height = Math.max(1, pixel(bounds.height(), scale));
-		BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		var horizontal = new ArrayList<Range>();
-		var vertical = new ArrayList<Range>();
-		var graphics = image.createGraphics();
+	static BufferedImage render(final Box box, final List<Rect> pages, final float scale, final PageImage pageImage) throws IOException {
+		final Rect bounds = box.bounds();
+		final int width = Math.max(1, CropImage.pixel(bounds.width(), scale));
+		final int height = Math.max(1, CropImage.pixel(bounds.height(), scale));
+		final BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		final var horizontal = new ArrayList<Range>();
+		final var vertical = new ArrayList<Range>();
+		final var graphics = image.createGraphics();
 		try {
 			for (int i = 0; i < pages.size(); i++) {
-				Rect page = pages.get(i);
+				final Rect page = pages.get(i);
 				if (bounds.intersect(page).area() > 0) {
 					graphics.drawImage(pageImage.get(i),
 							AffineTransform.getTranslateInstance((page.x() - bounds.x()) * scale, (page.y() - bounds.y()) * scale),
@@ -44,15 +44,15 @@ public final class CropImage {
 				}
 			}
 			graphics.setComposite(AlphaComposite.Clear);
-			for (Rect subtraction : box.subtractions()) {
-				Rect clip = subtraction.intersect(bounds);
+			for (final Rect subtraction : box.subtractions()) {
+				final Rect clip = subtraction.intersect(bounds);
 				if (clip.area() <= 0) {
 					continue;
 				}
-				int left = pixel(clip.x() - bounds.x(), scale);
-				int top = pixel(clip.y() - bounds.y(), scale);
-				int right = pixel(clip.right() - bounds.x(), scale);
-				int bottom = pixel(clip.bottom() - bounds.y(), scale);
+				final int left = CropImage.pixel(clip.x() - bounds.x(), scale);
+				final int top = CropImage.pixel(clip.y() - bounds.y(), scale);
+				final int right = CropImage.pixel(clip.right() - bounds.x(), scale);
+				final int bottom = CropImage.pixel(clip.bottom() - bounds.y(), scale);
 				graphics.fillRect(left, top, right - left, bottom - top);
 				if (clip.crossesWidth(bounds) && bottom > top) {
 					horizontal.add(new Range(top, bottom));
@@ -64,35 +64,36 @@ public final class CropImage {
 		} finally {
 			graphics.dispose();
 		}
-		return horizontal.isEmpty() && vertical.isEmpty() ? image : compact(image, vertical, horizontal);
+		return horizontal.isEmpty() && vertical.isEmpty() ? image : CropImage.compact(image, vertical, horizontal);
 	}
 
-	private static int pixel(double value, double scale) {
+	private static int pixel(final double value, final double scale) {
 		return Math.toIntExact((long) Math.rint(value * scale));
 	}
 
 	private record Range(int start, int end) {
 		int length() {
-			return end - start;
+			return this.end - this.start;
 		}
 	}
 
-	private static BufferedImage compact(BufferedImage source, List<Range> vertical, List<Range> horizontal) throws IOException {
-		var keptX = keptRanges(source.getWidth(), vertical);
-		var keptY = keptRanges(source.getHeight(), horizontal);
-		int width = keptX.stream().mapToInt(Range::length).sum();
-		int height = keptY.stream().mapToInt(Range::length).sum();
+	private static BufferedImage compact(final BufferedImage source, final List<Range> vertical, final List<Range> horizontal)
+			throws IOException {
+		final var keptX = CropImage.keptRanges(source.getWidth(), vertical);
+		final var keptY = CropImage.keptRanges(source.getHeight(), horizontal);
+		final int width = keptX.stream().mapToInt(Range::length).sum();
+		final int height = keptY.stream().mapToInt(Range::length).sum();
 		if (width == 0 || height == 0) {
 			throw new IOException("Subtractive boxes remove the entire crop");
 		}
 
-		BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D graphics = result.createGraphics();
+		final BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		final Graphics2D graphics = result.createGraphics();
 		try {
 			int y = 0;
-			for (Range rows : keptY) {
+			for (final Range rows : keptY) {
 				int x = 0;
-				for (Range columns : keptX) {
+				for (final Range columns : keptX) {
 					graphics.drawImage(source,
 							x,
 							y,
@@ -108,11 +109,11 @@ public final class CropImage {
 				y += rows.length();
 			}
 			graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-			graphics.setColor(CUT_COLOR);
-			graphics.setStroke(dottedStroke(1.5f));
+			graphics.setColor(CropImage.CUT_COLOR);
+			graphics.setStroke(CropImage.dottedStroke(1.5f));
 			int x = 0;
 			for (int i = 0; i < keptX.size(); i++) {
-				Range columns = keptX.get(i);
+				final Range columns = keptX.get(i);
 				if (i > 0 || columns.start() > 0) {
 					graphics.drawLine(x, 0, x, height - 1);
 				}
@@ -123,7 +124,7 @@ public final class CropImage {
 			}
 			y = 0;
 			for (int i = 0; i < keptY.size(); i++) {
-				Range rows = keptY.get(i);
+				final Range rows = keptY.get(i);
 				if (i > 0 || rows.start() > 0) {
 					graphics.drawLine(0, y, width - 1, y);
 				}
@@ -138,11 +139,11 @@ public final class CropImage {
 		return result;
 	}
 
-	private static List<Range> keptRanges(int size, List<Range> cuts) {
+	private static List<Range> keptRanges(final int size, final List<Range> cuts) {
 		cuts.sort(Comparator.comparingInt(Range::start));
-		List<Range> kept = new ArrayList<>();
+		final List<Range> kept = new ArrayList<>();
 		int cursor = 0;
-		for (Range cut : cuts) {
+		for (final Range cut : cuts) {
 			if (cut.start() > cursor) {
 				kept.add(new Range(cursor, cut.start()));
 			}
@@ -154,7 +155,7 @@ public final class CropImage {
 		return kept;
 	}
 
-	public static BasicStroke dottedStroke(float width) {
+	public static BasicStroke dottedStroke(final float width) {
 		return new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10, new float[] { 1, 5 }, 0);
 	}
 }

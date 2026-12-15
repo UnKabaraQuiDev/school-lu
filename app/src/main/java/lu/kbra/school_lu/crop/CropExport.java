@@ -1,7 +1,6 @@
 package lu.kbra.school_lu.crop;
 
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
-import static lu.kbra.school_lu.common.FileUpdates.replace;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -23,28 +22,29 @@ import org.apache.pdfbox.rendering.ImageType;
 
 import lu.kbra.school_lu.common.Box;
 import lu.kbra.school_lu.common.ExamFiles;
+import lu.kbra.school_lu.common.FileUpdates;
 import lu.kbra.school_lu.common.PdfPages;
 
 public final class CropExport {
 	private CropExport() {
 	}
 
-	public static void save(Path pdf, List<Box> boxes, boolean images, boolean index) throws IOException {
-		Path output = ExamFiles.ensureDirectory(ExamFiles.output(pdf));
-		Path staging = Files.createTempDirectory(output, ".crop-");
+	public static void save(final Path pdf, final List<Box> boxes, final boolean images, final boolean index) throws IOException {
+		final Path output = ExamFiles.ensureDirectory(ExamFiles.output(pdf));
+		final Path staging = Files.createTempDirectory(output, ".crop-");
 		boolean keepBackup = false;
 		try {
-			Set<String> replacements = new LinkedHashSet<>();
+			final Set<String> replacements = new LinkedHashSet<>();
 			if (images) {
-				exportImages(pdf, boxes, staging);
-				boxes.forEach(box -> replacements.add(imageName(box.index())));
+				CropExport.exportImages(pdf, boxes, staging);
+				boxes.forEach(box -> replacements.add(CropExport.imageName(box.index())));
 			}
 			if (index) {
 				ExamFiles.writeIndex(staging.resolve("index.csv"), boxes);
 				replacements.add("index.csv");
 			}
 
-			Set<String> affected = new LinkedHashSet<>(replacements);
+			final Set<String> affected = new LinkedHashSet<>(replacements);
 			if (images) {
 				try (var files = Files.list(output)) {
 					files.filter(path -> Files.isRegularFile(path, NOFOLLOW_LINKS))
@@ -53,9 +53,9 @@ public final class CropExport {
 							.forEach(affected::add);
 				}
 			}
-			Path backup = Files.createDirectory(staging.resolve("previous"));
-			for (String name : affected) {
-				Path target = output.resolve(name);
+			final Path backup = Files.createDirectory(staging.resolve("previous"));
+			for (final String name : affected) {
+				final Path target = output.resolve(name);
 				if (Files.exists(target, NOFOLLOW_LINKS)) {
 					if (!Files.isRegularFile(target, NOFOLLOW_LINKS)) {
 						throw new IOException("Expected an output file at " + target);
@@ -64,28 +64,28 @@ public final class CropExport {
 				}
 			}
 
-			List<String> committed = new ArrayList<>();
+			final List<String> committed = new ArrayList<>();
 			try {
-				for (String name : affected) {
-					Path target = output.resolve(name);
+				for (final String name : affected) {
+					final Path target = output.resolve(name);
 					if (replacements.contains(name)) {
-						replace(staging.resolve(name), target);
+						FileUpdates.replace(staging.resolve(name), target);
 					} else {
 						Files.deleteIfExists(target);
 					}
 					committed.add(name);
 				}
-			} catch (IOException failure) {
+			} catch (final IOException failure) {
 				for (int i = committed.size() - 1; i >= 0; i--) {
-					String name = committed.get(i);
+					final String name = committed.get(i);
 					try {
-						Path previous = backup.resolve(name);
+						final Path previous = backup.resolve(name);
 						if (Files.exists(previous)) {
-							replace(previous, output.resolve(name));
+							FileUpdates.replace(previous, output.resolve(name));
 						} else {
 							Files.deleteIfExists(output.resolve(name));
 						}
-					} catch (IOException rollback) {
+					} catch (final IOException rollback) {
 						failure.addSuppressed(rollback);
 						keepBackup = true;
 					}
@@ -97,49 +97,49 @@ public final class CropExport {
 			}
 		} finally {
 			if (!keepBackup) {
-				removeStaging(staging);
+				CropExport.removeStaging(staging);
 			}
 		}
 	}
 
-	public static String imageName(int index) {
+	public static String imageName(final int index) {
 		return index + ".webp";
 	}
 
-	private static void exportImages(Path pdf, List<Box> boxes, Path staging) throws IOException {
+	private static void exportImages(final Path pdf, final List<Box> boxes, final Path staging) throws IOException {
 		if (boxes.isEmpty()) {
 			return;
 		}
 		try (var pages = new PdfPages(pdf)) {
-			float scale = pages.outputScale();
-			Map<Integer, BufferedImage> rendered = new LinkedHashMap<>(4, .75f, true);
-			for (Box box : boxes) {
-				var image = CropImage.render(box, pages.layout(), scale, page -> {
-					var existing = rendered.get(page);
+			final float scale = pages.outputScale();
+			final Map<Integer, BufferedImage> rendered = new LinkedHashMap<>(4, .75f, true);
+			for (final Box box : boxes) {
+				final var image = CropImage.render(box, pages.layout(), scale, page -> {
+					final var existing = rendered.get(page);
 					if (existing != null) {
 						return existing;
 					}
-					var fresh = pages.render(page, scale, ImageType.ARGB);
+					final var fresh = pages.render(page, scale, ImageType.ARGB);
 					rendered.put(page, fresh);
 					if (rendered.size() > 2) {
 						rendered.remove(rendered.keySet().iterator().next());
 					}
 					return fresh;
 				});
-				writeWebp(staging.resolve(imageName(box.index())), image);
+				CropExport.writeWebp(staging.resolve(CropExport.imageName(box.index())), image);
 			}
 		}
 	}
 
-	private static void writeWebp(Path file, BufferedImage image) throws IOException {
-		var writers = ImageIO.getImageWritersByFormatName("webp");
+	private static void writeWebp(final Path file, final BufferedImage image) throws IOException {
+		final var writers = ImageIO.getImageWritersByFormatName("webp");
 		if (!writers.hasNext()) {
 			throw new IOException("WebP writer is unavailable");
 		}
-		var writer = writers.next();
+		final var writer = writers.next();
 		try (var stream = ImageIO.createImageOutputStream(file.toFile())) {
 			writer.setOutput(stream);
-			var params = writer.getDefaultWriteParam();
+			final var params = writer.getDefaultWriteParam();
 			params.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
 			params.setCompressionType("Lossy");
 			params.setCompressionQuality(.95f);
@@ -149,12 +149,12 @@ public final class CropExport {
 		}
 	}
 
-	private static void removeStaging(Path directory) {
+	private static void removeStaging(final Path directory) {
 		try (var paths = Files.walk(directory)) {
-			for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+			for (final Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
 				Files.deleteIfExists(path);
 			}
-		} catch (IOException ex) {
+		} catch (final IOException ex) {
 			System.err.println("Could not remove temporary files in " + directory + ": " + ex.getMessage());
 		}
 	}

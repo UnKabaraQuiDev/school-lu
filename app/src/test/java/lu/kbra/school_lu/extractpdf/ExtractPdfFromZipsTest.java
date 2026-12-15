@@ -20,8 +20,8 @@ class ExtractPdfFromZipsTest {
 	void extractsSelectedPdfTypesAndKeepsExistingFiles() throws IOException {
 		Path exams = Files.createDirectory(temp.resolve("exams"));
 		Path subject = Files.createDirectory(exams.resolve("subject"));
-		Path conflict = Files.writeString(subject.resolve("exam_CORRIGE.pdf"), "existing");
-		Files.writeString(subject.resolve("exam_ORAL.pdf"), "same oral");
+		Path conflict = Files.writeString(subject.resolve("exam_VNONE_CORRIGE.pdf"), "existing");
+		Files.writeString(subject.resolve("exam_VNONE_ORAL.pdf"), "same oral");
 		try (var zip = new ZipOutputStream(Files.newOutputStream(subject.resolve("exam.zip")))) {
 			add(zip, "../../exam_ENONCE.pdf", "question");
 			add(zip, "sub/exam_CORRIGE.pdf", "different");
@@ -31,11 +31,11 @@ class ExtractPdfFromZipsTest {
 		Files.writeString(subject.resolve("invalid.zip"), "invalid archive");
 
 		assertEquals(1, ExtractPdfFromZipsMain.run(exams));
-		assertEquals("question", Files.readString(subject.resolve("exam_ENONCE.pdf")));
+		assertEquals("question", Files.readString(subject.resolve("exam_VNONE_ENONCE.pdf")));
 		assertEquals("existing", Files.readString(conflict));
-		assertEquals("same oral", Files.readString(subject.resolve("exam_ORAL.pdf")));
-		assertFalse(Files.exists(subject.resolve("exam_DATA.pdf")));
-		assertFalse(Files.exists(temp.resolve("exam_ENONCE.pdf")));
+		assertEquals("same oral", Files.readString(subject.resolve("exam_VNONE_ORAL.pdf")));
+		assertFalse(Files.exists(subject.resolve("exam_VNONE_DATA.pdf")));
+		assertFalse(Files.exists(temp.resolve("exam_VNONE_ENONCE.pdf")));
 		try (var files = Files.list(subject)) {
 			assertFalse(files.anyMatch(path -> path.getFileName().toString().startsWith(".exam-extract-")));
 		}

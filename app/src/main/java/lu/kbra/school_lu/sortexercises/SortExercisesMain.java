@@ -28,22 +28,22 @@ public final class SortExercisesMain {
 	private SortExercisesMain() {
 	}
 
-	public static void main(String[] args) throws IOException {
+	public static void main(final String[] args) throws IOException {
 		if (MaintenanceOptions.help(args)) {
 			System.out.println("Usage: SortExercisesMain [--repo-root PATH]");
 			return;
 		}
-		var repo = Repository.fromArgs(args);
+		final var repo = Repository.fromArgs(args);
 		if (!Files.exists(repo.exams())) {
 			System.out.println("No exams directory at " + repo.exams());
 			return;
 		}
-		var files = repo.examEntries("index.csv"::equals);
+		final var files = repo.examEntries("index.csv"::equals);
 		int edited = 0;
 		int errors = 0;
-		for (Path file : files) {
+		for (final Path file : files) {
 			try {
-				boolean changed = sort(file);
+				final boolean changed = SortExercisesMain.sort(file);
 				System.out.println((changed ? "[INFO] Edited: " : "[INFO] Already correct: ") + file);
 				if (changed) {
 					edited++;
@@ -60,7 +60,7 @@ public final class SortExercisesMain {
 				errors);
 	}
 
-	private static boolean sort(Path file) throws IOException {
+	private static boolean sort(final Path file) throws IOException {
 		List<CSVRecord> rows;
 		List<String> headers;
 		try (var csv = IndexCsv.read(file)) {
@@ -70,14 +70,14 @@ public final class SortExercisesMain {
 		if (headers.isEmpty()) {
 			throw new IllegalArgumentException("CSV has no header");
 		}
-		int indexColumn = headers.lastIndexOf("Index");
-		Map<BigInteger, CSVRecord> positives = new LinkedHashMap<>();
-		Map<BigInteger, List<CSVRecord>> negatives = new HashMap<>();
-		for (var row : rows) {
+		final int indexColumn = headers.lastIndexOf("Index");
+		final Map<BigInteger, CSVRecord> positives = new LinkedHashMap<>();
+		final Map<BigInteger, List<CSVRecord>> negatives = new HashMap<>();
+		for (final var row : rows) {
 			if (row.size() > headers.size()) {
 				throw new IllegalArgumentException("Unexpected fields on row " + row.getRecordNumber());
 			}
-			var index = new BigInteger(row.get("Index").strip());
+			final var index = new BigInteger(row.get("Index").strip());
 			if (index.signum() > 0 && positives.putIfAbsent(index, row) != null) {
 				throw new IllegalArgumentException("Index conflict: " + index + " occurs more than once");
 			}
@@ -85,72 +85,72 @@ public final class SortExercisesMain {
 				negatives.computeIfAbsent(index.negate(), key -> new ArrayList<>()).add(row);
 			}
 		}
-		for (var index : negatives.keySet()) {
+		for (final var index : negatives.keySet()) {
 			if (!positives.containsKey(index)) {
 				throw new IllegalArgumentException("Index conflict: -" + index + " has no corresponding " + index);
 			}
 		}
 
-		List<Group> numbered = new ArrayList<>();
-		List<Group> unnumbered = new ArrayList<>();
-		for (var entry : positives.entrySet()) {
-			CSVRecord row = entry.getValue();
-			String name = row.get("Name");
-			var number = EXERCISE.matcher(name);
-			var alternative = ALTERNATIVE.matcher(name);
-			var related = negatives.getOrDefault(entry.getKey(), List.of())
+		final List<Group> numbered = new ArrayList<>();
+		final List<Group> unnumbered = new ArrayList<>();
+		for (final var entry : positives.entrySet()) {
+			final CSVRecord row = entry.getValue();
+			final String name = row.get("Name");
+			final var number = SortExercisesMain.EXERCISE.matcher(name);
+			final var alternative = SortExercisesMain.ALTERNATIVE.matcher(name);
+			final var related = negatives.getOrDefault(entry.getKey(), List.of())
 					.stream()
 					.sorted(Comparator.comparingDouble(SortExercisesMain::top))
 					.toList();
-			var group = new Group(row,
+			final var group = new Group(row,
 					related,
 					number.find() ? new BigInteger(number.group()) : null,
 					alternative.find() ? new BigInteger(alternative.group(1)) : BigInteger.ZERO,
-					top(row));
+					SortExercisesMain.top(row));
 			(group.number() == null ? unnumbered : numbered).add(group);
 		}
 		numbered.sort(Comparator.comparing(Group::number).thenComparing(Group::alternative).thenComparingDouble(Group::top));
 		unnumbered.sort(Comparator.comparingDouble(Group::top));
 
 		// Keep numbered groups in exercise order and insert unnumbered groups by vertical position.
-		List<List<String>> sorted = new ArrayList<>();
+		final List<List<String>> sorted = new ArrayList<>();
 		int next = 0;
 		int index = 1;
-		for (var group : numbered) {
+		for (final var group : numbered) {
 			while (next < unnumbered.size() && unnumbered.get(next).top() < group.top()) {
-				append(sorted, unnumbered.get(next++), indexColumn, index++, headers.size());
+				SortExercisesMain.append(sorted, unnumbered.get(next++), indexColumn, index++, headers.size());
 			}
-			append(sorted, group, indexColumn, index++, headers.size());
+			SortExercisesMain.append(sorted, group, indexColumn, index++, headers.size());
 		}
 		while (next < unnumbered.size()) {
-			append(sorted, unnumbered.get(next++), indexColumn, index++, headers.size());
+			SortExercisesMain.append(sorted, unnumbered.get(next++), indexColumn, index++, headers.size());
 		}
-		if (sorted.equals(rows.stream().map(row -> values(row, headers.size())).toList())) {
+		if (sorted.equals(rows.stream().map(row -> SortExercisesMain.values(row, headers.size())).toList())) {
 			return false;
 		}
 		IndexCsv.write(file, headers, sorted, "\n", false);
 		return true;
 	}
 
-	private static double top(CSVRecord row) {
-		double y = Double.parseDouble(row.get("PosY"));
+	private static double top(final CSVRecord row) {
+		final double y = Double.parseDouble(row.get("PosY"));
 		return Math.min(y, y + Double.parseDouble(row.get("Height")));
 	}
 
-	private static List<String> values(CSVRecord row, int width) {
-		List<String> values = new ArrayList<>(width);
+	private static List<String> values(final CSVRecord row, final int width) {
+		final List<String> values = new ArrayList<>(width);
 		for (int i = 0; i < width; i++) {
 			values.add(row.isSet(i) ? row.get(i) : "");
 		}
 		return values;
 	}
 
-	private static void append(List<List<String>> rows, Group group, int indexColumn, int index, int width) {
-		List<String> positive = values(group.positive(), width);
+	private static void append(final List<List<String>> rows, final Group group, final int indexColumn, final int index, final int width) {
+		final List<String> positive = SortExercisesMain.values(group.positive(), width);
 		positive.set(indexColumn, Integer.toString(index));
 		rows.add(positive);
-		for (var row : group.negatives()) {
-			List<String> negative = values(row, width);
+		for (final var row : group.negatives()) {
+			final List<String> negative = SortExercisesMain.values(row, width);
 			negative.set(indexColumn, Integer.toString(-index));
 			rows.add(negative);
 		}

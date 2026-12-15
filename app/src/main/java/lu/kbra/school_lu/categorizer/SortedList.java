@@ -1,0 +1,123 @@
+package lu.kbra.school_lu.categorizer;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import lu.kbra.school_lu.common.ExamName;
+import lu.kbra.school_lu.common.FileUpdates;
+
+final class SortedList {
+	private static final ObjectMapper JSON = new ObjectMapper();
+	private final Path source;
+	private final Path destination;
+	private final Path cache;
+	private Map<String, Map<String, List<String>>> destinations = new TreeMap<>();
+	// Swing reads the checkmarks while the background worker updates and saves them.
+	private final Map<Path, List<Path>> copied = new ConcurrentHashMap<>();
+	private String warning = "";
+	private boolean writable = true;
+
+	SortedList(final Path source, final Path destination, final List<Path> pdfs, final ExamImport.Catalog catalog) {
+		this.source = source;
+		this.destination = destination;
+		this.cache = source.resolve("sorted.list");
+		try {
+			if (Files.exists(this.cache)) {
+				this.destinations = JSON.readValue(this.cache.toFile(), new TypeReference<>() {
+				});
+			}
+			final var saved = this.destinations.get(destination.toString());
+			if (saved == null) {
+				this.copied.putAll(catalog.existingCopies(destination, pdfs));
+				this.save();
+				return;
+			}
+			for (final Path pdf : pdfs) {
+				final var names = saved.get(source.relativize(pdf).toString());
+				if (names != null && !names.isEmpty()) {
+					final var paths = new ArrayList<Path>();
+					for (final String name : names) {
+						final Path path = destination.resolve(ExamName.normalizedFilename(name));
+						paths.add(resolveRenamedCopy(pdf, path, catalog));
+					}
+					if (paths.stream().allMatch(Files::isRegularFile)) {
+						this.copied.put(pdf, paths);
+					}
+				}
+			}
+		} catch (final IOException | RuntimeException ex) {
+			this.writable = false;
+			this.warning = "Could not load sorted.list: " + ex.getMessage();
+		}
+	}
+
+	// Rename mode can run without a source directory. Reconcile its changes when the source is
+	// reopened.
+	private static Path resolveRenamedCopy(final Path pdf, final Path old, final ExamImport.Catalog catalog) throws IOException {
+		if (LanguageRenamer.isUnknown(old) && !Files.exists(old)) {
+			for (final String language : catalog.languages()) {
+				if (!"VNONE".equals(language)) {
+					final Path candidate = LanguageRenamer.target(old, language);
+					if (Files.isRegularFile(candidate) && Files.mismatch(pdf, candidate) == -1) {
+						return candidate;
+					}
+				}
+			}
+		}
+		return old;
+	}
+
+	boolean contains(final Path pdf) {
+		return this.copied.containsKey(pdf);
+	}
+
+	int size() {
+		return this.copied.size();
+	}
+
+	String warning() {
+		return this.warning;
+	}
+
+	void record(final Path pdf, final List<Path> relativeTargets) {
+		this.copied.put(pdf, relativeTargets.stream().map(this.destination::resolve).toList());
+		this.save();
+	}
+
+	void deleted(final Path target) {
+		if (this.copied.values().removeIf(paths -> paths.contains(target))) {
+			this.save();
+		}
+	}
+
+	private void save() {
+		if (!this.writable) {
+			return;
+		}
+		final Map<String, List<String>> entries = new TreeMap<>();
+		this.copied.forEach((pdf, targets) -> entries.put(this.source.relativize(pdf).toString(),
+				targets.stream().map(this.destination::relativize).map(Path::toString).toList()));
+		this.destinations.put(this.destination.toString(), entries);
+		try {
+			final Path temp = Files.createTempFile(this.source, ".sorted-", ".tmp");
+			try {
+				JSON.writerWithDefaultPrettyPrinter().writeValue(temp.toFile(), this.destinations);
+				FileUpdates.replace(temp, this.cache);
+				this.warning = "";
+			} finally {
+				Files.deleteIfExists(temp);
+			}
+		} catch (final IOException ex) {
+			this.warning = "Could not save sorted.list: " + ex.getMessage();
+		}
+	}
+}

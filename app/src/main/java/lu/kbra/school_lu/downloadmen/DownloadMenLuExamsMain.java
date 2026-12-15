@@ -23,38 +23,40 @@ public final class DownloadMenLuExamsMain {
 	private DownloadMenLuExamsMain() {
 	}
 
-	public static void main(String[] args) throws IOException, InterruptedException {
+	public static void main(final String[] args) throws IOException, InterruptedException {
 		if (MaintenanceOptions.help(args)) {
 			System.out.println("Usage: DownloadMenLuExamsMain [--repo-root PATH]");
 			return;
 		}
-		run(Repository.fromArgs(args), PortalSession.PORTAL);
+		DownloadMenLuExamsMain.run(Repository.fromArgs(args), PortalSession.PORTAL);
 	}
 
-	static void run(Repository repo, URI endpoint) throws IOException, InterruptedException {
-		Path men = repo.root().resolve("men.lu");
+	static void run(final Repository repo, final URI endpoint) throws IOException, InterruptedException {
+		final Path men = repo.root().resolve("men.lu");
 		try (var csv = IndexCsv.read(men.resolve("index.csv"))) {
-			var missing = REQUIRED_COLUMNS.stream().filter(column -> !csv.getHeaderNames().contains(column)).toList();
+			final var missing = DownloadMenLuExamsMain.REQUIRED_COLUMNS.stream()
+					.filter(column -> !csv.getHeaderNames().contains(column))
+					.toList();
 			if (!missing.isEmpty()) {
 				throw new IOException("CSV is missing required columns: " + String.join(", ", missing));
 			}
-			Path root = men.resolve("downloads");
-			ensureDirectory(root);
+			final Path root = men.resolve("downloads");
+			DownloadMenLuExamsMain.ensureDirectory(root);
 			try (var portal = new PortalSession(endpoint, repo.root().resolve(".local/cookies.txt"))) {
-				for (CSVRecord row : csv) {
-					String id = field(row, "Id");
-					String title = field(row, "CombinedTitle");
-					String filename = title.substring(title.lastIndexOf('/') + 1);
+				for (final CSVRecord row : csv) {
+					final String id = DownloadMenLuExamsMain.field(row, "Id");
+					final String title = DownloadMenLuExamsMain.field(row, "CombinedTitle");
+					final String filename = title.substring(title.lastIndexOf('/') + 1);
 					if (id.isEmpty() || !filename.contains(".")) {
 						continue;
 					}
 					try {
-						Path output = destination(root, title);
+						final Path output = DownloadMenLuExamsMain.destination(root, title);
 						if (Files.exists(output, NOFOLLOW_LINKS)) {
 							System.out.println("Already exists: " + output);
 							continue;
 						}
-						download(portal, id, output);
+						DownloadMenLuExamsMain.download(portal, id, output);
 					} catch (IOException | InvalidPathException ex) {
 						System.err.printf("Failed to download %s (id=%s): %s%n", title, id, ex.getMessage());
 					}
@@ -63,15 +65,15 @@ public final class DownloadMenLuExamsMain {
 		}
 	}
 
-	private static String field(CSVRecord row, String name) {
+	private static String field(final CSVRecord row, final String name) {
 		return row.isSet(name) ? row.get(name).strip() : "";
 	}
 
-	private static Path destination(Path root, String title) throws IOException {
+	private static Path destination(final Path root, final String title) throws IOException {
 		Path output = root;
-		for (Path part : Path.of(title)) {
-			String name = part.toString();
-			if (name.equals(".") || name.equals("..") || name.matches("[A-Za-z]:")) {
+		for (final Path part : Path.of(title)) {
+			final String name = part.toString();
+			if (".".equals(name) || "..".equals(name) || name.matches("[A-Za-z]:")) {
 				continue;
 			}
 			output = output.resolve(part);
@@ -80,27 +82,27 @@ public final class DownloadMenLuExamsMain {
 			throw new IOException("Invalid download path: " + title);
 		}
 		Path parent = root;
-		for (Path part : root.relativize(output.getParent())) {
+		for (final Path part : root.relativize(output.getParent())) {
 			if (!part.toString().isEmpty()) {
 				parent = parent.resolve(part);
-				ensureDirectory(parent);
+				DownloadMenLuExamsMain.ensureDirectory(parent);
 			}
 		}
 		return output;
 	}
 
-	private static void ensureDirectory(Path path) throws IOException {
+	private static void ensureDirectory(final Path path) throws IOException {
 		try {
 			Files.createDirectory(path);
-		} catch (FileAlreadyExistsException ex) {
+		} catch (final FileAlreadyExistsException ex) {
 			if (!Files.isDirectory(path, NOFOLLOW_LINKS)) {
 				throw ex;
 			}
 		}
 	}
 
-	private static void download(PortalSession portal, String id, Path output) throws IOException, InterruptedException {
-		Path temporary = Files.createTempFile(output.getParent(), ".download-", ".tmp");
+	private static void download(final PortalSession portal, final String id, final Path output) throws IOException, InterruptedException {
+		final Path temporary = Files.createTempFile(output.getParent(), ".download-", ".tmp");
 		try {
 			System.out.printf("Downloading %s (id=%s)%n", output, id);
 			portal.download(id, temporary);

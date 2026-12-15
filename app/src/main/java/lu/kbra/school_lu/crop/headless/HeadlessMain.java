@@ -21,17 +21,17 @@ public final class HeadlessMain {
 	private HeadlessMain() {
 	}
 
-	public static void main(String[] args) {
+	public static void main(final String[] args) {
 		System.setProperty("java.awt.headless", "true");
 		if (Arrays.asList(args).contains("--help")) {
 			System.out.println("Usage: java -jar school-lu.jar [--exams-dir PATH] [--matcher GLOB] [--workers N]");
 			return;
 		}
 		try {
-			if (!run(CropOptions.parse(args, true))) {
+			if (!HeadlessMain.run(CropOptions.parse(args, true))) {
 				System.exit(1);
 			}
-		} catch (InterruptedException ex) {
+		} catch (final InterruptedException ex) {
 			Thread.currentThread().interrupt();
 			System.exit(1);
 		} catch (IOException | IllegalArgumentException ex) {
@@ -40,13 +40,13 @@ public final class HeadlessMain {
 		}
 	}
 
-	private static boolean run(CropOptions options) throws IOException, InterruptedException {
-		PathMatcher matcher = options.exams().getFileSystem().getPathMatcher("glob:" + options.matcher());
-		boolean absolute = options.matcher().startsWith(options.exams().getRoot().toString());
-		Map<Path, List<Path>> jobs = new LinkedHashMap<>();
-		for (Path pdf : ExamFiles.pdfs(options.exams())) {
-			if (matches(matcher, pdf, absolute) && Files.isRegularFile(ExamFiles.index(pdf))) {
-				Path output = ExamFiles.output(pdf).toRealPath();
+	private static boolean run(final CropOptions options) throws IOException, InterruptedException {
+		final PathMatcher matcher = options.exams().getFileSystem().getPathMatcher("glob:" + options.matcher());
+		final boolean absolute = options.matcher().startsWith(options.exams().getRoot().toString());
+		final Map<Path, List<Path>> jobs = new LinkedHashMap<>();
+		for (final Path pdf : ExamFiles.pdfs(options.exams())) {
+			if (HeadlessMain.matches(matcher, pdf, absolute) && Files.isRegularFile(ExamFiles.index(pdf))) {
+				final Path output = ExamFiles.output(pdf).toRealPath();
 				jobs.computeIfAbsent(output, key -> new ArrayList<>()).add(pdf);
 			}
 		}
@@ -55,22 +55,22 @@ public final class HeadlessMain {
 			return true;
 		}
 
-		var pool = Executors.newFixedThreadPool(Math.min(jobs.size(), options.workers()));
-		var completed = new ExecutorCompletionService<Path>(pool);
+		final var pool = Executors.newFixedThreadPool(Math.min(jobs.size(), options.workers()));
+		final var completed = new ExecutorCompletionService<Path>(pool);
 		int failures = 0;
 		try {
-			for (List<Path> aliases : jobs.values()) {
-				Path pdf = aliases.get(0);
+			for (final List<Path> aliases : jobs.values()) {
+				final Path pdf = aliases.get(0);
 				completed.submit(() -> {
 					System.out.println("Exporting " + pdf);
 					try {
-						for (Path alias : aliases.subList(1, aliases.size())) {
+						for (final Path alias : aliases.subList(1, aliases.size())) {
 							if (!Files.isSameFile(pdf, alias) && Files.mismatch(pdf, alias) != -1) {
 								throw new IOException("Different PDFs share one crop directory: " + pdf + " and " + alias);
 							}
 						}
 						CropExport.save(pdf, ExamFiles.readBoxes(pdf), true, false);
-					} catch (Exception ex) {
+					} catch (final Exception ex) {
 						throw new IOException("Export failed for " + pdf, ex);
 					}
 					return pdf;
@@ -79,7 +79,7 @@ public final class HeadlessMain {
 			for (int i = 0; i < jobs.size(); i++) {
 				try {
 					System.out.println("Exported " + completed.take().get());
-				} catch (ExecutionException ex) {
+				} catch (final ExecutionException ex) {
 					failures++;
 					ex.getCause().printStackTrace(System.err);
 				}
@@ -91,7 +91,7 @@ public final class HeadlessMain {
 		return failures == 0;
 	}
 
-	private static boolean matches(PathMatcher matcher, Path pdf, boolean absolute) {
+	private static boolean matches(final PathMatcher matcher, final Path pdf, final boolean absolute) {
 		if (absolute) {
 			return matcher.matches(pdf);
 		}
