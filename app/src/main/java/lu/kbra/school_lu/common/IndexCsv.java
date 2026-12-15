@@ -16,28 +16,29 @@ public final class IndexCsv {
 	private IndexCsv() {
 	}
 
-	public static CSVParser read(Path file) throws IOException {
-		var input = BOMInputStream.builder().setPath(file).get();
+	public static CSVParser read(final Path file) throws IOException {
+		final var input = BOMInputStream.builder().setPath(file).get();
 		try {
-			return CSVParser.builder().setInputStream(input).setFormat(INPUT).get();
+			return CSVParser.builder().setInputStream(input).setFormat(IndexCsv.INPUT).get();
 		} catch (IOException | RuntimeException ex) {
 			try {
 				input.close();
-			} catch (IOException closeError) {
+			} catch (final IOException closeError) {
 				ex.addSuppressed(closeError);
 			}
 			throw ex;
 		}
 	}
 
-	public static void write(Path file, List<String> headers, List<? extends List<?>> rows, String lineEnding, boolean bom)
-			throws IOException {
+	public static void
+			write(Path file, final List<String> headers, final List<? extends List<?>> rows, final String lineEnding, final boolean bom)
+					throws IOException {
 		if (Files.isSymbolicLink(file)) {
 			file = file.toRealPath();
 		}
-		Path temporary = Files.createTempFile(file.getParent(), ".index-", ".tmp");
+		final Path temporary = Files.createTempFile(file.getParent(), ".index-", ".tmp");
 		try {
-			var format = CSVFormat.DEFAULT.builder().setRecordSeparator(lineEnding).get();
+			final var format = CSVFormat.DEFAULT.builder().setRecordSeparator(lineEnding).get();
 			try (var writer = Files.newBufferedWriter(temporary); var csv = new CSVPrinter(writer, format)) {
 				if (bom) {
 					writer.write('\uFEFF');

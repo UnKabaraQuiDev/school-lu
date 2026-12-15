@@ -19,33 +19,33 @@ final class Draft {
 	Save failed;
 	boolean refreshImages;
 
-	Draft(List<Box> boxes) {
+	Draft(final List<Box> boxes) {
 		this.saved = this.boxes = List.copyOf(boxes);
 	}
 
 	boolean dirty() {
-		return !boxes.equals(reference()) || failed != null;
+		return !this.boxes.equals(this.reference()) || this.failed != null;
 	}
 
 	void discard() {
-		boxes = reference();
-		failed = null;
+		this.boxes = this.reference();
+		this.failed = null;
 	}
 
 	private List<Box> reference() {
-		if (queued != null) {
-			return queued.boxes();
+		if (this.queued != null) {
+			return this.queued.boxes();
 		}
-		return active == null ? saved : active.boxes();
+		return this.active == null ? this.saved : this.active.boxes();
 	}
 
-	void complete(boolean success) {
+	void complete(final boolean success) {
 		if (success) {
-			saved = active.boxes();
-			refreshImages |= active.images();
+			this.saved = this.active.boxes();
+			this.refreshImages |= this.active.images();
 		}
-		failed = success || queued != null ? null : active;
-		active = queued;
-		queued = null;
+		this.failed = success || this.queued != null ? null : this.active;
+		this.active = this.queued;
+		this.queued = null;
 	}
 }

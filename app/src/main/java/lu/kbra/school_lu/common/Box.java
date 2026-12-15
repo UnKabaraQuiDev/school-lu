@@ -13,13 +13,13 @@ public record Box(int index, String name, Rect bounds, List<String> tags, List<R
 		subtractions = List.copyOf(subtractions);
 	}
 
-	public static Box next(List<Box> boxes, Rect bounds) {
-		Box previous = boxes.stream().max(java.util.Comparator.comparingInt(Box::index)).orElse(null);
-		int index = previous == null ? 1 : Math.incrementExact(previous.index);
+	public static Box next(final List<Box> boxes, final Rect bounds) {
+		final Box previous = boxes.stream().max(java.util.Comparator.comparingInt(Box::index)).orElse(null);
+		final int index = previous == null ? 1 : Math.incrementExact(previous.index);
 		String name = previous == null ? "" : previous.name;
-		var number = LAST_NUMBER.matcher(name);
+		final var number = Box.LAST_NUMBER.matcher(name);
 		if (number.find()) {
-			String incremented = new BigInteger(number.group()).add(BigInteger.ONE).toString();
+			final String incremented = new BigInteger(number.group()).add(BigInteger.ONE).toString();
 			name = name.substring(0, number.start()) + "0".repeat(Math.max(0, number.group().length() - incremented.length())) + incremented
 					+ name.substring(number.end());
 		} else {
@@ -28,12 +28,12 @@ public record Box(int index, String name, Rect bounds, List<String> tags, List<R
 		return new Box(index, name, bounds, List.of(), List.of());
 	}
 
-	public Box withBounds(Rect rect, int subtraction) {
+	public Box withBounds(final Rect rect, final int subtraction) {
 		if (subtraction < 0) {
-			return new Box(index, name, rect, tags, subtractions);
+			return new Box(this.index, this.name, rect, this.tags, this.subtractions);
 		}
-		var updated = new ArrayList<>(subtractions);
+		final var updated = new ArrayList<>(this.subtractions);
 		updated.set(subtraction, rect);
-		return new Box(index, name, bounds, tags, updated);
+		return new Box(this.index, this.name, this.bounds, this.tags, updated);
 	}
 }

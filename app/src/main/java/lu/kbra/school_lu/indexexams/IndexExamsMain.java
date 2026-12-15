@@ -17,9 +17,9 @@ public final class IndexExamsMain {
 
 	private record Attachment(ExamName exam, String path, String source) {
 		List<String> row() {
-			List<String> fields = new ArrayList<>(exam.fields());
-			fields.add(path);
-			fields.add(source);
+			final List<String> fields = new ArrayList<>(this.exam.fields());
+			fields.add(this.path);
+			fields.add(this.source);
 			return fields;
 		}
 	}
@@ -27,28 +27,27 @@ public final class IndexExamsMain {
 	private IndexExamsMain() {
 	}
 
-	public static void main(String[] args) throws IOException {
+	public static void main(final String[] args) throws IOException {
 		if (MaintenanceOptions.help(args)) {
 			System.out.println("Usage: IndexExamsMain [--repo-root PATH]");
 			return;
 		}
-		var repo = Repository.fromArgs(args);
-		List<Attachment> attachments = new ArrayList<>();
-		for (Path path : repo.examEntries(name -> name.endsWith(".pdf") || name.endsWith(".zip"))) {
-			ExamName exam = ExamName.attachment(path);
+		final var repo = Repository.fromArgs(args);
+		final List<Attachment> attachments = new ArrayList<>();
+		for (final Path path : repo.examEntries(name -> name.endsWith(".pdf") || name.endsWith(".zip"))) {
+			final ExamName exam = ExamName.attachment(path);
 			if (exam == null) {
 				System.err.println("[SKIP] Unrecognized exam filename: " + repo.relative(path));
 				continue;
 			}
 			attachments.add(new Attachment(exam, repo.relative(path), ExamName.sourceKey(path)));
 		}
-		attachments.sort(Comparator.comparing((Attachment entry) -> entry.exam().session(), ExamName.Session.ORDER)
-				.thenComparing(entry -> entry.exam().name())
+		attachments.sort(Comparator.comparing((final Attachment entry) -> entry.exam().session(), ExamName.Session.ORDER)
 				.thenComparing(entry -> entry.exam().qualifier())
 				.thenComparing(Attachment::path)
 				.thenComparing(Attachment::source));
-		Path output = repo.exams().resolve("db.csv");
-		IndexCsv.write(output, HEADER, attachments.stream().map(Attachment::row).toList(), "\r\n", false);
+		final Path output = repo.exams().resolve("db.csv");
+		IndexCsv.write(output, IndexExamsMain.HEADER, attachments.stream().map(Attachment::row).toList(), "\r\n", false);
 		System.out.printf("Wrote %d attachments to %s%n", attachments.size(), output);
 	}
 }

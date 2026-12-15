@@ -12,10 +12,10 @@ public final class FileUpdates {
 	private FileUpdates() {
 	}
 
-	public static void replace(Path from, Path to) throws IOException {
+	public static void replace(final Path from, final Path to) throws IOException {
 		try {
 			Files.move(from, to, ATOMIC_MOVE, REPLACE_EXISTING);
-		} catch (AtomicMoveNotSupportedException ex) {
+		} catch (final AtomicMoveNotSupportedException ex) {
 			Files.move(from, to, REPLACE_EXISTING);
 		}
 	}

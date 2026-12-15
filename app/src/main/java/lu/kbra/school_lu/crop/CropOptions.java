@@ -5,16 +5,16 @@ import java.nio.file.Path;
 import lu.kbra.school_lu.common.ExamFiles;
 
 public record CropOptions(Path exams, int workers, String matcher) {
-	public static CropOptions parse(String[] args, boolean headless) {
+	public static CropOptions parse(final String[] args, final boolean headless) {
 		Path exams = null;
 		int workers = 1;
 		String matcher = "*";
 		for (int i = 0; i < args.length; i++) {
-			String option = args[i];
-			if (headless && option.equals("--headless")) {
+			final String option = args[i];
+			if (headless && "--headless".equals(option)) {
 				continue;
 			}
-			if (!option.equals("--exams-dir") && !(headless && (option.equals("--workers") || option.equals("--matcher")))) {
+			if (!"--exams-dir".equals(option) && !(headless && ("--workers".equals(option) || "--matcher".equals(option)))) {
 				throw new IllegalArgumentException("Unknown option " + option);
 			}
 			if (++i == args.length) {

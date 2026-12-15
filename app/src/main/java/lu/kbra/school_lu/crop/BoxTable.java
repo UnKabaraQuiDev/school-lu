@@ -35,100 +35,102 @@ import lu.kbra.school_lu.common.Box;
 import lu.kbra.school_lu.common.ExamFiles;
 
 final class BoxTable extends JTable {
+	private static final long serialVersionUID = 4865026744057524594L;
+
 	interface Change {
 		void apply(int box, int column, String value);
 	}
 
 	private final Rows rows;
 
-	BoxTable(Change change, Supplier<List<String>> tags, Runnable delete) {
-		rows = new Rows(change);
-		setModel(rows);
-		setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		setAutoResizeMode(AUTO_RESIZE_OFF);
-		setFillsViewportHeight(true);
-		putClientProperty("terminateEditOnFocusLost", true);
-		int[] widths = { 52, 170, 72, 72, 72, 72, 155 };
+	BoxTable(final Change change, final Supplier<List<String>> tags, final Runnable delete) {
+		this.rows = new Rows(change);
+		this.setModel(this.rows);
+		this.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		this.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+		this.setFillsViewportHeight(true);
+		this.putClientProperty("terminateEditOnFocusLost", true);
+		final int[] widths = { 52, 170, 72, 72, 72, 72, 155 };
 		for (int i = 0; i < widths.length; i++) {
-			getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+			this.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
 		}
-		moveColumn(6, 2);
-		var editor = new FieldEditor(tags);
-		var field = editor.getComponent();
-		field.setFont(getFont());
-		setRowHeight(Math.max(getRowHeight(), field.getPreferredSize().height + getRowMargin()));
-		setDefaultEditor(Object.class, editor);
-		bind(this, KeyEvent.VK_DELETE, 0, delete);
-		bindNavigation(this, KeyEvent.VK_TAB, 0, () -> navigate(1, false));
-		bindNavigation(this, KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK, () -> navigate(-1, false));
-		bindNavigation(this, KeyEvent.VK_ENTER, 0, () -> navigate(1, true));
-		bindNavigation(this, KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK, () -> navigate(-1, true));
+		this.moveColumn(6, 2);
+		final var editor = new FieldEditor(tags);
+		final var field = editor.getComponent();
+		field.setFont(this.getFont());
+		this.setRowHeight(Math.max(this.getRowHeight(), field.getPreferredSize().height + this.getRowMargin()));
+		this.setDefaultEditor(Object.class, editor);
+		BoxTable.bind(this, KeyEvent.VK_DELETE, 0, delete);
+		BoxTable.bindNavigation(this, KeyEvent.VK_TAB, 0, () -> this.navigate(1, false));
+		BoxTable.bindNavigation(this, KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK, () -> this.navigate(-1, false));
+		BoxTable.bindNavigation(this, KeyEvent.VK_ENTER, 0, () -> this.navigate(1, true));
+		BoxTable.bindNavigation(this, KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK, () -> this.navigate(-1, true));
 	}
 
-	void update(List<Box> boxes) {
-		rows.update(boxes);
+	void update(final List<Box> boxes) {
+		this.rows.update(boxes);
 	}
 
-	void metadata(List<Box> boxes, int box, int column) {
-		rows.boxes = boxes;
-		int row = rowOf(new PdfCanvas.Selection(box, -1));
-		rows.fireTableCellUpdated(row, column);
+	void metadata(final List<Box> boxes, final int box, final int column) {
+		this.rows.boxes = boxes;
+		final int row = this.rowOf(new PdfCanvas.Selection(box, -1));
+		this.rows.fireTableCellUpdated(row, column);
 	}
 
-	void geometry(List<Box> boxes, PdfCanvas.Selection selection) {
-		rows.boxes = boxes;
-		int row = rowOf(selection);
-		rows.fireTableRowsUpdated(row, row);
+	void geometry(final List<Box> boxes, final PdfCanvas.Selection selection) {
+		this.rows.boxes = boxes;
+		final int row = this.rowOf(selection);
+		this.rows.fireTableRowsUpdated(row, row);
 	}
 
 	PdfCanvas.Selection selected() {
-		int row = getSelectedRow();
-		return row < 0 || row >= rows.selections.size() ? null : rows.selections.get(row);
+		final int row = this.getSelectedRow();
+		return row < 0 || row >= this.rows.selections.size() ? null : this.rows.selections.get(row);
 	}
 
-	void select(PdfCanvas.Selection selection) {
-		int row = rowOf(selection);
+	void select(final PdfCanvas.Selection selection) {
+		final int row = this.rowOf(selection);
 		if (row < 0) {
-			clearSelection();
+			this.clearSelection();
 		} else {
-			setRowSelectionInterval(row, row);
-			scrollRectToVisible(getCellRect(row, Math.max(0, getSelectedColumn()), true));
+			this.setRowSelectionInterval(row, row);
+			this.scrollRectToVisible(this.getCellRect(row, Math.max(0, this.getSelectedColumn()), true));
 		}
 	}
 
-	private int rowOf(PdfCanvas.Selection selection) {
-		return rows.selections.indexOf(selection);
+	private int rowOf(final PdfCanvas.Selection selection) {
+		return this.rows.selections.indexOf(selection);
 	}
 
 	void commit() {
-		if (isEditing()) {
-			getCellEditor().stopCellEditing();
+		if (this.isEditing()) {
+			this.getCellEditor().stopCellEditing();
 		}
 	}
 
-	private void navigate(int direction, boolean vertical) {
-		int row = getSelectedRow();
-		int column = getSelectedColumn();
+	private void navigate(final int direction, final boolean vertical) {
+		final int row = this.getSelectedRow();
+		final int column = this.getSelectedColumn();
 		if (row < 0 || column < 0) {
 			return;
 		}
-		commit();
-		int modelColumn = convertColumnIndexToModel(column);
-		int slot = modelColumn == 1 ? 0
+		this.commit();
+		final int modelColumn = this.convertColumnIndexToModel(column);
+		final int slot = modelColumn == 1 ? 0
 				: modelColumn == 6 ? 1
 				: direction > 0 ? -1
 				: 2;
 		if (vertical && slot != 0 && slot != 1) {
 			return;
 		}
-		int start = row * 2 + slot;
-		int step = direction * (vertical ? 2 : 1);
-		for (int target = start + step; target >= 0 && target < getRowCount() * 2; target += step) {
-			int targetRow = target / 2;
-			int targetCol = convertColumnIndexToView(target % 2 == 0 ? 1 : 6);
-			if (isCellEditable(targetRow, targetCol)) {
-				changeSelection(targetRow, targetCol, false, false);
-				if (editCellAt(targetRow, targetCol) && getEditorComponent() instanceof JTextField field) {
+		final int start = row * 2 + slot;
+		final int step = direction * (vertical ? 2 : 1);
+		for (int target = start + step; target >= 0 && target < this.getRowCount() * 2; target += step) {
+			final int targetRow = target / 2;
+			final int targetCol = this.convertColumnIndexToView(target % 2 == 0 ? 1 : 6);
+			if (this.isCellEditable(targetRow, targetCol)) {
+				this.changeSelection(targetRow, targetCol, false, false);
+				if (this.editCellAt(targetRow, targetCol) && this.getEditorComponent() instanceof final JTextField field) {
 					field.requestFocusInWindow();
 					field.selectAll();
 				}
@@ -137,47 +139,48 @@ final class BoxTable extends JTable {
 		}
 	}
 
-	private static void bindNavigation(JComponent component, int key, int modifiers, Runnable handler) {
+	private static void bindNavigation(final JComponent component, final int key, final int modifiers, final Runnable handler) {
 		component.setFocusTraversalKeysEnabled(false);
-		bind(component, key, modifiers, handler);
+		BoxTable.bind(component, key, modifiers, handler);
 	}
 
-	private static void bind(JComponent component, int key, int modifiers, Runnable handler) {
-		String id = "crop-key-" + key + "-" + modifiers;
-		var stroke = KeyStroke.getKeyStroke(key, modifiers);
+	private static void bind(final JComponent component, final int key, final int modifiers, final Runnable handler) {
+		final String id = "crop-key-" + key + "-" + modifiers;
+		final var stroke = KeyStroke.getKeyStroke(key, modifiers);
 		component.getInputMap().put(stroke, id);
 		component.getActionMap().put(id, new AbstractAction() {
 			@Override
-			public void actionPerformed(ActionEvent event) {
+			public void actionPerformed(final ActionEvent event) {
 				handler.run();
 			}
 		});
 	}
 
 	private static final class Rows extends AbstractTableModel {
+		private static final long serialVersionUID = -7639876760500989204L;
 		private List<Box> boxes = List.of();
 		private final List<PdfCanvas.Selection> selections = new ArrayList<>();
 		private final Change change;
 
-		Rows(Change change) {
+		Rows(final Change change) {
 			this.change = change;
 		}
 
-		void update(List<Box> boxes) {
+		void update(final List<Box> boxes) {
 			this.boxes = boxes;
-			selections.clear();
+			this.selections.clear();
 			for (int i = 0; i < boxes.size(); i++) {
-				selections.add(new PdfCanvas.Selection(i, -1));
+				this.selections.add(new PdfCanvas.Selection(i, -1));
 				for (int j = 0; j < boxes.get(i).subtractions().size(); j++) {
-					selections.add(new PdfCanvas.Selection(i, j));
+					this.selections.add(new PdfCanvas.Selection(i, j));
 				}
 			}
-			fireTableDataChanged();
+			this.fireTableDataChanged();
 		}
 
 		@Override
 		public int getRowCount() {
-			return selections.size();
+			return this.selections.size();
 		}
 
 		@Override
@@ -186,21 +189,21 @@ final class BoxTable extends JTable {
 		}
 
 		@Override
-		public String getColumnName(int column) {
+		public String getColumnName(final int column) {
 			return ExamFiles.HEADERS.get(column);
 		}
 
 		@Override
-		public boolean isCellEditable(int row, int column) {
-			return selections.get(row).subtraction() < 0 && (column == 1 || column == 6);
+		public boolean isCellEditable(final int row, final int column) {
+			return this.selections.get(row).subtraction() < 0 && (column == 1 || column == 6);
 		}
 
 		@Override
-		public Object getValueAt(int row, int column) {
-			var selection = selections.get(row);
-			var box = boxes.get(selection.box());
-			int sub = selection.subtraction();
-			var rect = sub < 0 ? box.bounds() : box.subtractions().get(sub);
+		public Object getValueAt(final int row, final int column) {
+			final var selection = this.selections.get(row);
+			final var box = this.boxes.get(selection.box());
+			final int sub = selection.subtraction();
+			final var rect = sub < 0 ? box.bounds() : box.subtractions().get(sub);
 			return switch (column) {
 			case 0 -> sub < 0 ? box.index() : -box.index();
 			case 1 -> sub < 0 ? box.name() : "subtract " + (sub + 1);
@@ -214,12 +217,13 @@ final class BoxTable extends JTable {
 		}
 
 		@Override
-		public void setValueAt(Object value, int row, int column) {
-			change.apply(selections.get(row).box(), column, value.toString());
+		public void setValueAt(final Object value, final int row, final int column) {
+			this.change.apply(this.selections.get(row).box(), column, value.toString());
 		}
 	}
 
 	private final class FieldEditor extends DefaultCellEditor {
+		private static final long serialVersionUID = 87018372774169509L;
 		private final JTextField field;
 		private final Supplier<List<String>> tags;
 		private final JPopupMenu popup = new JPopupMenu();
@@ -227,157 +231,160 @@ final class BoxTable extends JTable {
 		private boolean tagField;
 		private String accepted;
 
-		FieldEditor(Supplier<List<String>> tags) {
+		FieldEditor(final Supplier<List<String>> tags) {
 			super(new JTextField());
-			this.field = (JTextField) getComponent();
+			this.field = (JTextField) this.getComponent();
 			this.tags = tags;
-			popup.setFocusable(false);
-			popup.setBorder(LineBorder.createGrayLineBorder());
-			suggestions.setFocusable(false);
-			suggestions.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-			var scroll = new JScrollPane(suggestions);
+			this.popup.setFocusable(false);
+			this.popup.setBorder(LineBorder.createGrayLineBorder());
+			this.suggestions.setFocusable(false);
+			this.suggestions.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+			final var scroll = new JScrollPane(this.suggestions);
 			scroll.setFocusable(false);
-			popup.add(scroll);
-			suggestions.addMouseListener(new MouseAdapter() {
+			this.popup.add(scroll);
+			this.suggestions.addMouseListener(new MouseAdapter() {
 				@Override
-				public void mousePressed(MouseEvent event) {
-					int item = suggestions.locationToIndex(event.getPoint());
+				public void mousePressed(final MouseEvent event) {
+					final int item = FieldEditor.this.suggestions.locationToIndex(event.getPoint());
 					if (item >= 0) {
-						suggestions.setSelectedIndex(item);
-						acceptSuggestion();
+						FieldEditor.this.suggestions.setSelectedIndex(item);
+						FieldEditor.this.acceptSuggestion();
 					}
 				}
 			});
-			bindNavigation(field, KeyEvent.VK_TAB, 0, () -> navigate(1, false));
-			bindNavigation(field, KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK, () -> navigate(-1, false));
-			bind(field, KeyEvent.VK_ENTER, 0, () -> {
-				if (popup.isVisible()) {
-					acceptSuggestion();
+			BoxTable.bindNavigation(this.field, KeyEvent.VK_TAB, 0, () -> BoxTable.this.navigate(1, false));
+			BoxTable.bindNavigation(this.field, KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK, () -> BoxTable.this.navigate(-1, false));
+			BoxTable.bind(this.field, KeyEvent.VK_ENTER, 0, () -> {
+				if (this.popup.isVisible()) {
+					this.acceptSuggestion();
 				} else {
-					navigate(1, true);
+					BoxTable.this.navigate(1, true);
 				}
 			});
-			bind(field, KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK, () -> navigate(-1, true));
-			bind(field, KeyEvent.VK_DOWN, 0, () -> moveSuggestion(1));
-			bind(field, KeyEvent.VK_UP, 0, () -> moveSuggestion(-1));
-			bind(field, KeyEvent.VK_ESCAPE, 0, () -> {
-				if (popup.isVisible()) {
-					popup.setVisible(false);
+			BoxTable.bind(this.field, KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK, () -> BoxTable.this.navigate(-1, true));
+			BoxTable.bind(this.field, KeyEvent.VK_DOWN, 0, () -> this.moveSuggestion(1));
+			BoxTable.bind(this.field, KeyEvent.VK_UP, 0, () -> this.moveSuggestion(-1));
+			BoxTable.bind(this.field, KeyEvent.VK_ESCAPE, 0, () -> {
+				if (this.popup.isVisible()) {
+					this.popup.setVisible(false);
 				} else {
-					cancelCellEditing();
+					this.cancelCellEditing();
 				}
 			});
-			((AbstractDocument) field.getDocument()).setDocumentFilter(new DocumentFilter() {
+			((AbstractDocument) this.field.getDocument()).setDocumentFilter(new DocumentFilter() {
 				@Override
-				public void replace(FilterBypass bypass, int offset, int length, String text, AttributeSet attrs)
-						throws BadLocationException {
-					if (!tagField || text == null || !text.contains(",")) {
+				public void
+						replace(final FilterBypass bypass, final int offset, final int length, final String text, final AttributeSet attrs)
+								throws BadLocationException {
+					if (!FieldEditor.this.tagField || text == null || !text.contains(",")) {
 						super.replace(bypass, offset, length, text, attrs);
 					}
 				}
 			});
-			field.getDocument().addDocumentListener(new DocumentListener() {
+			this.field.getDocument().addDocumentListener(new DocumentListener() {
 				@Override
-				public void insertUpdate(DocumentEvent event) {
-					suggestLater();
+				public void insertUpdate(final DocumentEvent event) {
+					FieldEditor.this.suggestLater();
 				}
 
 				@Override
-				public void removeUpdate(DocumentEvent event) {
-					suggestLater();
+				public void removeUpdate(final DocumentEvent event) {
+					FieldEditor.this.suggestLater();
 				}
 
 				@Override
-				public void changedUpdate(DocumentEvent event) {
-					suggestLater();
+				public void changedUpdate(final DocumentEvent event) {
+					FieldEditor.this.suggestLater();
 				}
 			});
 		}
 
 		@Override
-		public Component getTableCellEditorComponent(JTable table, Object value, boolean selected, int row, int col) {
-			tagField = convertColumnIndexToModel(col) == 6;
-			accepted = value.toString();
-			Component editor = super.getTableCellEditorComponent(table, value, selected, row, col);
-			SwingUtilities.invokeLater(field::selectAll);
+		public Component
+				getTableCellEditorComponent(final JTable table, final Object value, final boolean selected, final int row, final int col) {
+			this.tagField = BoxTable.this.convertColumnIndexToModel(col) == 6;
+			this.accepted = value.toString();
+			final Component editor = super.getTableCellEditorComponent(table, value, selected, row, col);
+			SwingUtilities.invokeLater(this.field::selectAll);
 			return editor;
 		}
 
 		@Override
 		public boolean stopCellEditing() {
-			popup.setVisible(false);
+			this.popup.setVisible(false);
 			return super.stopCellEditing();
 		}
 
 		@Override
 		public void cancelCellEditing() {
-			popup.setVisible(false);
+			this.popup.setVisible(false);
 			super.cancelCellEditing();
 		}
 
 		private void suggestLater() {
-			if (tagField) {
+			if (this.tagField) {
 				SwingUtilities.invokeLater(this::suggest);
 			}
 		}
 
 		private void suggest() {
-			if (!tagField || !field.isShowing() || !field.hasFocus()) {
+			if (!this.tagField || !this.field.isShowing() || !this.field.hasFocus()) {
 				return;
 			}
-			String text = field.getText();
-			int caret = field.getCaretPosition();
-			String prefix = text.substring(wordStart(text, caret), caret).toLowerCase(Locale.ROOT);
-			if (text.equals(accepted) || prefix.isEmpty()) {
-				popup.setVisible(false);
+			final String text = this.field.getText();
+			final int caret = this.field.getCaretPosition();
+			final String prefix = text.substring(this.wordStart(text, caret), caret).toLowerCase(Locale.ROOT);
+			if (text.equals(this.accepted) || prefix.isEmpty()) {
+				this.popup.setVisible(false);
 				return;
 			}
-			accepted = null;
-			var options = tags.get()
+			this.accepted = null;
+			final var options = this.tags.get()
 					.stream()
 					.filter(tag -> tag.toLowerCase(Locale.ROOT).startsWith(prefix))
 					.filter(tag -> !tag.equalsIgnoreCase(prefix))
 					.toArray(String[]::new);
 			if (options.length == 0) {
-				popup.setVisible(false);
+				this.popup.setVisible(false);
 				return;
 			}
-			suggestions.setListData(options);
-			suggestions.setVisibleRowCount(Math.min(6, options.length));
-			suggestions.setSelectedIndex(0);
-			popup.setPopupSize(Math.max(field.getWidth(), 150), suggestions.getPreferredScrollableViewportSize().height + 5);
-			if (!popup.isVisible()) {
-				popup.show(field, 0, field.getHeight());
+			this.suggestions.setListData(options);
+			this.suggestions.setVisibleRowCount(Math.min(6, options.length));
+			this.suggestions.setSelectedIndex(0);
+			this.popup.setPopupSize(Math.max(this.field.getWidth(), 150), this.suggestions.getPreferredScrollableViewportSize().height + 5);
+			if (!this.popup.isVisible()) {
+				this.popup.show(this.field, 0, this.field.getHeight());
 			}
 		}
 
-		private void moveSuggestion(int direction) {
-			if (popup.isVisible()) {
-				int next = Math.max(0, Math.min(suggestions.getModel().getSize() - 1, suggestions.getSelectedIndex() + direction));
-				suggestions.setSelectedIndex(next);
-				suggestions.ensureIndexIsVisible(next);
+		private void moveSuggestion(final int direction) {
+			if (this.popup.isVisible()) {
+				final int next = Math.max(0,
+						Math.min(this.suggestions.getModel().getSize() - 1, this.suggestions.getSelectedIndex() + direction));
+				this.suggestions.setSelectedIndex(next);
+				this.suggestions.ensureIndexIsVisible(next);
 			}
 		}
 
 		private void acceptSuggestion() {
-			String tag = suggestions.getSelectedValue();
+			final String tag = this.suggestions.getSelectedValue();
 			if (tag == null) {
 				return;
 			}
-			String text = field.getText();
-			int caret = field.getCaretPosition();
-			int start = wordStart(text, caret);
+			final String text = this.field.getText();
+			final int caret = this.field.getCaretPosition();
+			final int start = this.wordStart(text, caret);
 			int end = caret;
 			while (end < text.length() && !Character.isWhitespace(text.charAt(end))) {
 				end++;
 			}
-			accepted = text.substring(0, start) + tag + text.substring(end);
-			field.setText(accepted);
-			field.setCaretPosition(start + tag.length());
-			popup.setVisible(false);
+			this.accepted = text.substring(0, start) + tag + text.substring(end);
+			this.field.setText(this.accepted);
+			this.field.setCaretPosition(start + tag.length());
+			this.popup.setVisible(false);
 		}
 
-		private int wordStart(String text, int caret) {
+		private int wordStart(final String text, int caret) {
 			while (caret > 0 && !Character.isWhitespace(text.charAt(caret - 1))) {
 				caret--;
 			}

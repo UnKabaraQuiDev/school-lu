@@ -10,13 +10,13 @@ public final class SwingMain {
 	private SwingMain() {
 	}
 
-	public static void main(String[] args) {
+	public static void main(final String[] args) {
 		if (Arrays.asList(args).contains("--help")) {
 			System.out.println("Usage: java -jar school-lu.jar [--exams-dir PATH]");
 			return;
 		}
 		try {
-			var options = CropOptions.parse(args, false);
+			final var options = CropOptions.parse(args, false);
 			if (GraphicsEnvironment.isHeadless()) {
 				throw new IllegalStateException("Swing requires a display. Build with -Pheadless for batch exports.");
 			}

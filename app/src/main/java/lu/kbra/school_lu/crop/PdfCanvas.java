@@ -34,6 +34,8 @@ import lu.kbra.school_lu.common.Box;
 import lu.kbra.school_lu.common.Rect;
 
 final class PdfCanvas extends JPanel {
+	private static final long serialVersionUID = -2358134437287513141L;
+
 	record Selection(int box, int subtraction) {
 	}
 
@@ -70,103 +72,104 @@ final class PdfCanvas extends JPanel {
 	private Set<Integer> visible = Set.of();
 	private float scale = PreviewLoader.PREVIEW_SCALE;
 
-	PdfCanvas(Editor editor) {
+	PdfCanvas(final Editor editor) {
 		this.editor = editor;
-		setBackground(new Color(49, 52, 58));
-		setFocusable(true);
-		var mouse = new MouseAdapter() {
+		this.setBackground(new Color(49, 52, 58));
+		this.setFocusable(true);
+		final var mouse = new MouseAdapter() {
 			@Override
-			public void mousePressed(MouseEvent event) {
-				startDrag(event);
+			public void mousePressed(final MouseEvent event) {
+				PdfCanvas.this.startDrag(event);
 			}
 
 			@Override
-			public void mouseDragged(MouseEvent event) {
-				moveDrag(event);
+			public void mouseDragged(final MouseEvent event) {
+				PdfCanvas.this.moveDrag(event);
 			}
 
 			@Override
-			public void mouseReleased(MouseEvent event) {
-				endDrag(event);
+			public void mouseReleased(final MouseEvent event) {
+				PdfCanvas.this.endDrag(event);
 			}
 
 			@Override
-			public void mouseWheelMoved(MouseWheelEvent event) {
-				wheel(event);
+			public void mouseWheelMoved(final MouseWheelEvent event) {
+				PdfCanvas.this.wheel(event);
 			}
 
 			@Override
-			public void mouseMoved(MouseEvent event) {
-				Handle hit = handleAt(event.getPoint());
-				setCursor(hit == null ? Cursor.getDefaultCursor() : Cursor.getPredefinedCursor(hit.cursor));
+			public void mouseMoved(final MouseEvent event) {
+				final Handle hit = PdfCanvas.this.handleAt(event.getPoint());
+				PdfCanvas.this.setCursor(hit == null ? Cursor.getDefaultCursor() : Cursor.getPredefinedCursor(hit.cursor));
 			}
 		};
-		addMouseListener(mouse);
-		addMouseMotionListener(mouse);
-		addMouseWheelListener(mouse);
-		addComponentListener(new ComponentAdapter() {
+		this.addMouseListener(mouse);
+		this.addMouseMotionListener(mouse);
+		this.addMouseWheelListener(mouse);
+		this.addComponentListener(new ComponentAdapter() {
 			@Override
-			public void componentResized(ComponentEvent event) {
-				refresh();
+			public void componentResized(final ComponentEvent event) {
+				PdfCanvas.this.refresh();
 			}
 		});
-		getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), "delete");
-		getActionMap().put("delete", new AbstractAction() {
+		this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), "delete");
+		this.getActionMap().put("delete", new AbstractAction() {
 			@Override
-			public void actionPerformed(java.awt.event.ActionEvent event) {
+			public void actionPerformed(final java.awt.event.ActionEvent event) {
 				editor.delete();
 			}
 		});
 	}
 
-	void loader(PreviewLoader loader) {
+	void loader(final PreviewLoader loader) {
 		this.loader = loader;
 	}
 
-	void show(Path path, PreviewLoader.Preview data, List<Box> boxes, boolean cached, boolean reset) {
+	void show(final Path path, final PreviewLoader.Preview data, final List<Box> boxes, final boolean cached, final boolean reset) {
 		this.pdf = path;
 		this.preview = data;
 		if (reset) {
-			offsetX = offsetY = 0;
-			clearGesture();
-			selected = null;
+			this.offsetX = this.offsetY = 0;
+			this.clearGesture();
+			this.selected = null;
 		}
-		updateBoxes(boxes, cached);
+		this.updateBoxes(boxes, cached);
 	}
 
-	void updateBoxes(List<Box> boxes, boolean cached) {
+	void updateBoxes(final List<Box> boxes, final boolean cached) {
 		this.boxes = boxes;
-		boolean wasCached = cached();
-		cropLayout.clear();
-		if (preview != null && cached && sameGeometry(boxes, preview.boxes())) {
+		final boolean wasCached = this.cached();
+		this.cropLayout.clear();
+		if (this.preview != null && cached && PdfCanvas.sameGeometry(boxes, this.preview.boxes())) {
 			double top = 20;
-			for (Box box : boxes) {
-				var image = preview.crops().get(box.index());
+			for (final Box box : boxes) {
+				final var image = this.preview.crops().get(box.index());
 				if (image != null) {
-					cropLayout.put(box.index(), new Rect(20, top, image.getWidth(), image.getHeight()));
+					this.cropLayout.put(box.index(), new Rect(20, top, image.getWidth(), image.getHeight()));
 					top += image.getHeight() + 20;
 				}
 			}
 		}
-		if (wasCached != cached()) {
-			offsetX = offsetY = 0;
-			clearGesture();
-			resizeBackground = null;
+		if (wasCached != this.cached()) {
+			this.offsetX = this.offsetY = 0;
+			this.clearGesture();
+			this.resizeBackground = null;
 		}
-		refresh();
+		this.refresh();
 	}
 
-	private static boolean sameGeometry(List<Box> first, List<Box> second) {
+	private static boolean sameGeometry(final List<Box> first, final List<Box> second) {
 		if (first.size() != second.size()) {
 			return false;
 		}
 		for (int i = 0; i < first.size(); i++) {
-			Box a = first.get(i), b = second.get(i);
-			if (a.index() != b.index() || !sameBounds(a.bounds(), b.bounds()) || a.subtractions().size() != b.subtractions().size()) {
+			final Box a = first.get(i), b = second.get(i);
+			if (a.index() != b.index() || !PdfCanvas.sameBounds(a.bounds(), b.bounds())
+					|| a.subtractions().size() != b.subtractions().size()) {
 				return false;
 			}
 			for (int j = 0; j < a.subtractions().size(); j++) {
-				if (!sameBounds(a.subtractions().get(j), b.subtractions().get(j))) {
+				if (!PdfCanvas.sameBounds(a.subtractions().get(j), b.subtractions().get(j))) {
 					return false;
 				}
 			}
@@ -175,239 +178,242 @@ final class PdfCanvas extends JPanel {
 	}
 
 	// The disk index rounds coordinates to four decimal places.
-	private static boolean sameBounds(Rect a, Rect b) {
-		double epsilon = 0.0000501;
+	private static boolean sameBounds(final Rect a, final Rect b) {
+		final double epsilon = 0.0000501;
 		return Math.abs(a.x() - b.x()) < epsilon && Math.abs(a.y() - b.y()) < epsilon && Math.abs(a.width() - b.width()) < epsilon
 				&& Math.abs(a.height() - b.height()) < epsilon;
 	}
 
 	boolean cached() {
-		return !cropLayout.isEmpty();
+		return !this.cropLayout.isEmpty();
 	}
 
 	private void clearGesture() {
-		anchor = null;
-		drag = null;
-		button = 0;
-		handle = null;
-		setCursor(Cursor.getDefaultCursor());
+		this.anchor = null;
+		this.drag = null;
+		this.button = 0;
+		this.handle = null;
+		this.setCursor(Cursor.getDefaultCursor());
 	}
 
-	void select(Selection selection, boolean center) {
-		selected = selection;
+	void select(final Selection selection, final boolean center) {
+		this.selected = selection;
 		if (center && selection != null) {
-			Box box = boxes.get(selection.box);
-			Rect target = cached() ? cropLayout.get(box.index()) : box.bounds();
+			final Box box = this.boxes.get(selection.box);
+			final Rect target = this.cached() ? this.cropLayout.get(box.index()) : box.bounds();
 			if (target != null) {
-				offsetX = (target.x() + target.width() / 2) * zoom - getWidth() / 2.0;
-				offsetY = (target.y() + target.height() / 2) * zoom - getHeight() / 2.0;
-				refresh();
+				this.offsetX = (target.x() + target.width() / 2) * this.zoom - this.getWidth() / 2.0;
+				this.offsetY = (target.y() + target.height() / 2) * this.zoom - this.getHeight() / 2.0;
+				this.refresh();
 				return;
 			}
 		}
-		repaint();
+		this.repaint();
 	}
 
 	void pagesChanged() {
-		resizeBackgroundDirty = true;
-		repaint();
+		this.resizeBackgroundDirty = true;
+		this.repaint();
 	}
 
 	private void refresh() {
-		resizeBackgroundDirty = true;
+		this.resizeBackgroundDirty = true;
 		double width = 0, height = 0;
-		Iterable<Rect> layout = cached() ? cropLayout.values()
-				: preview == null ? List.of()
-				: preview.pages();
-		for (Rect rect : layout) {
+		final Iterable<Rect> layout = this.cached() ? this.cropLayout.values()
+				: this.preview == null ? List.of()
+				: this.preview.pages();
+		for (final Rect rect : layout) {
 			width = Math.max(width, rect.right());
 			height = rect.bottom();
 		}
-		int margin = cached() ? 20 : 0;
-		offsetX = Math.max(0, Math.min(offsetX, (width + margin) * zoom - getWidth()));
-		offsetY = Math.max(0, Math.min(offsetY, (height + margin) * zoom - getHeight()));
+		final int margin = this.cached() ? 20 : 0;
+		this.offsetX = Math.max(0, Math.min(this.offsetX, (width + margin) * this.zoom - this.getWidth()));
+		this.offsetY = Math.max(0, Math.min(this.offsetY, (height + margin) * this.zoom - this.getHeight()));
 
-		visible = new LinkedHashSet<>();
-		if (preview != null && !cached()) {
-			for (int i = 0; i < preview.pages().size(); i++) {
-				if (onScreen(preview.pages().get(i))) {
-					visible.add(i);
+		this.visible = new LinkedHashSet<>();
+		if (this.preview != null && !this.cached()) {
+			for (int i = 0; i < this.preview.pages().size(); i++) {
+				if (this.onScreen(this.preview.pages().get(i))) {
+					this.visible.add(i);
 				}
 			}
 		}
-		scale = zoom <= 1.5 ? PreviewLoader.PREVIEW_SCALE
-				: zoom <= 2.5 ? 2.5f
+		this.scale = this.zoom <= 1.5 ? PreviewLoader.PREVIEW_SCALE
+				: this.zoom <= 2.5 ? 2.5f
 				: 4;
-		if (loader != null) {
-			loader.visible(pdf, visible, scale);
+		if (this.loader != null) {
+			this.loader.visible(this.pdf, this.visible, this.scale);
 		}
-		repaint();
+		this.repaint();
 	}
 
-	private boolean onScreen(Rect rect) {
-		return rect.bottom() * zoom > offsetY && rect.y() * zoom < offsetY + getHeight() && rect.right() * zoom > offsetX
-				&& rect.x() * zoom < offsetX + getWidth();
+	private boolean onScreen(final Rect rect) {
+		return rect.bottom() * this.zoom > this.offsetY && rect.y() * this.zoom < this.offsetY + this.getHeight()
+				&& rect.right() * this.zoom > this.offsetX && rect.x() * this.zoom < this.offsetX + this.getWidth();
 	}
 
 	@Override
-	protected void paintComponent(Graphics graphics) {
+	protected void paintComponent(final Graphics graphics) {
 		super.paintComponent(graphics);
-		if (preview == null) {
+		if (this.preview == null) {
 			return;
 		}
-		Graphics2D g = (Graphics2D) graphics.create();
+		final Graphics2D g = (Graphics2D) graphics.create();
 		try {
 			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 			g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-			if (cached()) {
-				for (Box box : boxes) {
-					Rect rect = cropLayout.get(box.index());
-					if (rect != null && onScreen(rect)) {
-						drawImage(g, rect, preview.crops().get(box.index()));
-						if (selected != null && boxes.get(selected.box).index() == box.index()) {
-							outline(g, rect, BOX_COLOR, 3);
+			if (this.cached()) {
+				for (final Box box : this.boxes) {
+					final Rect rect = this.cropLayout.get(box.index());
+					if (rect != null && this.onScreen(rect)) {
+						this.drawImage(g, rect, this.preview.crops().get(box.index()));
+						if (this.selected != null && this.boxes.get(this.selected.box).index() == box.index()) {
+							this.outline(g, rect, PdfCanvas.BOX_COLOR, 3);
 						}
-						label(g, rect, box);
+						this.label(g, rect, box);
 					}
 				}
 				return;
 			}
-			paintPageBackground(g);
-			for (int i = 0; i < boxes.size(); i++) {
-				paintBox(g, i);
+			this.paintPageBackground(g);
+			for (int i = 0; i < this.boxes.size(); i++) {
+				this.paintBox(g, i);
 			}
-			Rect handled = selectedBounds();
-			if (handled != null && handle == null) {
-				for (Handle candidate : Handle.values()) {
-					Point2D point = candidate.point(view(handled));
-					var square = new Rect(point.getX() - 3, point.getY() - 3, 6, 6).shape();
+			final Rect handled = this.selectedBounds();
+			if (handled != null && this.handle == null) {
+				for (final Handle candidate : Handle.values()) {
+					final Point2D point = candidate.point(this.view(handled));
+					final var square = new Rect(point.getX() - 3, point.getY() - 3, 6, 6).shape();
 					g.setColor(Color.WHITE);
 					g.fill(square);
 					g.setColor(Color.DARK_GRAY);
 					g.draw(square);
 				}
 			}
-			if (drag != null && handle == null) {
-				outline(g, drag, button == MouseEvent.BUTTON3 ? SUB_COLOR : BOX_COLOR, 2);
+			if (this.drag != null && this.handle == null) {
+				this.outline(g, this.drag, this.button == MouseEvent.BUTTON3 ? PdfCanvas.SUB_COLOR : PdfCanvas.BOX_COLOR, 2);
 			}
 		} finally {
 			g.dispose();
 		}
 	}
 
-	private void paintPageBackground(Graphics2D g) {
-		var transform = g.getTransform();
-		double sx = transform.getScaleX();
-		double sy = transform.getScaleY();
-		if (handle == null || sx <= 0 || sy <= 0 || getWidth() == 0 || getHeight() == 0) {
-			paintPages(g);
+	private void paintPageBackground(final Graphics2D g) {
+		final var transform = g.getTransform();
+		final double sx = transform.getScaleX();
+		final double sy = transform.getScaleY();
+		if (this.handle == null || sx <= 0 || sy <= 0 || this.getWidth() == 0 || this.getHeight() == 0) {
+			this.paintPages(g);
 			return;
 		}
 
 		// The viewport stays fixed during a resize. Reuse its scaled pages beneath the moving box.
-		int width = (int) Math.ceil(getWidth() * sx);
-		int height = (int) Math.ceil(getHeight() * sy);
-		if (resizeBackground == null || resizeBackground.getWidth() != width || resizeBackground.getHeight() != height) {
-			resizeBackground = g.getDeviceConfiguration().createCompatibleImage(width, height, Transparency.OPAQUE);
-			resizeBackgroundDirty = true;
+		final int width = (int) Math.ceil(this.getWidth() * sx);
+		final int height = (int) Math.ceil(this.getHeight() * sy);
+		if (this.resizeBackground == null || this.resizeBackground.getWidth() != width || this.resizeBackground.getHeight() != height) {
+			this.resizeBackground = g.getDeviceConfiguration().createCompatibleImage(width, height, Transparency.OPAQUE);
+			this.resizeBackgroundDirty = true;
 		}
-		if (resizeBackgroundDirty) {
-			var background = resizeBackground.createGraphics();
+		if (this.resizeBackgroundDirty) {
+			final var background = this.resizeBackground.createGraphics();
 			try {
-				background.setColor(getBackground());
+				background.setColor(this.getBackground());
 				background.fillRect(0, 0, width, height);
 				background.setRenderingHints(g.getRenderingHints());
 				background.scale(sx, sy);
-				paintPages(background);
-				resizeBackgroundDirty = false;
+				this.paintPages(background);
+				this.resizeBackgroundDirty = false;
 			} finally {
 				background.dispose();
 			}
 		}
-		g.drawImage(resizeBackground, AffineTransform.getScaleInstance(1 / sx, 1 / sy), null);
+		g.drawImage(this.resizeBackground, AffineTransform.getScaleInstance(1 / sx, 1 / sy), null);
 	}
 
-	private void paintPages(Graphics2D g) {
-		for (int page : visible) {
-			var rect = preview.pages().get(page);
-			var screen = view(rect).shape().getBounds();
+	private void paintPages(final Graphics2D g) {
+		for (final int page : this.visible) {
+			final var rect = this.preview.pages().get(page);
+			final var screen = this.view(rect).shape().getBounds();
 			if (!g.hitClip(screen.x, screen.y, screen.width, screen.height)) {
 				continue;
 			}
-			var image = loader.image(pdf, preview, page, scale);
-			drawImage(g, rect, image);
-			if (image == null && loader.pageError(pdf, page, scale) != null) {
+			final var image = this.loader.image(this.pdf, this.preview, page, this.scale);
+			this.drawImage(g, rect, image);
+			if (image == null && this.loader.pageError(this.pdf, page, this.scale) != null) {
 				g.setColor(Color.DARK_GRAY);
 				g.drawString("Could not render page " + (page + 1), (float) screen.x + 14, (float) screen.y + 22);
 			}
 		}
 	}
 
-	private void paintBox(Graphics2D g, int position) {
-		Box box = boxes.get(position);
-		boolean active = selected != null && selected.box == position;
-		Rect bounds = active && selected.subtraction < 0 && handle != null && drag != null ? drag : box.bounds();
-		if (onScreen(bounds)) {
-			outline(g, bounds, BOX_COLOR, active ? 3 : 2);
-			label(g, bounds, box);
+	private void paintBox(final Graphics2D g, final int position) {
+		final Box box = this.boxes.get(position);
+		final boolean active = this.selected != null && this.selected.box == position;
+		final Rect bounds = active && this.selected.subtraction < 0 && this.handle != null && this.drag != null ? this.drag : box.bounds();
+		if (this.onScreen(bounds)) {
+			this.outline(g, bounds, PdfCanvas.BOX_COLOR, active ? 3 : 2);
+			this.label(g, bounds, box);
 		}
 		for (int i = 0; i < box.subtractions().size(); i++) {
-			boolean chosen = active && selected.subtraction == i;
-			Rect subtraction = chosen && handle != null && drag != null ? drag : box.subtractions().get(i);
-			if (!onScreen(subtraction)) {
+			final boolean chosen = active && this.selected.subtraction == i;
+			final Rect subtraction = chosen && this.handle != null && this.drag != null ? this.drag : box.subtractions().get(i);
+			if (!this.onScreen(subtraction)) {
 				continue;
 			}
-			g.setColor(SUB_FILL);
-			g.fill(view(subtraction).shape());
-			outline(g, subtraction, SUB_COLOR, chosen ? 3 : 2);
+			g.setColor(PdfCanvas.SUB_FILL);
+			g.fill(this.view(subtraction).shape());
+			this.outline(g, subtraction, PdfCanvas.SUB_COLOR, chosen ? 3 : 2);
 		}
 	}
 
-	private void drawImage(Graphics2D g, Rect bounds, BufferedImage image) {
-		Rect rect = view(bounds);
+	private void drawImage(final Graphics2D g, final Rect bounds, final BufferedImage image) {
+		final Rect rect = this.view(bounds);
 		g.setColor(Color.WHITE);
 		g.fill(rect.shape());
 		if (image != null) {
-			var transform = AffineTransform.getTranslateInstance(rect.x(), rect.y());
+			final var transform = AffineTransform.getTranslateInstance(rect.x(), rect.y());
 			transform.scale(rect.width() / image.getWidth(), rect.height() / image.getHeight());
 			g.drawImage(image, transform, null);
 		}
 	}
 
-	private void outline(Graphics2D g, Rect rect, Color color, int width) {
+	private void outline(final Graphics2D g, final Rect rect, final Color color, final int width) {
 		g.setColor(color);
 		g.setStroke(new BasicStroke(width));
-		g.draw(view(rect).shape());
+		g.draw(this.view(rect).shape());
 	}
 
-	private void label(Graphics2D g, Rect rect, Box box) {
-		Rect screen = view(rect);
-		String label = boxLabel(box);
-		float x = (float) screen.x(), y = (float) screen.y();
-		g.setColor(BOX_COLOR);
+	private void label(final Graphics2D g, final Rect rect, final Box box) {
+		final Rect screen = this.view(rect);
+		final String label = PdfCanvas.boxLabel(box);
+		final float x = (float) screen.x(), y = (float) screen.y();
+		g.setColor(PdfCanvas.BOX_COLOR);
 		g.fill(new Rect(x, y - 18, g.getFontMetrics().stringWidth(label) + 10, 18).shape());
 		g.setColor(Color.BLACK);
 		g.drawString(label, x + 5, y - 4);
 	}
 
-	private static String boxLabel(Box box) {
+	private static String boxLabel(final Box box) {
 		return box.index() + ": " + box.name();
 	}
 
-	private Rect view(Rect rect) {
-		return new Rect(rect.x() * zoom - offsetX, rect.y() * zoom - offsetY, rect.width() * zoom, rect.height() * zoom);
+	private Rect view(final Rect rect) {
+		return new Rect(rect.x() * this.zoom - this.offsetX,
+				rect.y() * this.zoom - this.offsetY,
+				rect.width() * this.zoom,
+				rect.height() * this.zoom);
 	}
 
-	private Point2D document(Point point) {
-		return new Point2D.Double((point.x + offsetX) / zoom, (point.y + offsetY) / zoom);
+	private Point2D document(final Point point) {
+		return new Point2D.Double((point.x + this.offsetX) / this.zoom, (point.y + this.offsetY) / this.zoom);
 	}
 
 	private Rect selectedBounds() {
-		if (selected == null || cached() || selected.box >= boxes.size()) {
+		if (this.selected == null || this.cached() || this.selected.box >= this.boxes.size()) {
 			return null;
 		}
-		Box box = boxes.get(selected.box);
-		return selected.subtraction < 0 ? box.bounds() : box.subtractions().get(selected.subtraction);
+		final Box box = this.boxes.get(this.selected.box);
+		return this.selected.subtraction < 0 ? box.bounds() : box.subtractions().get(this.selected.subtraction);
 	}
 
 	private enum Handle {
@@ -423,36 +429,36 @@ final class PdfCanvas extends JPanel {
 		final double x, y;
 		final int cursor;
 
-		Handle(double x, double y, int cursor) {
+		Handle(final double x, final double y, final int cursor) {
 			this.x = x;
 			this.y = y;
 			this.cursor = cursor;
 		}
 
-		Point2D point(Rect rect) {
-			return new Point2D.Double(rect.x() + rect.width() * x, rect.y() + rect.height() * y);
+		Point2D point(final Rect rect) {
+			return new Point2D.Double(rect.x() + rect.width() * this.x, rect.y() + rect.height() * this.y);
 		}
 
-		Rect resize(Rect rect, Point2D point) {
-			double left = x == 0 ? point.getX() : rect.x();
-			double right = x == 1 ? point.getX() : rect.right();
-			double top = y == 0 ? point.getY() : rect.y();
-			double bottom = y == 1 ? point.getY() : rect.bottom();
+		Rect resize(final Rect rect, final Point2D point) {
+			final double left = this.x == 0 ? point.getX() : rect.x();
+			final double right = this.x == 1 ? point.getX() : rect.right();
+			final double top = this.y == 0 ? point.getY() : rect.y();
+			final double bottom = this.y == 1 ? point.getY() : rect.bottom();
 			return new Rect(Math.min(left, right),
 					Math.min(top, bottom),
-					Math.max(MIN_BOX, Math.abs(right - left)),
-					Math.max(MIN_BOX, Math.abs(bottom - top)));
+					Math.max(PdfCanvas.MIN_BOX, Math.abs(right - left)),
+					Math.max(PdfCanvas.MIN_BOX, Math.abs(bottom - top)));
 		}
 	}
 
-	private Handle handleAt(Point point) {
-		Rect bounds = selectedBounds();
+	private Handle handleAt(final Point point) {
+		final Rect bounds = this.selectedBounds();
 		if (bounds != null) {
-			Rect screen = view(bounds);
+			final Rect screen = this.view(bounds);
 			Handle closest = null;
 			double distance = 10;
-			for (Handle candidate : Handle.values()) {
-				double d = candidate.point(screen).distance(point);
+			for (final Handle candidate : Handle.values()) {
+				final double d = candidate.point(screen).distance(point);
 				if (d < distance) {
 					closest = candidate;
 					distance = d;
@@ -463,10 +469,10 @@ final class PdfCanvas extends JPanel {
 		return null;
 	}
 
-	private Selection hit(Point2D point) {
-		if (!cached()) {
-			for (int i = boxes.size() - 1; i >= 0; i--) {
-				List<Rect> subs = boxes.get(i).subtractions();
+	private Selection hit(final Point2D point) {
+		if (!this.cached()) {
+			for (int i = this.boxes.size() - 1; i >= 0; i--) {
+				final List<Rect> subs = this.boxes.get(i).subtractions();
 				for (int j = subs.size() - 1; j >= 0; j--) {
 					if (subs.get(j).shape().contains(point)) {
 						return new Selection(i, j);
@@ -474,9 +480,9 @@ final class PdfCanvas extends JPanel {
 				}
 			}
 		}
-		for (int i = boxes.size() - 1; i >= 0; i--) {
-			Box box = boxes.get(i);
-			Rect rect = cached() ? cropLayout.get(box.index()) : box.bounds();
+		for (int i = this.boxes.size() - 1; i >= 0; i--) {
+			final Box box = this.boxes.get(i);
+			final Rect rect = this.cached() ? this.cropLayout.get(box.index()) : box.bounds();
 			if (rect != null && rect.shape().contains(point)) {
 				return new Selection(i, -1);
 			}
@@ -484,114 +490,116 @@ final class PdfCanvas extends JPanel {
 		return null;
 	}
 
-	private void startDrag(MouseEvent event) {
-		requestFocusInWindow();
-		if (button != 0 || preview == null || event.getButton() > MouseEvent.BUTTON3) {
+	private void startDrag(final MouseEvent event) {
+		this.requestFocusInWindow();
+		if (this.button != 0 || this.preview == null || event.getButton() > MouseEvent.BUTTON3) {
 			return;
 		}
 		if (SwingUtilities.isMiddleMouseButton(event)) {
-			button = event.getButton();
-			anchor = event.getPoint();
-			setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
+			this.button = event.getButton();
+			this.anchor = event.getPoint();
+			this.setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
 			return;
 		}
 		if (SwingUtilities.isLeftMouseButton(event)) {
-			handle = handleAt(event.getPoint());
-			if (handle == null) {
-				Selection hit = hit(document(event.getPoint()));
-				editor.select(hit);
+			this.handle = this.handleAt(event.getPoint());
+			if (this.handle == null) {
+				final Selection hit = this.hit(this.document(event.getPoint()));
+				this.editor.select(hit);
 				if (hit != null) {
 					return;
 				}
 			}
 		}
-		if (!cached() && preview.pdfError() == null && !preview.pages().isEmpty()) {
-			button = event.getButton();
-			start = document(event.getPoint());
-			if (handle == null) {
-				setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
+		if (!this.cached() && this.preview.pdfError() == null && !this.preview.pages().isEmpty()) {
+			this.button = event.getButton();
+			this.start = this.document(event.getPoint());
+			if (this.handle == null) {
+				this.setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
 			}
 		}
 	}
 
-	private void moveDrag(MouseEvent event) {
-		if (button == MouseEvent.BUTTON2) {
-			offsetX += anchor.x - event.getX();
-			offsetY += anchor.y - event.getY();
-			anchor = event.getPoint();
-			refresh();
-		} else if (button != 0) {
-			Point2D point = document(event.getPoint());
-			Rect previous = drag;
-			Rect original = handle == null ? null : selectedBounds();
-			if (handle != null && original == null) {
-				clearGesture();
-				repaint();
+	private void moveDrag(final MouseEvent event) {
+		if (this.button == MouseEvent.BUTTON2) {
+			this.offsetX += this.anchor.x - event.getX();
+			this.offsetY += this.anchor.y - event.getY();
+			this.anchor = event.getPoint();
+			this.refresh();
+		} else if (this.button != 0) {
+			final Point2D point = this.document(event.getPoint());
+			final Rect previous = this.drag;
+			final Rect original = this.handle == null ? null : this.selectedBounds();
+			if (this.handle != null && original == null) {
+				this.clearGesture();
+				this.repaint();
 				return;
 			}
-			drag = original != null ? handle.resize(original, point)
-					: new Rect(Math.min(start.getX(), point.getX()),
-							Math.min(start.getY(), point.getY()),
-							Math.abs(start.getX() - point.getX()),
-							Math.abs(start.getY() - point.getY()));
-			if (!drag.equals(previous)) {
-				String label = original != null && selected.subtraction < 0 ? boxLabel(boxes.get(selected.box)) : "";
-				Rectangle dirty = dragArea(drag, label);
-				Rect old = previous == null ? original : previous;
+			this.drag = original != null ? this.handle.resize(original, point)
+					: new Rect(Math.min(this.start.getX(), point.getX()),
+							Math.min(this.start.getY(), point.getY()),
+							Math.abs(this.start.getX() - point.getX()),
+							Math.abs(this.start.getY() - point.getY()));
+			if (!this.drag.equals(previous)) {
+				final String label = original != null && this.selected.subtraction < 0
+						? PdfCanvas.boxLabel(this.boxes.get(this.selected.box))
+						: "";
+				final Rectangle dirty = this.dragArea(this.drag, label);
+				final Rect old = previous == null ? original : previous;
 				if (old != null) {
-					dirty.add(dragArea(old, label));
+					dirty.add(this.dragArea(old, label));
 				}
-				repaint(dirty);
+				this.repaint(dirty);
 			}
 		}
 	}
 
-	private Rectangle dragArea(Rect bounds, String label) {
-		Rect screen = view(bounds);
-		Rectangle area = screen.shape().getBounds();
+	private Rectangle dragArea(final Rect bounds, final String label) {
+		final Rect screen = this.view(bounds);
+		final Rectangle area = screen.shape().getBounds();
 		if (!label.isEmpty()) {
 			area.add(new Rectangle((int) Math.floor(screen.x()),
 					(int) Math.floor(screen.y()) - 18,
-					getFontMetrics(getFont()).stringWidth(label) + 11,
+					this.getFontMetrics(this.getFont()).stringWidth(label) + 11,
 					19));
 		}
 		area.grow(6, 6);
 		return area;
 	}
 
-	private void endDrag(MouseEvent event) {
-		if (button == 0 || button != event.getButton()) {
+	private void endDrag(final MouseEvent event) {
+		if (this.button == 0 || this.button != event.getButton()) {
 			return;
 		}
-		if (button != MouseEvent.BUTTON2 && (drag != null || handle == null)) {
-			moveDrag(event);
+		if (this.button != MouseEvent.BUTTON2 && (this.drag != null || this.handle == null)) {
+			this.moveDrag(event);
 		}
-		Rect bounds = drag;
-		Handle resized = handle;
-		boolean subtractive = button == MouseEvent.BUTTON3;
-		clearGesture();
-		if (bounds != null && bounds.width() >= MIN_BOX && bounds.height() >= MIN_BOX) {
+		final Rect bounds = this.drag;
+		final Handle resized = this.handle;
+		final boolean subtractive = this.button == MouseEvent.BUTTON3;
+		this.clearGesture();
+		if (bounds != null && bounds.width() >= PdfCanvas.MIN_BOX && bounds.height() >= PdfCanvas.MIN_BOX) {
 			if (resized != null) {
-				editor.resize(selected, bounds);
+				this.editor.resize(this.selected, bounds);
 			} else {
-				editor.draw(bounds, subtractive);
+				this.editor.draw(bounds, subtractive);
 			}
 		}
-		repaint();
+		this.repaint();
 	}
 
-	private void wheel(MouseWheelEvent event) {
-		double steps = event.getPreciseWheelRotation();
+	private void wheel(final MouseWheelEvent event) {
+		final double steps = event.getPreciseWheelRotation();
 		if (event.isControlDown()) {
-			Point2D pivot = document(event.getPoint());
-			zoom = Math.max(.15, Math.min(5, zoom * Math.pow(1.15, -steps)));
-			offsetX = pivot.getX() * zoom - event.getX();
-			offsetY = pivot.getY() * zoom - event.getY();
+			final Point2D pivot = this.document(event.getPoint());
+			this.zoom = Math.max(.15, Math.min(5, this.zoom * Math.pow(1.15, -steps)));
+			this.offsetX = pivot.getX() * this.zoom - event.getX();
+			this.offsetY = pivot.getY() * this.zoom - event.getY();
 		} else if (event.isShiftDown()) {
-			offsetX += 120 * steps;
+			this.offsetX += 120 * steps;
 		} else {
-			offsetY += 120 * steps;
+			this.offsetY += 120 * steps;
 		}
-		refresh();
+		this.refresh();
 	}
 }

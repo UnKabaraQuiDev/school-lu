@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public record Repository(Path root) {
-	public static Repository fromArgs(String[] args) {
-		if (args.length == 2 && args[0].equals("--repo-root")) {
+	public static Repository fromArgs(final String[] args) {
+		if (args.length == 2 && "--repo-root".equals(args[0])) {
 			return new Repository(Path.of(args[1]).toAbsolutePath().normalize());
 		}
 		if (args.length != 0) {
@@ -24,17 +24,17 @@ public record Repository(Path root) {
 	}
 
 	public Path exams() {
-		return root.resolve("exams");
+		return this.root.resolve("exams");
 	}
 
-	public String relative(Path path) {
-		return root.relativize(path).toString().replace(File.separatorChar, '/');
+	public String relative(final Path path) {
+		return this.root.relativize(path).toString().replace(File.separatorChar, '/');
 	}
 
-	public List<Path> examEntries(Predicate<String> matches) throws IOException {
-		try (var paths = Files.walk(exams())) {
+	public List<Path> examEntries(final Predicate<String> matches) throws IOException {
+		try (var paths = Files.walk(this.exams())) {
 			// Keep link paths, including dangling PDFs, without traversing directory links.
-			return paths.filter(path -> !path.equals(exams()))
+			return paths.filter(path -> !path.equals(this.exams()))
 					.filter(path -> matches.test(path.getFileName().toString()))
 					.sorted()
 					.toList();
