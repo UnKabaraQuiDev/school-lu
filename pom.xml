@@ -21,12 +21,6 @@
 		<docker.image.prefix>${project.groupId}</docker.image.prefix>
 	</properties>
 
-	<repositories>
-		<repository>
-			<id>nexus.kbra.lu-public</id>
-			<url>https://nexus.kbra.lu/repository/maven-public/</url>
-		</repository>
-	</repositories>
 
 	<dependencyManagement>
 		<dependencies>
