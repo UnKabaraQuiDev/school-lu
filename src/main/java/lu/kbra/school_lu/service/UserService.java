@@ -13,7 +13,12 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import lu.kbra.pclib.db.impl.DeferredDBTransaction;
+import lu.kbra.school_lu.db.data.UserConfigData;
 import lu.kbra.school_lu.db.data.UserData;
+import lu.kbra.school_lu.db.data.UserExerciseData;
+import lu.kbra.school_lu.db.table.UserConfigTable;
+import lu.kbra.school_lu.db.table.UserExerciseTable;
 import lu.kbra.school_lu.db.table.UserTable;
 import lu.kbra.school_lu.exceptions.EmailAlreadyExistsException;
 import lu.kbra.school_lu.exceptions.UsernameAlreadyExistsException;
@@ -25,6 +30,8 @@ import lombok.RequiredArgsConstructor;
 public class UserService implements UserDetailsService {
 
 	private final UserTable userTable;
+	private final UserExerciseTable userExerciseTable;
+	private final UserConfigTable userConfigTable;
 	private final PasswordEncoder passwordEncoder;
 
 	public UserData get(final String name) {
@@ -51,7 +58,7 @@ public class UserService implements UserDetailsService {
 		return this.userTable.byUsername(auth.getName());
 	}
 
-	public UserData register(String username, String email, final String password)
+	public UserData register(String username, String email, final String password, final UserData progressSource)
 			throws UsernameAlreadyExistsException,
 				EmailAlreadyExistsException {
 		username = username.trim();
@@ -70,7 +77,27 @@ public class UserService implements UserDetailsService {
 		final UserData user = new UserData(username, email, passwordHash);
 		user.setEnabled(true);
 
-		return this.userTable.insertAndReload(user);
+		if (progressSource == null || !progressSource.isFake()) {
+			return userTable.insertAndReload(user);
+		}
+
+		try (DeferredDBTransaction transaction = userTable.getDatabase().createTransaction()) {
+			final UserData registered = transaction.use(userTable).insertAndReload(user);
+			final UserExerciseTable exercises = transaction.use(userExerciseTable);
+			final UserConfigTable configs = transaction.use(userConfigTable);
+
+			exercises.insertAll(exercises.byUser(progressSource)
+					.stream()
+					.map(row -> new UserExerciseData(registered.getId(), row.getExerciseId(), row.getTimestamp(), row.getStatus()))
+					.toList());
+			configs.insertAll(configs.byUser(progressSource)
+					.stream()
+					.map(row -> new UserConfigData(registered.getId(), row.getKey(), row.getValue()))
+					.toList());
+
+			transaction.commit();
+			return registered;
+		}
 	}
 
 	public void updateLastLogin(final Authentication authentication) {

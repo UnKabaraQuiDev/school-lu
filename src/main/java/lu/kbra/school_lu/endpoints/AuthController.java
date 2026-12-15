@@ -18,6 +18,7 @@ import lu.kbra.school_lu.db.data.UserData;
 import lu.kbra.school_lu.exceptions.EmailAlreadyExistsException;
 import lu.kbra.school_lu.exceptions.UsernameAlreadyExistsException;
 import lu.kbra.school_lu.service.IpRateLimiter;
+import lu.kbra.school_lu.service.TrainingAccounts;
 import lu.kbra.school_lu.service.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,10 +46,13 @@ public class AuthController {
 
 			@NotBlank @Size(min = 5, max = 72) String password,
 
-			@NotBlank String confirmPassword) {
+			@NotBlank String confirmPassword,
+
+			Boolean keepProgress) {
 	}
 
 	private final UserService userService;
+	private final TrainingAccounts trainingAccounts;
 	private final IpRateLimiter limiter;
 	private final AuthenticationManager authenticationManager;
 	private final SecurityContextRepository securityContextRepository;
@@ -64,7 +68,8 @@ public class AuthController {
 		}
 
 		try {
-			final UserData userData = this.userService.register(request.username(), request.email(), request.password());
+			final UserData source = Boolean.TRUE.equals(request.keepProgress()) ? trainingAccounts.resume(httpRequest).orElse(null) : null;
+			final UserData userData = this.userService.register(request.username(), request.email(), request.password(), source);
 
 			AuthController.log
 					.info("User: {} registered from {} [{}]", userData.getId(), httpRequest.getRemoteAddr(), httpRequest.getRemoteHost());
@@ -75,7 +80,8 @@ public class AuthController {
 			context.setAuthentication(authentication);
 			SecurityContextHolder.setContext(context);
 
-			this.securityContextRepository.saveContext(context, httpRequest, null);
+			this.securityContextRepository.saveContext(context, httpRequest, response);
+			trainingAccounts.clear(httpRequest, response);
 
 			return ResponseEntity.status(HttpStatus.CREATED).build();
 		} catch (final UsernameAlreadyExistsException e) {

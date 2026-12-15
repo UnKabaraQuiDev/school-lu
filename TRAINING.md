@@ -9,6 +9,10 @@ Send cookies on every API call. For writes, fetch `GET /csrf` and send the retur
 
 Temporary accounts use a disabled password credential with a dedicated prefix and a random device access secret. The username and email are unique. The existing user schema needs no migration. The first request each UTC day renews `lastLogin`. Accounts expire 30 days after that timestamp and are rejected immediately on expiry. The daily job runs at 03:00 UTC by default. Override `app.training.cleanup-cron` to change it. Foreign keys cascade deletion to saved training state and history.
 
+## Registration
+
+Send `"keepProgress": true` in the `POST /register` JSON body to copy the current temporary account's exercise statuses, original timestamps, saved training state, and history settings. Omitting the field or setting it to false starts fresh, as does registering without an active temporary account. Successful registration clears the temporary cookie on this device. Failed registration preserves it. Other linked devices continue using the original temporary account until it expires.
+
 ## Rate limits
 
 Configure `app.security.rate-limit` in `src/main/resources/application.yml`. Each IP has independent budgets for `requests`, `temporary-creation`, `registration`, and `linking`. Each has positive integer settings `per-10-min`, `per-hour`, `per-day`, and `per-week`. Fixed windows align to UTC and weeks start Monday. HTTP 429 responses include `Retry-After` in seconds.

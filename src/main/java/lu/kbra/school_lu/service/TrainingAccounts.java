@@ -1,5 +1,7 @@
 package lu.kbra.school_lu.service;
 
+import java.util.Optional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,11 +26,20 @@ public class TrainingAccounts implements HandlerInterceptor {
 
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-		Cookie cookie = WebUtils.getCookie(request, TemporaryAccountService.COOKIE);
-		if (cookie != null && request.getUserPrincipal() == null) {
-			accounts.resume(cookie.getValue()).ifPresent(user -> attach(request, response, user));
-		}
+		resume(request).ifPresent(user -> attach(request, response, user));
 		return true;
+	}
+
+	public Optional<UserData> resume(HttpServletRequest request) {
+		Cookie cookie = WebUtils.getCookie(request, TemporaryAccountService.COOKIE);
+		return cookie != null && request.getUserPrincipal() == null ? accounts.resume(cookie.getValue()) : Optional.empty();
+	}
+
+	public void clear(HttpServletRequest request, HttpServletResponse response) {
+		request.removeAttribute(ATTRIBUTE);
+		if (WebUtils.getCookie(request, TemporaryAccountService.COOKIE) != null) {
+			setCookie(request, response, "", 0);
+		}
 	}
 
 	public UserData current(HttpServletRequest request, HttpServletResponse response, boolean create) {
@@ -53,13 +64,17 @@ public class TrainingAccounts implements HandlerInterceptor {
 
 	private UserData attach(HttpServletRequest request, HttpServletResponse response, UserData user) {
 		request.setAttribute(ATTRIBUTE, user);
-		Cookie cookie = new Cookie(TemporaryAccountService.COOKIE, accounts.token(user));
+		setCookie(request, response, accounts.token(user), (int) TemporaryAccountService.LIFETIME.toSeconds());
+		return user;
+	}
+
+	private void setCookie(HttpServletRequest request, HttpServletResponse response, String token, int maxAge) {
+		Cookie cookie = new Cookie(TemporaryAccountService.COOKIE, token);
 		cookie.setHttpOnly(true);
 		cookie.setSecure(request.isSecure());
 		cookie.setAttribute("SameSite", "Lax");
 		cookie.setPath("/");
-		cookie.setMaxAge((int) TemporaryAccountService.LIFETIME.toSeconds());
+		cookie.setMaxAge(maxAge);
 		response.addCookie(cookie);
-		return user;
 	}
 }
