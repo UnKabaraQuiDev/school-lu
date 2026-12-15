@@ -3,6 +3,7 @@ package lu.kbra.school_lu.service;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -16,6 +17,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import lu.kbra.pclib.db.exception.DBException;
+import lu.kbra.pclib.db.exception.VersionConflictException;
 import lu.kbra.school_lu.db.data.UserData;
 import lu.kbra.school_lu.db.table.UserTable;
 
@@ -39,12 +42,16 @@ public class TemporaryAccountService {
 			for (int i = 0; i < 5; i++) {
 				code.append(ALPHABET.charAt(random.nextInt(ALPHABET.length())));
 			}
-			Optional<UserData> user = users.insertTemporary(code.toString(),
-					code + UserData.TEMPORARY_DOMAIN,
-					UserData.TEMPORARY_PREFIX + UUID.randomUUID(),
-					clock.instant());
-			if (user.isPresent()) {
-				return user.get();
+			UserData user = new UserData(code.toString(), code + UserData.TEMPORARY_DOMAIN, UserData.TEMPORARY_PREFIX + UUID.randomUUID());
+			user.setEnabled(false);
+			user.setLastLogin(clock.instant());
+			try {
+				return users.insertAndReload(user);
+			} catch (DBException e) {
+				// Only a unique violation can be resolved by generating another code.
+				if (!(e.getCause() instanceof SQLException sql) || !"23505".equals(sql.getSQLState())) {
+					throw e;
+				}
 			}
 		}
 		throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
@@ -63,7 +70,7 @@ public class TemporaryAccountService {
 		if (!matcher.matches()) {
 			return Optional.empty();
 		}
-		return users.findById(Long.parseLong(matcher.group(1)))
+		return users.loadIfExists(new UserData(Long.parseLong(matcher.group(1))))
 				.filter(UserData::isFake)
 				.filter(user -> MessageDigest.isEqual(value.getBytes(StandardCharsets.US_ASCII),
 						token(user).getBytes(StandardCharsets.US_ASCII)))
@@ -79,15 +86,19 @@ public class TemporaryAccountService {
 		if (!last.isBefore(now.truncatedTo(ChronoUnit.DAYS))) {
 			return Optional.of(user);
 		}
-		// Compare and set so two linked devices cannot both renew the same day.
-		return users.touchTemporary(now, user.getId(), last)
-				.or(() -> users.findById(user.getId())
-						.filter(UserData::isFake)
-						.filter(updated -> updated.getLastLogin().isAfter(now.minus(LIFETIME))));
+		user.setLastLogin(now);
+		try {
+			return Optional.of(users.updateAndReload(user));
+		} catch (VersionConflictException e) {
+			// A second device may already have renewed this account.
+			return users.loadIfExists(new UserData(user.getId()))
+					.filter(UserData::isFake)
+					.filter(updated -> updated.getLastLogin().isAfter(now.minus(LIFETIME)));
+		}
 	}
 
 	@Scheduled(cron = "${app.training.cleanup-cron:0 0 3 * * *}", zone = "UTC")
 	public void deleteExpired() {
-		users.deleteExpiredTemporary(clock.instant().minus(LIFETIME));
+		users.inactiveSince(clock.instant().minus(LIFETIME)).stream().filter(UserData::isFake).forEach(users::deleteIfExists);
 	}
 }
