@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        <span data-i18n="index.pageTitle">Sections</span>
+        <span>/</span>
+        <span>GGH</span>
+    </title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/css.js"></script>
+    <script src="/js/i18n.js" data-rel="../"></script>
+</head>
+
+<body class="min-h-screen bg-gray-100 text-gray-900">
+
+    <!-- Header -->
+    <header class="bg-white border-b">
+        <div class="max-w-6xl mx-auto px-6 py-5">
+            <h1 class="text-2xl font-bold" data-i18n="section.title">
+                Section Subjects
+            </h1>
+
+            <p>
+                <a class="underline" href="..">Sections</a>
+                <span>/</span>
+                <a class="underline" href=".">GGH</a>
+            </p>
+        </div>
+
+        <select
+            onchange="setLanguage(this.value)"
+            class="border rounded-lg px-3 py-2"
+            aria-label="Language"
+            data-i18n-aria-label="language"
+        >
+            <option value="en" data-i18n="languages.english">English</option>
+            <option value="fr" data-i18n="languages.french">Français</option>
+            <option value="de" data-i18n="languages.german">Deutsch</option>
+        </select>
+    </header>
+
+    <!-- Main -->
+    <main class="max-w-6xl mx-auto px-6 py-10 space-y-6">
+
+        
+<div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+
+    <div class="overflow-x-auto">
+
+        <table class="w-full text-left">
+
+            <thead>
+                <tr class="border-b bg-gray-50">
+
+                    <th
+                        class="px-4 py-3"
+                        data-i18n="subject.code"
+                    >
+                        Subject
+                    </th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+                
+                <tr class="border-b last:border-b-0 hover:bg-gray-50">
+
+                    <td class="px-4 py-3 font-medium">
+                        <a class="underline" href="CONMO/">CONMO</a>
+                    </td>
+
+                </tr>
+            
+                <tr class="border-b last:border-b-0 hover:bg-gray-50">
+
+                    <td class="px-4 py-3 font-medium">
+                        <a class="underline" href="FRANC/">FRANC</a>
+                    </td>
+
+                </tr>
+            
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+    </main>
+
+</body>
+
+</html>
