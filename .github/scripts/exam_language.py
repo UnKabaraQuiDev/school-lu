@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 SUFFIX = re.compile(r"_(?P<kind>ENONCE|CORRIGE|DATA|ORAL)(?P<ext>\.(?:pdf|zip))?$", re.I)
+SESSION = re.compile(r"([^_]+)_(.+?)(_\d{4}_[A-Z]+(?:_(?:REP|AJOU))?)(?:_(.+))?", re.I)
 LANGUAGE = re.compile(r"_(VD|VF|V[A-Z]{2,}|NONE)$", re.I)
 LEGACY = {"VD": "VGERMAN", "VF": "VFRENCH", "NONE": "VNONE"}
 
@@ -29,6 +30,16 @@ def normalize(path: Path) -> Path:
         code = token[1].upper()
         language = LEGACY.get(code, code)
         prefix = prefix[:token.start()]
+    session = SESSION.fullmatch(prefix)
+    if session:
+        section, subject, metadata, part = session.groups()
+        subject = re.sub(r"[_\s]+", "-", subject.strip())
+        base = f"{section}_{subject}"
+        prefix = base + metadata
+        if part:
+            prefix += "_" + re.sub(r"[_\s]+", "-", part.strip())
+        if path.parent.name.startswith(section + "_") and "_" in session[2]:
+            path = path.parent.with_name(base) / path.name
     return path.with_name(f"{prefix}_{language}{match[0]}")
 
 
@@ -45,8 +56,12 @@ def migrate(root: Path, apply: bool) -> None:
             if not SUFFIX.search(target.name):
                 raise ValueError(f"Unrecognized attachment: {path}")
             counts[target.stem.split("_")[-2]] += 1
+        if path.parent != target.parent:
+            previous = moves.setdefault(path.parent, target.parent)
+            if previous != target.parent or os.path.lexists(target.parent):
+                raise FileExistsError(target.parent)
         if target != path:
-            if os.path.lexists(target):
+            if os.path.lexists(path.with_name(target.name)):
                 raise FileExistsError(target)
             moves[path] = target
         if path.is_symlink():
@@ -62,7 +77,7 @@ def migrate(root: Path, apply: bool) -> None:
     if not apply:
         return
     for old, new in sorted(moves.items(), key=lambda pair: -len(pair[0].parts)):
-        old.rename(new)
+        old.rename(old.with_name(new.name))
     for path, target in links.items():
         temporary = path.with_name("." + path.name + ".link")
         temporary.symlink_to(target)

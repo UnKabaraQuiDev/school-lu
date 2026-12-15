@@ -418,7 +418,8 @@ def normalize_subject(
 
         return "MATHE"
 
-    return base.upper().strip(" _,-;").replace("_ESC", "").replace("_ESG", "")
+    subject = base.upper().strip(" _,-;").replace("_ESC", "").replace("_ESG", "")
+    return re.sub(r"[_\s]+", "-", subject)
 
 
 # ============================================================
