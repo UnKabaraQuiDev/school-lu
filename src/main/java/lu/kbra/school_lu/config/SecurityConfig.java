@@ -1,11 +1,14 @@
 package lu.kbra.school_lu.config;
 
+import java.time.Clock;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -20,7 +23,10 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
+import lu.kbra.school_lu.service.IpRateLimiter;
+import lu.kbra.school_lu.service.TemporaryAccountService;
 import lu.kbra.school_lu.service.UserService;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,19 +35,31 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Configuration
 @EnableWebSecurity
+@EnableConfigurationProperties(RateLimitProperties.class)
 public class SecurityConfig {
+
+	@Bean
+	Clock clock() {
+		return Clock.systemUTC();
+	}
 
 	@Bean
 	SecurityFilterChain securityFilterChain(
 			final HttpSecurity http,
 			@Qualifier("corsConfigurationSource") final CorsConfigurationSource source,
 			final UserService userService,
+			final IpRateLimiter limiter,
 			@Value("${app.security.remember-me.sk}") final String rememberMeSk)
 			throws Exception {
-		return http.cors(cors -> cors.configurationSource(source))
+		return http.addFilterBefore(new RateLimitFilter(limiter, source), CorsFilter.class)
+				.cors(cors -> cors.configurationSource(source))
 				.csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
 						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
 				.authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/register", "/logout", "/error", "/csrf", "/p/**")
+						.permitAll()
+						.requestMatchers("/learn/**", "/history/**", "/me")
+						.permitAll()
+						.requestMatchers(HttpMethod.GET, "/subjects/**", "/sections/list", "/tags/list", "/tags/*")
 						.permitAll()
 						.anyRequest()
 						.authenticated())
@@ -65,7 +83,7 @@ public class SecurityConfig {
 					}
 
 					response.setStatus(HttpServletResponse.SC_OK);
-				}).clearAuthentication(true))
+				}).clearAuthentication(true).deleteCookies(TemporaryAccountService.COOKIE))
 				.rememberMe(remember -> remember.userDetailsService(userService)
 						.tokenValiditySeconds(60 * 60 * 24 * 30) // 30 days
 						.key(rememberMeSk))
@@ -81,6 +99,7 @@ public class SecurityConfig {
 		configuration.setAllowedOrigins(hosts);
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
 		configuration.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN"));
+		configuration.setExposedHeaders(List.of("Retry-After"));
 		configuration.setAllowCredentials(true);
 
 		final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

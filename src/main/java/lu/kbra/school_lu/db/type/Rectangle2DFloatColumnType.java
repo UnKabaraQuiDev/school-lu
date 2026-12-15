@@ -19,6 +19,16 @@ public class Rectangle2DFloatColumnType implements ColumnType<Rectangle2D.Float,
 	}
 
 	@Override
+	public Class<Rectangle2D.Float> getJavaType() {
+		return Rectangle2D.Float.class;
+	}
+
+	@Override
+	public Class<Rectangle2D.Float> getJdbcType() {
+		return Rectangle2D.Float.class;
+	}
+
+	@Override
 	public Rectangle2D.Float decode(final Rectangle2D.Float value, final Type type) {
 		return value;
 	}

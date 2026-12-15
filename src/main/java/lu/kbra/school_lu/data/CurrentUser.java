@@ -12,4 +12,12 @@ import java.lang.annotation.Target;
 @Target(ElementType.PARAMETER)
 public @interface CurrentUser {
 
+	enum Temporary {
+		DENY,
+		RESUME,
+		CREATE
+	}
+
+	Temporary temporary() default Temporary.DENY;
+
 }

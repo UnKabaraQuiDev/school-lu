@@ -24,6 +24,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lu.kbra.school_lu.data.CurrentUser;
+import lu.kbra.school_lu.data.CurrentUser.Temporary;
 import lu.kbra.school_lu.data.ExerciseStatus;
 import lu.kbra.school_lu.db.data.ExamData;
 import lu.kbra.school_lu.db.data.ExerciseData;
@@ -74,27 +75,32 @@ public class LearnController {
 	private final ObjectMapper objectMapper;
 
 	@PutMapping("/learn/skip")
-	public ResponseEntity<?> skip(@CurrentUser final UserData userData, @RequestBody @Valid @Positive final int exerciseId) {
+	public ResponseEntity<?>
+			skip(@CurrentUser(temporary = Temporary.CREATE) final UserData userData, @RequestBody @Valid @Positive final int exerciseId) {
 		return this.setStatus(userData, exerciseId, ExerciseStatus.SKIP);
 	}
 
 	@PutMapping("/learn/success")
-	public ResponseEntity<?> success(@CurrentUser final UserData userData, @RequestBody @Valid @Positive final int exerciseId) {
+	public ResponseEntity<?> success(
+			@CurrentUser(temporary = Temporary.CREATE) final UserData userData,
+			@RequestBody @Valid @Positive final int exerciseId) {
 		return this.setStatus(userData, exerciseId, ExerciseStatus.SUCCESS);
 	}
 
 	@PutMapping("/learn/failed")
-	public ResponseEntity<?> failed(@CurrentUser final UserData userData, @RequestBody @Valid @Positive final int exerciseId) {
+	public ResponseEntity<?>
+			failed(@CurrentUser(temporary = Temporary.CREATE) final UserData userData, @RequestBody @Valid @Positive final int exerciseId) {
 		return this.setStatus(userData, exerciseId, ExerciseStatus.FAILED);
 	}
 
 	@PutMapping("/learn/save")
-	public void save(@CurrentUser final UserData userData, @RequestBody final NextExercise request) throws JsonProcessingException {
+	public void save(@CurrentUser(temporary = Temporary.CREATE) final UserData userData, @RequestBody final NextExercise request)
+			throws JsonProcessingException {
 		this.userConfigService.setConfig(userData, LearnController.LEARN_SAVED_STATE, this.objectMapper.writeValueAsString(request));
 	}
 
 	@GetMapping("/learn/restore")
-	public ResponseEntity<NextExercise> restore(@CurrentUser final UserData userData) {
+	public ResponseEntity<NextExercise> restore(@CurrentUser(temporary = Temporary.CREATE) final UserData userData) {
 		final String content = this.userConfigService.getConfig(userData, LearnController.LEARN_SAVED_STATE);
 		NextExercise result;
 		if (content != null) {
@@ -110,7 +116,8 @@ public class LearnController {
 	}
 
 	@PostMapping("/learn/next")
-	public ResponseEntity<?> next(@CurrentUser final UserData userData, @RequestBody @Valid final NextExercise request) {
+	public ResponseEntity<?>
+			next(@CurrentUser(temporary = Temporary.CREATE) final UserData userData, @RequestBody @Valid final NextExercise request) {
 		final Set<SubjectData> subjects = request.subjects()
 				.entrySet()
 				.stream()

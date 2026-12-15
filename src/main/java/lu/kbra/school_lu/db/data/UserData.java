@@ -22,6 +22,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserData implements DatabaseEntry {
 
+	// A locked credential marks temporary rows independently of user-supplied email addresses.
+	public static final String TEMPORARY_PREFIX = "!temporary:";
+	public static final String TEMPORARY_DOMAIN = "@school-lu.kbra.lu";
+
+	public boolean isFake() {
+		return !enabled && passwordHash != null && passwordHash.startsWith(TEMPORARY_PREFIX) && (username + TEMPORARY_DOMAIN).equals(email);
+	}
+
 	@Column
 	@PrimaryKey
 	@AutoIncrement

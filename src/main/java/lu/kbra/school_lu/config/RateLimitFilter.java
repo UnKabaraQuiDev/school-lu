@@ -1,0 +1,41 @@
+package lu.kbra.school_lu.config;
+
+import java.io.IOException;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.DefaultCorsProcessor;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import lu.kbra.school_lu.service.IpRateLimiter;
+import lu.kbra.school_lu.service.IpRateLimiter.Action;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+class RateLimitFilter extends OncePerRequestFilter {
+
+	private final IpRateLimiter limiter;
+	private final CorsConfigurationSource cors;
+	private final DefaultCorsProcessor corsProcessor = new DefaultCorsProcessor();
+
+	@Override
+	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+			throws ServletException,
+				IOException {
+		long wait = limiter.retryAfter(request.getRemoteAddr(), Action.REQUEST);
+		if (wait > 0) {
+			// This filter runs before CorsFilter so even preflight requests are counted.
+			response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(wait));
+			response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+			corsProcessor.processRequest(cors.getCorsConfiguration(request), request, response);
+			return;
+		}
+		chain.doFilter(request, response);
+	}
+}

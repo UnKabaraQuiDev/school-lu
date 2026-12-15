@@ -61,7 +61,7 @@ public class UserService implements UserDetailsService {
 			throw new UsernameAlreadyExistsException();
 		}
 
-		if (this.userTable.existsByEmail(email)) {
+		if (email.endsWith(UserData.TEMPORARY_DOMAIN) || this.userTable.existsByEmail(email)) {
 			throw new EmailAlreadyExistsException();
 		}
 

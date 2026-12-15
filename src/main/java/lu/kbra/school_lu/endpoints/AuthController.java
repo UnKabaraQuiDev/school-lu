@@ -17,9 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import lu.kbra.school_lu.db.data.UserData;
 import lu.kbra.school_lu.exceptions.EmailAlreadyExistsException;
 import lu.kbra.school_lu.exceptions.UsernameAlreadyExistsException;
+import lu.kbra.school_lu.service.IpRateLimiter;
 import lu.kbra.school_lu.service.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -47,11 +49,16 @@ public class AuthController {
 	}
 
 	private final UserService userService;
+	private final IpRateLimiter limiter;
 	private final AuthenticationManager authenticationManager;
 	private final SecurityContextRepository securityContextRepository;
 
 	@PostMapping("/register")
-	public ResponseEntity<?> register(@Valid @RequestBody final RegisterRequest request, final HttpServletRequest httpRequest) {
+	public ResponseEntity<?> register(
+			@Valid @RequestBody final RegisterRequest request,
+			final HttpServletRequest httpRequest,
+			final HttpServletResponse response) {
+		limiter.check(httpRequest, response, IpRateLimiter.Action.REGISTRATION);
 		if (!request.password().equals(request.confirmPassword())) {
 			return ResponseEntity.badRequest().body(Map.of("error", "Passwords do not match."));
 		}

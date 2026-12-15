@@ -1,0 +1,93 @@
+package lu.kbra.school_lu.service;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import lu.kbra.school_lu.db.data.UserData;
+import lu.kbra.school_lu.db.table.UserTable;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class TemporaryAccountService {
+
+	public static final String COOKIE = "training-account";
+	public static final Duration LIFETIME = Duration.ofDays(30);
+	private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	private static final Pattern TOKEN = Pattern.compile("([1-9][0-9]{0,17})\\.([a-f0-9-]{36})");
+	private final SecureRandom random = new SecureRandom();
+	private final UserTable users;
+	private final Clock clock;
+
+	public UserData create() {
+		for (int attempt = 0; attempt < 10; attempt++) {
+			StringBuilder code = new StringBuilder();
+			for (int i = 0; i < 5; i++) {
+				code.append(ALPHABET.charAt(random.nextInt(ALPHABET.length())));
+			}
+			Optional<UserData> user = users.insertTemporary(code.toString(),
+					code + UserData.TEMPORARY_DOMAIN,
+					UserData.TEMPORARY_PREFIX + UUID.randomUUID(),
+					clock.instant());
+			if (user.isPresent()) {
+				return user.get();
+			}
+		}
+		throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+	}
+
+	public UserData link(String code) {
+		return users.byUsername(code).flatMap(this::active).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	}
+
+	public String token(UserData user) {
+		return user.getId() + "." + user.getPasswordHash().substring(UserData.TEMPORARY_PREFIX.length());
+	}
+
+	public Optional<UserData> resume(String value) {
+		var matcher = TOKEN.matcher(value);
+		if (!matcher.matches()) {
+			return Optional.empty();
+		}
+		return users.findById(Long.parseLong(matcher.group(1)))
+				.filter(UserData::isFake)
+				.filter(user -> MessageDigest.isEqual(value.getBytes(StandardCharsets.US_ASCII),
+						token(user).getBytes(StandardCharsets.US_ASCII)))
+				.flatMap(this::active);
+	}
+
+	private Optional<UserData> active(UserData user) {
+		Instant now = clock.instant();
+		Instant last = user.getLastLogin();
+		if (!user.isFake() || last == null || !last.plus(LIFETIME).isAfter(now)) {
+			return Optional.empty();
+		}
+		if (!last.isBefore(now.truncatedTo(ChronoUnit.DAYS))) {
+			return Optional.of(user);
+		}
+		// Compare and set so two linked devices cannot both renew the same day.
+		return users.touchTemporary(now, user.getId(), last)
+				.or(() -> users.findById(user.getId())
+						.filter(UserData::isFake)
+						.filter(updated -> updated.getLastLogin().isAfter(now.minus(LIFETIME))));
+	}
+
+	@Scheduled(cron = "${app.training.cleanup-cron:0 0 3 * * *}", zone = "UTC")
+	public void deleteExpired() {
+		users.deleteExpiredTemporary(clock.instant().minus(LIFETIME));
+	}
+}

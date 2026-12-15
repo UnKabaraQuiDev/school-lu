@@ -20,6 +20,16 @@ public class Rectangle2DFloatArrayColumnType implements ColumnType<Rectangle2D.F
 	}
 
 	@Override
+	public Class<Rectangle2D.Float[]> getJavaType() {
+		return Rectangle2D.Float[].class;
+	}
+
+	@Override
+	public Class<String[]> getJdbcType() {
+		return String[].class;
+	}
+
+	@Override
 	public Rectangle2D.Float[] decode(final String[] value, final Type type) {
 		if (value == null) {
 			return null;
