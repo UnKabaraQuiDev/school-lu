@@ -26,6 +26,7 @@ SECTIONS = [
     "GACV",
     "GCC",
     "GCG",
+    "GEA",
     "GED",
     "GIG",
     "GIN",
@@ -78,11 +79,13 @@ FILENAME_PATTERN = re.compile(
     (?P<year>\d{4})
     _
     (?P<season>[A-Z]+)
-    (?P<retry>_REP)?
+    (?P<retry>_REP|_AJOU)?
     (?:
         _
         (?P<name>.+?)
     )?
+    _
+    (?P<language>V[A-Z]{2,})
     _
     (?P<type>DATA|CORRIGE|ENONCE|ORAL)
     \.(?P<extension>pdf|zip)
@@ -512,16 +515,20 @@ def classify_name(
 
 
 # ============================================================
-# Version classification
+# Language classification
 # ============================================================
 
 
-def classify_version(
+def classify_language(
     stem: str,
 ) -> str | None:
     """
-    "(2)" and TRAD are VF.
+    "(2)" and TRAD are VFRENCH.
     """
+
+    explicit = re.search(r"(?:^|_)(VD|VF|NONE|V[A-Z]{2,})(?:_(?:ENONCE|CORRIGE|DATA|ORAL))?$", stem.upper())
+    if explicit:
+        return {"VD": "VGERMAN", "VF": "VFRENCH", "NONE": "VNONE"}.get(explicit[1], explicit[1])
 
     value = normalize_for_matching(stem)
 
@@ -529,37 +536,37 @@ def classify_version(
         r"\(\s*2\s*\)",
         value,
     ):
-        return "VF"
+        return "VFRENCH"
 
     if re.search(
         r"\btrad\b",
         value,
     ):
-        return "VF"
+        return "VFRENCH"
 
     return None
 
 
-def resolve_versions(
+def resolve_languages(
     files: list[dict],
 ) -> None:
     """
-    If a VF counterpart exists, an otherwise unversioned file
-    becomes VD.
+    If a VFRENCH counterpart exists, an otherwise unmarked file
+    becomes VGERMAN.
 
     Examples:
 
         file.pdf
         file (2).pdf
 
-            normal -> VD
-            (2)    -> VF
+            normal -> VGERMAN
+            (2)    -> VFRENCH
 
         file.pdf
         file TRAD.pdf
 
-            normal -> VD
-            TRAD   -> VF
+            normal -> VGERMAN
+            TRAD   -> VFRENCH
     """
 
     groups: dict[
@@ -583,24 +590,9 @@ def resolve_versions(
 
     for group in groups.values():
 
-        has_vf = any(
-            file["version"] == "VF"
-            for file in group
-        )
-
+        has_french = any(file["language"] == "VFRENCH" for file in group)
         for file in group:
-            if file["version"] == "VF":
-                file["destination_version"] = "VF"
-
-        if has_vf:
-            for file in group:
-                if file["version"] is None:
-                    file["destination_version"] = "VD"
-
-        else:
-            for file in group:
-                if file["version"] is None:
-                    file["destination_version"] = None
+            file["destination_language"] = file["language"] or ("VGERMAN" if has_french else "VNONE")
 
 
 # ============================================================
@@ -652,6 +644,9 @@ SEASON_RETRY_PATTERN = re.compile(
 )
 
 
+JANUARY_PATTERN = re.compile(r"(?<![a-z0-9])jan(?:uary|uar|vier|v)?(?![a-z0-9])", re.IGNORECASE)
+
+
 def classify_season(
     suffix: str,
 ) -> tuple[str | None, bool]:
@@ -661,6 +656,9 @@ def classify_season(
         (season, retry)
 
     Rules:
+
+        january / janvier / januar / jan / janv
+            -> JANUARY
 
         septembre / octobre / automne
             -> SEPT
@@ -690,6 +688,9 @@ def classify_season(
     retry = bool(
         SEASON_RETRY_PATTERN.search(value)
     )
+
+    if JANUARY_PATTERN.search(value):
+        return "JANUARY", retry
 
     if "ajournement" in value:
         return "AJO", retry
@@ -727,8 +728,10 @@ def classify_season(
 
 
 SEASON_SEARCH_PATTERN = re.compile(
-    r"""
+    rf"""
     (?:
+        {JANUARY_PATTERN.pattern}
+        |
         septembre
         |
         octobre
@@ -917,8 +920,8 @@ def parse_input_file(
             f"from '{suffix}'"
         )
 
-    # Version.
-    version = classify_version(
+    # Language.
+    language = classify_language(
         path.stem
     )
 
@@ -934,7 +937,7 @@ def parse_input_file(
         "season": season,
         "retry": retry,
         "oral": oral,
-        "version": version,
+        "language": language,
         "extension": extension,
     }
 
@@ -1004,7 +1007,7 @@ def season_collision_key(
         file["name"],
         file["oral"],
         file["extension"],
-        file.get("version"),
+        file.get("language"),
     )
 
 
@@ -1045,8 +1048,8 @@ def resolve_seasons(
 
     only become:
 
-        ..._ETE_ENONCE.pdf
-        ..._ETE_REP_ENONCE.pdf
+        ..._ETE_VNONE_ENONCE.pdf
+        ..._ETE_REP_VNONE_ENONCE.pdf
 
     when they actually collide.
     """
@@ -1146,9 +1149,7 @@ def make_destination_name(
 
     name = file["name"]
 
-    version = file.get(
-        "destination_version"
-    )
+    language = file.get("destination_language") or file.get("language") or "VNONE"
 
     extension = file["extension"]
 
@@ -1162,8 +1163,7 @@ def make_destination_name(
     if name:
         result += f"_{name}"
 
-    if version:
-        result += f"_{version}"
+    result += f"_{language}"
 
     if file["oral"]:
         result += "_ORAL"
@@ -1630,10 +1630,10 @@ def main() -> None:
         resolve_seasons(group)
 
     # --------------------------------------------------------
-    # 3. Resolve versions.
+    # 3. Resolve languages.
     # --------------------------------------------------------
 
-    resolve_versions(
+    resolve_languages(
         files
     )
 
