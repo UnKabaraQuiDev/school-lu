@@ -42,6 +42,19 @@ class SortedListTest {
 	}
 
 	@Test
+	void restoresLegacyCompoundSubjectsAndPartNames() throws IOException {
+		final Path source = Files.createDirectory(this.temp.resolve("raw"));
+		final Path pdf = Files.writeString(source.resolve("raw.pdf"), "same");
+		final Path output = this.temp.resolve("exams");
+		final var catalog = new ExamImport.Catalog();
+		final var sorted = new SortedList(source, output, List.of(pdf), catalog);
+		sorted.record(pdf, List.of(Path.of("CB/CB_CHINO_4LANG/CB_4LANG_CHINO_2024_SUMMER_PART_A_VNONE_ENONCE.pdf")));
+		final Path folder = Files.createDirectories(output.resolve("CB/CB_4LANG-CHINO"));
+		Files.copy(pdf, folder.resolve("CB_4LANG-CHINO_2024_SUMMER_PART-A_VNONE_ENONCE.pdf"));
+		assertTrue(new SortedList(source, output, List.of(pdf), catalog).contains(pdf));
+	}
+
+	@Test
 	void recoversIdenticalCopiesOnlyOnFirstLoad() throws IOException {
 		final Path source = Files.createDirectory(this.temp.resolve("raw"));
 		final Path pdf = Files.writeString(source.resolve("raw.pdf"), "same");

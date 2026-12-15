@@ -10,7 +10,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 public record ExamName(Session session, String qualifier) {
-	private static final String SESSION = "(?<prefix>.+?)_(?<year>\\d{4})_(?<season>[A-Z]+)(?<retry>_REP|_AJOU)?";
+	private static final String SESSION = "(?<section>[^_/\\\\]+)_(?<subject>[^/\\\\]+?)_(?<year>\\d{4})_(?<season>[A-Z]+)(?<retry>_REP|_AJOU)?";
+	private static final Pattern SESSION_PART = Pattern.compile(SESSION + "(?:_(?<part>.+))?", Pattern.CASE_INSENSITIVE);
 	private static final Pattern SUFFIX = Pattern.compile("(?i)(?:_(VD|VF|NONE|V[A-Z]{2,}))?_(DATA|CORRIGE|ENONCE|ORAL)\\.(pdf|zip)$");
 	private static final Pattern ATTACHMENT = Pattern
 			.compile(SESSION + "_(?<name>(?:.+_)?V[A-Z]{2,})_(?<type>DATA|CORRIGE|ENONCE|ORAL)\\.(?:pdf|zip)", Pattern.CASE_INSENSITIVE);
@@ -29,6 +30,10 @@ public record ExamName(Session session, String qualifier) {
 				.thenComparing(Session::part);
 	}
 
+	public static String normalizePart(final String name) {
+		return name.strip().replaceAll("[_\\s\\p{Z}]+", "-");
+	}
+
 	/**
 	 * Keep the language in the part name so CSV headers and seven-field source keys stay compatible.
 	 */
@@ -43,7 +48,15 @@ public record ExamName(Session session, String qualifier) {
 		case "NONE" -> "VNONE";
 		default -> upper(suffix.group(1));
 		};
-		return filename.substring(0, suffix.start()) + "_" + language + "_" + upper(suffix.group(2)) + "." + suffix.group(3);
+		String prefix = filename.substring(0, suffix.start());
+		final var session = SESSION_PART.matcher(prefix);
+		if (session.matches()) {
+			final String part = session.group("part");
+			final int end = part == null ? prefix.length() : session.start("part");
+			prefix = session.group("section") + "_" + normalizePart(session.group("subject"))
+					+ prefix.substring(session.end("subject"), end) + (part == null ? "" : normalizePart(part));
+		}
+		return prefix + "_" + language + "_" + upper(suffix.group(2)) + "." + suffix.group(3);
 	}
 
 	public String name() {
@@ -63,15 +76,10 @@ public record ExamName(Session session, String qualifier) {
 		if (!match.matches()) {
 			return null;
 		}
-		final String prefix = match.group("prefix");
-		final int split = prefix.indexOf('_');
-		if (split <= 0 || split == prefix.length() - 1) {
-			return null;
-		}
 		final String retry = match.group("retry");
 		final String subtype = "_REP".equals(retry) || "_AJOU".equals(retry) ? retry.substring(1) : "NORMAL";
-		final var session = new Session(ExamName.upper(prefix.substring(0, split)),
-				ExamName.upper(prefix.substring(split + 1)),
+		final var session = new Session(ExamName.upper(match.group("section")),
+				ExamName.upper(match.group("subject")),
 				match.group("year"),
 				ExamName.upper(match.group("season")),
 				subtype,

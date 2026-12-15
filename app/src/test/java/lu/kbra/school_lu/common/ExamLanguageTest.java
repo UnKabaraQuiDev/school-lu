@@ -35,10 +35,10 @@ class ExamLanguageTest {
 			default -> legacy.substring(1);
 			};
 			String filename = "GIN_MATH_2024_SUMMER_REP_PART_A" + legacy + "_DATA.zip";
-			String expected = "GIN_MATH_2024_SUMMER_REP_PART_A_" + language + "_DATA.zip";
+			String expected = "GIN_MATH_2024_SUMMER_REP_PART-A_" + language + "_DATA.zip";
 			assertEquals(expected, ExamName.normalizedFilename(filename));
 			assertEquals(expected, ExamName.normalizedFilename(expected));
-			assertEquals("PART_A_" + language, ExamName.attachment(Path.of(filename)).name());
+			assertEquals("PART-A_" + language, ExamName.attachment(Path.of(filename)).name());
 		}
 	}
 

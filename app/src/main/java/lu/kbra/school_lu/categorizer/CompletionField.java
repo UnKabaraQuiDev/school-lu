@@ -10,6 +10,7 @@ import java.awt.event.MouseEvent;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import javax.swing.AbstractAction;
 import javax.swing.JButton;
@@ -31,6 +32,7 @@ final class CompletionField extends JPanel {
 	private final JPopupMenu popup = new JPopupMenu();
 	private final JList<String> suggestions = new JList<>();
 	private final boolean multiple;
+	private final UnaryOperator<String> normalizePrefix;
 	private boolean filling;
 
 	CompletionField(final String label, final Supplier<List<String>> choices, final Runnable changed) {
@@ -38,7 +40,17 @@ final class CompletionField extends JPanel {
 	}
 
 	CompletionField(final String label, final Supplier<List<String>> choices, final Runnable changed, final boolean multiple) {
+		this(label, choices, changed, multiple, value -> value.replace(' ', '_'));
+	}
+
+	CompletionField(
+			final String label,
+			final Supplier<List<String>> choices,
+			final Runnable changed,
+			final boolean multiple,
+			final UnaryOperator<String> normalizePrefix) {
 		super(new BorderLayout());
+		this.normalizePrefix = normalizePrefix;
 		this.multiple = multiple;
 		this.text.getAccessibleContext().setAccessibleName(label);
 		this.browse.getAccessibleContext().setAccessibleName("Show " + label.toLowerCase(Locale.ROOT) + " choices");
@@ -150,7 +162,7 @@ final class CompletionField extends JPanel {
 	}
 
 	private void showChoices(final List<String> choices, final String prefix) {
-		final String normalized = prefix.toUpperCase(Locale.ROOT).replace(' ', '_');
+		final String normalized = this.normalizePrefix.apply(prefix.toUpperCase(Locale.ROOT));
 		final String[] matching = choices.stream().filter(value -> value.startsWith(normalized)).toArray(String[]::new);
 		if (!this.isShowing() || matching.length == 0 || matching.length == 1 && matching[0].equalsIgnoreCase(prefix)) {
 			this.popup.setVisible(false);

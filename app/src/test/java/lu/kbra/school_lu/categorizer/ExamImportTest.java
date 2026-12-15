@@ -34,13 +34,24 @@ class ExamImportTest {
 
 		var options = new ExamImport.Fields(" cb ", "4lang_chino", "2024", "SEPT", "REP", "Partie pratique", "vfrench", "ORAL");
 		Path relative = options.relativePath();
-		assertEquals(Path.of("CB/CB_4LANG_CHINO/CB_4LANG_CHINO_2024_SEPT_REP_PARTIE_PRATIQUE_VFRENCH_ORAL.pdf"), relative);
+		assertEquals(Path.of("CB/CB_4LANG-CHINO/CB_4LANG-CHINO_2024_SEPT_REP_PARTIE-PRATIQUE_VFRENCH_ORAL.pdf"), relative);
 		var parsed = ExamImport.parse(relative.getFileName().toString());
-		assertEquals("4LANG_CHINO", parsed.subject());
-		assertEquals("PARTIE_PRATIQUE", parsed.name());
+		assertEquals("4LANG-CHINO", parsed.subject());
+		assertEquals("PARTIE-PRATIQUE", parsed.name());
 		assertEquals("VFRENCH", parsed.language());
 		assertEquals(relative, parsed.relativePath());
 		assertEquals("AJOU", ExamImport.parse("CA_PHILO_2020_SEPTEMBER_AJOU_CORRIGE.pdf").subtype());
+	}
+
+	@Test
+	void normalizesSubjectAndOptionalPart() {
+		var expected = "CB_4LANG-CHINO_2024_JANUARY_AJOU_PART-A_VGERMAN_ENONCE.pdf";
+		for (String part : List.of("part a", "PART_A", "Part _ A", "PART-A")) {
+			var fields = new ExamImport.Fields("CB", "4LANG CHINO", "2024", "JANUARY", "AJOU", part, "VGERMAN", "ENONCE");
+			assertEquals(expected, fields.relativePath().getFileName().toString());
+			assertEquals("PART-A", fields.normalized().name());
+		}
+		assertEquals(expected, ExamImport.parse(expected.replace('-', '_')).relativePath().getFileName().toString());
 	}
 
 	@Test

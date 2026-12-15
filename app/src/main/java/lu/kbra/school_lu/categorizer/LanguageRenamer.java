@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 import lu.kbra.school_lu.common.ExamFiles;
+import lu.kbra.school_lu.common.ExamName;
 import lu.kbra.school_lu.common.FileUpdates;
 
 final class LanguageRenamer {
@@ -62,7 +63,7 @@ final class LanguageRenamer {
 		if (!marker.find()) {
 			throw new IllegalArgumentException("The selected PDF has no VNONE language marker.");
 		}
-		return pdf.resolveSibling(marker.replaceFirst(code));
+		return pdf.resolveSibling(ExamName.normalizedFilename(marker.replaceFirst(code)));
 	}
 
 	void rename(final Path pdf, final String language) throws IOException {

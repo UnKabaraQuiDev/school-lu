@@ -46,7 +46,7 @@ final class SortedList {
 				if (names != null && !names.isEmpty()) {
 					final var paths = new ArrayList<Path>();
 					for (final String name : names) {
-						final Path path = destination.resolve(ExamName.normalizedFilename(name));
+						final Path path = this.cachedPath(name);
 						paths.add(resolveRenamedCopy(pdf, path, catalog));
 					}
 					if (paths.stream().allMatch(Files::isRegularFile)) {
@@ -58,6 +58,20 @@ final class SortedList {
 			this.writable = false;
 			this.warning = "Could not load sorted.list: " + ex.getMessage();
 		}
+	}
+
+	private Path cachedPath(final String name) {
+		final Path original = this.destination.resolve(name);
+		if (Files.isRegularFile(original)) {
+			return original;
+		}
+		final String filename = ExamName.normalizedFilename(original.getFileName().toString());
+		final ExamName exam = ExamName.attachment(Path.of(filename));
+		if (exam != null && Path.of(name).getNameCount() == 3) {
+			final String section = exam.session().section();
+			return this.destination.resolve(section).resolve(section + "_" + exam.session().subject()).resolve(filename);
+		}
+		return original.resolveSibling(filename);
 	}
 
 	// Rename mode can run without a source directory. Reconcile its changes when the source is

@@ -27,6 +27,7 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 import lu.kbra.school_lu.common.ExamFiles;
+import lu.kbra.school_lu.common.ExamName;
 
 final class ExamImport {
 	static final List<String> SEASONS = List.of("JANUARY", "SUMMER", "SEPTEMBER", "ETE", "SEPT", "AJO");
@@ -63,6 +64,11 @@ final class ExamImport {
 	}
 
 	record Fields(String section, String subject, String year, String season, String subtype, String name, String language, String type) {
+		Fields {
+			subject = ExamName.normalizePart(subject);
+			name = ExamName.normalizePart(name);
+		}
+
 		Fields normalized() {
 			return new Fields(String.join(",", ExamImport.sectionCodes(this.section)),
 					ExamImport.code(this.subject),
@@ -93,8 +99,8 @@ final class ExamImport {
 			if (!sectionCode.matches("[A-Z0-9]+")) {
 				throw new IllegalArgumentException("Enter section codes separated by commas, such as GIN,GIG.");
 			}
-			if (!subjectCode.matches("[A-Z0-9]+(?:[_-][A-Z0-9]+)*")) {
-				throw new IllegalArgumentException("Enter a subject code, such as MATH1 or 4LANG_CHINO.");
+			if (!subjectCode.matches("[A-Z0-9]+(?:-[A-Z0-9]+)*")) {
+				throw new IllegalArgumentException("Enter a subject code, such as MATH1 or 4LANG-CHINO.");
 			}
 			if (!examYear.matches("[0-9]{4}")) {
 				throw new IllegalArgumentException("Enter a four-digit year.");
@@ -108,10 +114,10 @@ final class ExamImport {
 			if (!ExamImport.SUBTYPES.contains(subtypeCode) || !ExamImport.TYPES.contains(typeCode)) {
 				throw new IllegalArgumentException("Choose a valid subtype and document type.");
 			}
-			if (!optionalName.isEmpty() && !optionalName.matches("[\\p{L}0-9]+(?:[_-][\\p{L}0-9]+)*")) {
-				throw new IllegalArgumentException("Use letters, numbers, underscores, or hyphens for the optional name.");
+			if (!optionalName.isEmpty() && !optionalName.matches("[\\p{L}0-9]+(?:-[\\p{L}0-9]+)*")) {
+				throw new IllegalArgumentException("Use letters, numbers, spaces, underscores, or hyphens for the optional name.");
 			}
-			if (optionalName.matches("(REP|AJOU)(_.+)?|(?:.+_)?(VD|VF)")) {
+			if (optionalName.matches("REP|AJOU|VD|VF")) {
 				throw new IllegalArgumentException("Use the subtype and language fields for REP, AJOU, VD and VF.");
 			}
 			final String prefix = sectionCode + "_" + subjectCode;

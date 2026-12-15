@@ -31,7 +31,7 @@ class LanguageRenamerTest {
 		}
 		final Path hardLink = Files.createLink(root.resolve("original"), file);
 		renamer.rename(file, " venglish ");
-		assertTrue(Files.isSameFile(hardLink, folder.resolve("GEA_MATH_2024_JANUARY_REP_PART_A_VENGLISH_ENONCE.PDF")));
+		assertTrue(Files.isSameFile(hardLink, folder.resolve("GEA_MATH_2024_JANUARY_REP_PART-A_VENGLISH_ENONCE.PDF")));
 		assertFalse(Files.exists(file));
 		assertTrue(renamer.scan(root, new ExamImport.Catalog()).isEmpty());
 		assertFalse(Files.exists(root.resolve("sorted.list")));

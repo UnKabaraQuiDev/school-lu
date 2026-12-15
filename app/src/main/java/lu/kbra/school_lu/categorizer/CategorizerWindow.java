@@ -47,6 +47,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import lu.kbra.school_lu.common.ExamFiles;
+import lu.kbra.school_lu.common.ExamName;
 
 final class CategorizerWindow extends JFrame {
 	private static final long serialVersionUID = 4534824030236575028L;
@@ -82,10 +83,18 @@ final class CategorizerWindow extends JFrame {
 
 	private ExamImport.Catalog catalog = new ExamImport.Catalog();
 	private final CompletionField section = new CompletionField("Sections", () -> this.catalog.sections(), this::update, true);
-	private final CompletionField subject = new CompletionField("Subject", this::subjects, this::subjectChanged);
+	private final CompletionField subject = new CompletionField("Subject",
+			this::subjects,
+			this::subjectChanged,
+			false,
+			ExamName::normalizePart);
 	private final CompletionField year = new CompletionField("Year", () -> this.catalog.years(), this::update);
 	private final CompletionField season = new CompletionField("Season", () -> this.catalog.seasons(), this::update);
-	private final CompletionField name = new CompletionField("Name", () -> this.catalog.names(), this::update);
+	private final CompletionField name = new CompletionField("Name",
+			() -> this.catalog.names(),
+			this::update,
+			false,
+			ExamName::normalizePart);
 	private final JComboBox<String> subtype = new JComboBox<>(new String[] { "Normal", "REP", "AJOU" });
 	private final CompletionField language = new CompletionField("Language", () -> this.catalog.languages(), this::update);
 	private final JComboBox<String> type = new JComboBox<>(ExamImport.TYPES.toArray(String[]::new));
