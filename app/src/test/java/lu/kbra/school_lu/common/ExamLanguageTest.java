@@ -27,7 +27,7 @@ class ExamLanguageTest {
 
 	@Test
 	void mapsLegacySuffixesAndPreservesCanonicalNames() {
-		for (String legacy : List.of("", "_NONE", "_VD", "_VF", "_VENGLISH", "_VSPANISH")) {
+		for (String legacy : List.of("", "_NONE", "_VD", "_VF", "_VENGLISH", "_VSPANISH", "_VFRENCH-VGERMAN")) {
 			String language = switch (legacy) {
 			case "", "_NONE" -> "VNONE";
 			case "_VD" -> "VGERMAN";

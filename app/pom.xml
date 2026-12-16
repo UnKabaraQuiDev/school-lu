@@ -46,6 +46,12 @@
 			</properties>
 		</profile>
 		<profile>
+			<id>validate-exams</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.validate.ValidateExamsMain</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
 			<id>index-exams</id>
 			<properties>
 				<app.mainClass>lu.kbra.school_lu.indexexams.IndexExamsMain</app.mainClass>

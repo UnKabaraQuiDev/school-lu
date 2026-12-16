@@ -96,7 +96,7 @@ final class CategorizerWindow extends JFrame {
 			false,
 			ExamName::normalizePart);
 	private final JComboBox<String> subtype = new JComboBox<>(new String[] { "Normal", "REP", "AJOU" });
-	private final CompletionField language = new CompletionField("Language", () -> this.catalog.languages(), this::update);
+	private final CompletionField language = new CompletionField("Language", () -> this.catalog.languages(), this::update, true);
 	private final JComboBox<String> type = new JComboBox<>(ExamImport.TYPES.toArray(String[]::new));
 
 	private final List<JComponent> tabOrder = List.of(this.section.editor(),
@@ -193,7 +193,8 @@ final class CategorizerWindow extends JFrame {
 		CategorizerWindow.row(fields, 3, "Season", this.season, this.season.editor());
 		CategorizerWindow.row(fields, 4, "Subtype", this.subtype, this.subtype);
 		CategorizerWindow.row(fields, 5, "Name (optional)", this.name, this.name.editor());
-		this.language.editor().setToolTipText("Choose or enter a language code. Use VNONE when the language is unknown.");
+		this.language.editor()
+				.setToolTipText("Separate languages with commas, e.g. VFRENCH,VGERMAN. Use VNONE alone for an unknown language.");
 		CategorizerWindow.row(fields, 6, "Language", this.language, this.language.editor());
 		CategorizerWindow.row(fields, 7, "Document type", this.type, this.type);
 		targetLabel.setLabelFor(this.targetPath);

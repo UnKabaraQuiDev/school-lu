@@ -18,12 +18,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import lu.kbra.school_lu.common.ExamFiles;
+import lu.kbra.school_lu.common.ExamName;
 import lu.kbra.school_lu.common.FileUpdates;
 import lu.kbra.school_lu.common.MaintenanceOptions;
 
 public final class RemoveDuplicatedExamsMain {
+	private static final Pattern LANGUAGE = Pattern.compile("_(" + ExamName.LANGUAGE_CODES + ")_(?:ENONCE|CORRIGE|ORAL|DATA)\\.pdf$",
+			Pattern.CASE_INSENSITIVE);
+
 	private RemoveDuplicatedExamsMain() {
 	}
 
@@ -51,15 +56,28 @@ public final class RemoveDuplicatedExamsMain {
 		System.out.printf("[INFO] Scanning: %s%n[INFO] Mode: %s%n", exams, apply ? "APPLY" : "DRY-RUN");
 		List<Path> pdfs;
 		try (var paths = Files.walk(exams)) {
-			pdfs = paths.filter(Files::isRegularFile)
-					.filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".pdf"))
+			pdfs = paths.filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".pdf"))
+					.filter(path -> Files.isRegularFile(path) || Files.isSymbolicLink(path))
 					.sorted(alphabetical)
 					.toList();
 		}
 
 		System.out.printf("[INFO] Found %d PDF files%n", pdfs.size());
 		final Map<Path, Path> aliases = new HashMap<>();
-		final var groups = RemoveDuplicatedExamsMain.groupByHash(pdfs);
+		final List<Path> readable = new ArrayList<>();
+		final Set<Path> plannedDirectories = new HashSet<>();
+		for (final Path pdf : pdfs) {
+			if (Files.isRegularFile(pdf)) {
+				readable.add(pdf);
+			} else {
+				try {
+					repairLink(exams, pdf, apply, plannedDirectories);
+				} catch (final IOException ex) {
+					System.err.println("[WARNING] Could not repair " + exams.relativize(pdf) + ": " + ex.getMessage());
+				}
+			}
+		}
+		final var groups = RemoveDuplicatedExamsMain.groupByHash(readable);
 		int groupCount = 0;
 		int duplicateCount = 0;
 		for (final List<Path> copies : groups.values()) {
@@ -75,8 +93,7 @@ public final class RemoveDuplicatedExamsMain {
 			duplicateCount += copies.size() - 1;
 		}
 		System.out.printf("[INFO] Found %d duplicate group(s), %d duplicate PDF(s)%n", groupCount, duplicateCount);
-		final Set<Path> plannedDirectories = new HashSet<>();
-		for (final Path pdf : pdfs) {
+		for (final Path pdf : readable) {
 			try {
 				RemoveDuplicatedExamsMain.maintain(pdf, aliases.get(pdf), apply, plannedDirectories);
 			} catch (final IOException ex) {
@@ -87,6 +104,38 @@ public final class RemoveDuplicatedExamsMain {
 			System.out.println("[INFO] Dry run complete. Use --apply to make the changes.");
 		} else {
 			System.out.println("[INFO] Done");
+		}
+	}
+
+	private static void repairLink(final Path exams, final Path child, final boolean apply, final Set<Path> plannedDirectories)
+			throws IOException {
+		final Path old = child.getParent().resolve(Files.readSymbolicLink(child)).normalize();
+		final var source = LANGUAGE.matcher(old.getFileName().toString());
+		final var alias = LANGUAGE.matcher(child.getFileName().toString());
+		if (!source.find() || !alias.find() || !old.startsWith(exams) || !Files.notExists(old, NOFOLLOW_LINKS)) {
+			throw new IOException("Cannot identify a renamed parent for " + old);
+		}
+		// Keep the parent's section, subject, session, optional name and qualifier intact.
+		final String filename = old.getFileName().toString();
+		final Path target = old.resolveSibling(filename.substring(0, source.start(1)) + alias.group(1) + filename.substring(source.end(1)));
+		if (!Files.isRegularFile(target, NOFOLLOW_LINKS) || !target.toRealPath().startsWith(exams)) {
+			throw new IOException("No matching parent PDF at " + target);
+		}
+		final Path crop = ExamFiles.output(child);
+		final Path parentCrop = ExamFiles.output(target);
+		if (Files.exists(crop, NOFOLLOW_LINKS) && !Files.isSymbolicLink(crop)) {
+			throw new IOException("Refusing to replace existing crop data at " + crop);
+		}
+		ensureCrop(parentCrop, apply, plannedDirectories);
+		change(child, target, apply);
+		if (!linksTo(crop, parentCrop)) {
+			change(crop, parentCrop, apply);
+		}
+	}
+
+	private static void ensureCrop(final Path directory, final boolean apply, final Set<Path> plannedDirectories) throws IOException {
+		if (!Files.isDirectory(directory) && (apply || plannedDirectories.add(directory))) {
+			change(directory, null, apply);
 		}
 	}
 
@@ -133,9 +182,7 @@ public final class RemoveDuplicatedExamsMain {
 		final Path target = (preferred == null ? pdf : preferred).toRealPath();
 		final Path cropDirectory = ExamFiles.output(pdf);
 		final Path targetDirectory = ExamFiles.output(target);
-		if (!Files.isDirectory(targetDirectory) && (apply || plannedDirectories.add(targetDirectory))) {
-			RemoveDuplicatedExamsMain.change(targetDirectory, null, apply);
-		}
+		ensureCrop(targetDirectory, apply, plannedDirectories);
 
 		if (pdf.equals(target)) {
 			return;

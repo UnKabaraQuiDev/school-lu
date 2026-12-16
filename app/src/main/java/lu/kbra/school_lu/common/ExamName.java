@@ -12,9 +12,12 @@ import java.util.regex.Pattern;
 public record ExamName(Session session, String qualifier) {
 	private static final String SESSION = "(?<section>[^_/\\\\]+)_(?<subject>[^/\\\\]+?)_(?<year>\\d{4})_(?<season>[A-Z]+)(?<retry>_REP|_AJOU)?";
 	private static final Pattern SESSION_PART = Pattern.compile(SESSION + "(?:_(?<part>.+))?", Pattern.CASE_INSENSITIVE);
-	private static final Pattern SUFFIX = Pattern.compile("(?i)(?:_(VD|VF|NONE|V[A-Z]{2,}))?_(DATA|CORRIGE|ENONCE|ORAL)\\.(pdf|zip)$");
-	private static final Pattern ATTACHMENT = Pattern
-			.compile(SESSION + "_(?<name>(?:.+_)?V[A-Z]{2,})_(?<type>DATA|CORRIGE|ENONCE|ORAL)\\.(?:pdf|zip)", Pattern.CASE_INSENSITIVE);
+	public static final String LANGUAGE_CODES = "V[A-Z]{2,}(?:-V[A-Z]{2,})*";
+	private static final Pattern SUFFIX = Pattern
+			.compile("(?i)(?:_(VD|VF|NONE|" + LANGUAGE_CODES + "))?_(DATA|CORRIGE|ENONCE|ORAL)\\.(pdf|zip)$");
+	private static final Pattern ATTACHMENT = Pattern.compile(
+			SESSION + "_(?<name>(?:.+_)?" + LANGUAGE_CODES + ")_(?<type>DATA|CORRIGE|ENONCE|ORAL)\\.(?:pdf|zip)",
+			Pattern.CASE_INSENSITIVE);
 	private static final Map<String, String> QUALIFIERS = Map
 			.of("ENONCE", "STATEMENT", "CORRIGE", "SOLUTION", "ORAL", "ORAL", "DATA", "DATA");
 

@@ -55,6 +55,26 @@ class ExamImportTest {
 	}
 
 	@Test
+	void copiesOneMultilingualFilePerSectionAndReadsItBack() throws IOException {
+		var fields = new ExamImport.Fields("GIN,GIG", "MATH", "2024", "SUMMER", "REP", "Part A", " vfrench, VGERMAN ,vfrench", "ENONCE");
+		var source = Files.writeString(temp.resolve("raw.pdf"), "exam");
+		ExamImport.copy(source, temp, fields);
+		assertEquals(2, fields.relativePaths().size());
+		for (String section : List.of("GIN", "GIG")) {
+			String prefix = section + "_MATH";
+			String filename = prefix + "_2024_SUMMER_REP_PART-A_VFRENCH-VGERMAN_ENONCE.pdf";
+			assertEquals("exam", Files.readString(temp.resolve(section).resolve(prefix).resolve(filename)));
+			var parsed = ExamImport.parse(filename);
+			assertEquals("VFRENCH,VGERMAN", parsed.language());
+			assertEquals("PART-A", parsed.name());
+			assertEquals(filename, parsed.relativePath().getFileName().toString());
+		}
+		for (String invalid : List.of("VFRENCH,", "VFRENCH,,VGERMAN", "VFRENCH,GERMAN", "VNONE,VGERMAN")) {
+			assertThrows(IllegalArgumentException.class, () -> ExamImport.languageFilename(invalid));
+		}
+	}
+
+	@Test
 	void carriesLanguageBetweenDocumentsAndAppliesSubjectDefaults() {
 		assertEquals("VENGLISH", ExamImport.languageForSubject("MATH", "", "VENGLISH"));
 		assertEquals("VENGLISH", ExamImport.languageForSubject("PROGR", "VENGLISH", "VNONE"));

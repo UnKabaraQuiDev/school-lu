@@ -55,8 +55,8 @@ final class LanguageRenamer {
 	}
 
 	static Path target(final Path pdf, final String language) {
-		final String code = language.strip().toUpperCase(Locale.ROOT);
-		if (!code.matches("V[A-Z]{2,}") || code.equals("VNONE")) {
+		final String code = ExamImport.languageFilename(language);
+		if (code.equals("VNONE")) {
 			throw new IllegalArgumentException("Choose a language other than VNONE.");
 		}
 		final var marker = UNKNOWN.matcher(pdf.getFileName().toString());

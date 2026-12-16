@@ -95,8 +95,12 @@ class LanguageRenamerTest {
 		sorted.record(raw, fields.relativePaths());
 		final var renamer = new LanguageRenamer();
 		final var file = renamer.scan(dest, catalog).get(0);
-		renamer.rename(file, "VSPANISH");
-		catalog.renamed(file, LanguageRenamer.target(file, "VSPANISH"));
+		renamer.rename(file, "VSPANISH, VFRENCH");
+		final Path target = file.resolveSibling("GIN_MATH_2024_SUMMER_VSPANISH-VFRENCH_ENONCE.pdf");
+		assertTrue(Files.isRegularFile(target));
+		catalog.renamed(file, target);
+		assertTrue(catalog.languages().contains("VSPANISH"));
+		assertFalse(catalog.languages().contains("VSPANISH,VFRENCH"));
 		assertTrue(new SortedList(source, dest, List.of(raw), catalog).contains(raw));
 	}
 }

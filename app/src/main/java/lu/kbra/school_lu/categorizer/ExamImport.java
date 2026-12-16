@@ -33,7 +33,7 @@ final class ExamImport {
 	static final List<String> SEASONS = List.of("JANUARY", "SUMMER", "SEPTEMBER", "ETE", "SEPT", "AJO");
 	static final List<String> SUBTYPES = List.of("", "REP", "AJOU");
 	private static final List<String> LANGUAGES = List.of("VGERMAN", "VFRENCH", "VENGLISH", "VNONE");
-	private static final Pattern LANGUAGE = Pattern.compile("V[A-Z]{2,}");
+	private static final Pattern LANGUAGE = Pattern.compile(ExamName.LANGUAGE_CODES);
 	static final List<String> TYPES = List.of("ENONCE", "CORRIGE", "DATA", "ORAL");
 	private static final List<String> SECTIONS = List.of("CA",
 			"CB",
@@ -67,6 +67,7 @@ final class ExamImport {
 		Fields {
 			subject = ExamName.normalizePart(subject);
 			name = ExamName.normalizePart(name);
+			language = languageInput(language);
 		}
 
 		Fields normalized() {
@@ -93,7 +94,7 @@ final class ExamImport {
 			final String optionalName = ExamImport.code(this.name);
 			final String seasonCode = ExamImport.code(this.season);
 			final String subtypeCode = ExamImport.code(this.subtype);
-			final String languageCode = ExamImport.code(this.language);
+			final String languageCode = languageFilename(this.language);
 			final String typeCode = ExamImport.code(this.type);
 			final String examYear = this.year.strip();
 			if (!sectionCode.matches("[A-Z0-9]+")) {
@@ -107,9 +108,6 @@ final class ExamImport {
 			}
 			if (!seasonCode.matches("[A-Z]+")) {
 				throw new IllegalArgumentException("Enter a season code, such as SUMMER.");
-			}
-			if (!ExamImport.LANGUAGE.matcher(languageCode).matches()) {
-				throw new IllegalArgumentException("Enter a language such as VGERMAN, VFRENCH or VENGLISH.");
 			}
 			if (!ExamImport.SUBTYPES.contains(subtypeCode) || !ExamImport.TYPES.contains(typeCode)) {
 				throw new IllegalArgumentException("Choose a valid subtype and document type.");
@@ -137,6 +135,20 @@ final class ExamImport {
 
 	private static String code(final String value) {
 		return value.strip().toUpperCase(Locale.ROOT).replaceAll("[\\s\\p{Z}]+", "_");
+	}
+
+	private static String languageInput(final String value) {
+		return String.join(",",
+				Arrays.stream(value.split("[,-]", -1)).map(String::strip).map(token -> token.toUpperCase(Locale.ROOT)).distinct().toList());
+	}
+
+	static String languageFilename(final String value) {
+		final String input = languageInput(value);
+		final String codes = input.replace(',', '-');
+		if (!LANGUAGE.matcher(codes).matches() || (input.contains(",") && List.of(input.split(",")).contains("VNONE"))) {
+			throw new IllegalArgumentException("Enter comma-separated languages such as VFRENCH,VGERMAN or use VNONE alone.");
+		}
+		return codes;
 	}
 
 	static String languageForSubject(final String subject, final String current, final String suggested) {
@@ -248,7 +260,7 @@ final class ExamImport {
 				season,
 				subtype,
 				"",
-				Arrays.stream(words.split(" ")).map(ExamImport::languageToken).filter(catalog.languages::contains).findFirst().orElse(""),
+				Arrays.stream(words.split(" ")).map(ExamImport::languageToken).filter(catalog.languages()::contains).findFirst().orElse(""),
 				type);
 	}
 
@@ -288,7 +300,7 @@ final class ExamImport {
 		private final Set<String> years = new TreeSet<>(Comparator.reverseOrder());
 		private final Set<String> seasons = new TreeSet<>(ExamImport.SEASONS);
 		private final Set<String> names = new TreeSet<>();
-		private final Set<String> languages = new LinkedHashSet<>(LANGUAGES);
+		private final Set<String> languageCombinations = new LinkedHashSet<>(LANGUAGES);
 
 		Catalog() {
 			final int current = Year.now().getValue();
@@ -382,7 +394,7 @@ final class ExamImport {
 			this.years.add(fields.year.strip());
 			this.seasons.add(ExamImport.code(fields.season));
 			if (!fields.language.isBlank()) {
-				this.languages.add(ExamImport.code(fields.language));
+				this.languageCombinations.add(fields.language);
 			}
 			if (!fields.name.isBlank()) {
 				this.names.add(ExamImport.code(fields.name));
@@ -398,7 +410,11 @@ final class ExamImport {
 		}
 
 		List<String> languages() {
-			return List.copyOf(this.languages);
+			return this.languageCombinations.stream().flatMap(value -> Arrays.stream(value.split(","))).distinct().toList();
+		}
+
+		List<String> languageCombinations() {
+			return List.copyOf(this.languageCombinations);
 		}
 
 		List<String> names() {

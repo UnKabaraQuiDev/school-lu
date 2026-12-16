@@ -1,0 +1,64 @@
+# School LU exam tools
+
+Run these commands from `app/` with Maven and JDK 17 or newer. Choose one application profile per build. Each `package` command replaces `target/school-lu.jar` and sets its main class. Without an application profile, the JAR opens the graphical crop editor.
+
+## Create crop directories and symbolic links for existing exams
+
+[RemoveDuplicatedExamsMain](src/main/java/lu/kbra/school_lu/deduplicate/RemoveDuplicatedExamsMain.java) scans existing PDFs, creates missing crop directories, and replaces duplicate PDFs and their crop directories with relative symbolic links.
+
+Preview the changes first. This is a dry run.
+
+```sh
+mvn -Premove-duplicated-exams package
+java -jar target/school-lu.jar --exams-dir ../exams
+```
+
+The scan groups PDFs by SHA-256. It prefers a regular file over a link, then picks the first path alphabetically. For example, if `CA_MATH.pdf` and `CB_MATH.pdf` are identical regular files, it keeps `CA_MATH.pdf`, creates `CA_MATH/` if missing, and links both `CB_MATH.pdf` and `CB_MATH` to their respective counterparts.
+
+**Review directory replacements before applying.** The tool replaces a duplicate's entire crop directory, including any unique annotations or images inside it. Save any work you want to keep first. For a broken PDF link, the tool checks the original parent folder for the same filename with the child’s language code, including combinations such as `VFRENCH-VGERMAN`. If it finds that regular PDF, it repairs the PDF and crop links. It warns and skips the repair when the exact target is missing or the child has a real crop directory. It leaves language disagreements on working links for review with `validate-exams`.
+
+To apply the plan, run the same JAR with `--apply`. The filesystem must support symbolic links.
+
+```sh
+java -jar target/school-lu.jar --exams-dir ../exams --apply
+```
+
+You can also run the preview and apply steps directly through Maven.
+
+```sh
+mvn -Premove-duplicated-exams compile exec:java
+mvn -Premove-duplicated-exams compile exec:java -Dexec.args="--apply"
+```
+
+To check links and language codes afterward without rebuilding the JAR, run the validator by class name.
+
+```sh
+java -cp target/school-lu.jar lu.kbra.school_lu.validate.ValidateExamsMain --exams-dir ../exams
+```
+
+## Application profiles
+
+All applications accept `--help`. Paths are optional. From `app/`, `--exams-dir ../exams` selects the exam collection and `--repo-root ..` selects the repository containing it.
+
+| Maven profile | Main class | Purpose | Options |
+| --- | --- | --- | --- |
+| `crop` (default) | `SwingMain` | Open the graphical PDF crop editor to mark exercises and edit tags. | `--exams-dir PATH` |
+| `crop-headless` | `HeadlessMain` | Export exercise images from PDFs with an existing crop `index.csv`. | `--exams-dir PATH`, `--matcher GLOB`, `--workers N` |
+| `categorizer` | `CategorizerMain` | Preview and categorize PDFs, copy them into section folders, or rename `VNONE` files in place. | `--source PATH`, `--destination PATH` |
+| `extract-pdf-from-zips` | `ExtractPdfFromZipsMain` | Extract PDFs ending in `ENONCE.pdf`, `CORRIGE.pdf`, or `ORAL.pdf` beside each ZIP. Report differing existing files without overwriting them. | `--exams-dir PATH` |
+| `remove-duplicated-exams` | `RemoveDuplicatedExamsMain` | Create crop directories and link duplicate PDFs and crop folders. Defaults to a dry run. | `--exams-dir PATH`, `--apply` |
+| `validate-exams` | `ValidateExamsMain` | Report broken links and language mismatches between linked files or associated attachments and PDFs. Read-only. Exits with code 1 on errors. | `--exams-dir PATH` or `--repo-root PATH` |
+| `index-exams` | `IndexExamsMain` | Rebuild `exams/db.csv` from PDFs and ZIPs, including link sources. | `--repo-root PATH` |
+| `index-exercises` | `IndexExercisesMain` | Rebuild `exams/exercises.csv` from exercise crop indexes. | `--repo-root PATH` |
+| `index-men.lu-exams` | `IndexMenLuExamsMain` | Read the MEN portal and write `men.lu/index.csv`. Requires network access. | `--repo-root PATH` |
+| `download-men.lu-exams` | `DownloadMenLuExamsMain` | Download missing files from `men.lu/index.csv` into `men.lu/downloads/`. | `--repo-root PATH` |
+| `sort-exercises` | `SortExercisesMain` | Sort exercise rows in individual `index.csv` files in place. | `--repo-root PATH` |
+
+## Build profiles
+
+These profiles leave the selected application main class unchanged.
+
+| Maven profile | Command | Purpose |
+| --- | --- | --- |
+| `tests` | `mvn -Ptests test` | Enable the JUnit tests, which Maven skips by default. Combine with an application profile using a comma, e.g. `mvn -Pcategorizer,tests package`. |
+| `format` | `mvn -Pformat spotless:check` | Check Java formatting. Run `mvn -Pformat spotless:apply` to rewrite the sources. |

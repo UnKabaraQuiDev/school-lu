@@ -78,7 +78,7 @@ final class SortedList {
 	// reopened.
 	private static Path resolveRenamedCopy(final Path pdf, final Path old, final ExamImport.Catalog catalog) throws IOException {
 		if (LanguageRenamer.isUnknown(old) && !Files.exists(old)) {
-			for (final String language : catalog.languages()) {
+			for (final String language : catalog.languageCombinations()) {
 				if (!"VNONE".equals(language)) {
 					final Path candidate = LanguageRenamer.target(old, language);
 					if (Files.isRegularFile(candidate) && Files.mismatch(pdf, candidate) == -1) {
