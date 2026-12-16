@@ -136,6 +136,8 @@ public class SyncExamsController {
 				}
 
 				final List<CSVRecord> records = parser.getRecords();
+				// Resolve original language-qualified parts before processing their aliases.
+				records.sort(java.util.Comparator.comparing(row -> !row.get("Source").isBlank()));
 
 				final int rowCount = records.size();
 
@@ -156,11 +158,7 @@ public class SyncExamsController {
 					final String section = record.get("Section").toUpperCase();
 					final String subject = record.get("Subject").toUpperCase();
 					final int year = Integer.parseInt(record.get("Year"));
-					final ExamSeason season = switch (record.get("Season")) {
-					case "ETE", "SUMMER" -> ExamSeason.SUMMER;
-					case "SEPT", "SEPTEMBER" -> ExamSeason.SEPTEMBER;
-					default -> null;
-					};
+					final ExamSeason season = ExamSeason.fromCsv(record.get("Season"));
 					final ExamType subtype = switch (record.get("Subtype")) {
 					case "NORMAL" -> ExamType.NORMAL;
 					case "REP" -> ExamType.REP;
@@ -229,11 +227,7 @@ public class SyncExamsController {
 						final String sourceSection = sourceTokens[0];
 						final String sourceSubject = sourceTokens[1];
 						final int sourceYear = Integer.parseInt(sourceTokens[2]);
-						final ExamSeason sourceSeason = switch (sourceTokens[3]) {
-						case "ETE", "SUMMER" -> ExamSeason.SUMMER;
-						case "SEPT", "SEPTEMBER" -> ExamSeason.SEPTEMBER;
-						default -> null;
-						};
+						final ExamSeason sourceSeason = ExamSeason.fromCsv(sourceTokens[3]);
 						final ExamType sourceSubtype = switch (sourceTokens[4]) {
 						case "NORMAL" -> ExamType.NORMAL;
 						case "REP" -> ExamType.REP;
@@ -256,7 +250,7 @@ public class SyncExamsController {
 							continue;
 						}
 
-						examPartData = examPartTable.byExamAndPartName(parentExamData, name);
+						examPartData = examPartTable.byExamAndPartName(parentExamData, sourceName);
 						if (examPartData == null) {
 							emitter.send(SseEmitter.event().name("warning").data("Parent exam part not found: " + source));
 							continue;
