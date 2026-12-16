@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -20,10 +21,12 @@ final class SortedList {
 	private final Path source;
 	private final Path destination;
 	private final Path cache;
+	private final Map<Long, List<Path>> bySize = new HashMap<>();
 	private Map<String, Map<String, List<String>>> destinations = new TreeMap<>();
 	// Swing reads the checkmarks while the background worker updates and saves them.
 	private final Map<Path, List<Path>> copied = new ConcurrentHashMap<>();
 	private String warning = "";
+	private String comparisonWarning = "";
 	private boolean writable = true;
 
 	SortedList(final Path source, final Path destination, final List<Path> pdfs, final ExamImport.Catalog catalog) {
@@ -31,6 +34,13 @@ final class SortedList {
 		this.destination = destination;
 		this.cache = source.resolve("sorted.list");
 		try {
+			for (final Path pdf : pdfs) {
+				try {
+					this.bySize.computeIfAbsent(Files.size(pdf), ignored -> new ArrayList<>()).add(pdf);
+				} catch (final IOException ex) {
+					this.comparisonWarning = "Could not read PDF size: " + ex.getMessage();
+				}
+			}
 			if (Files.exists(this.cache)) {
 				this.destinations = JSON.readValue(this.cache.toFile(), new TypeReference<>() {
 				});
@@ -49,10 +59,25 @@ final class SortedList {
 						final Path path = this.cachedPath(name);
 						paths.add(resolveRenamedCopy(pdf, path, catalog));
 					}
-					if (paths.stream().allMatch(Files::isRegularFile)) {
+					if (paths.stream().allMatch(Files::isRegularFile) && paths.stream().allMatch(target -> this.identical(pdf, target))) {
 						this.copied.put(pdf, paths);
 					}
 				}
+			}
+			// Older caches and newly added duplicates can have just one checked copy.
+			final int restored = this.copied.size();
+			for (final var group : this.bySize.values()) {
+				final var unchecked = group.stream().filter(pdf -> !this.contains(pdf)).toList();
+				if (!unchecked.isEmpty()) {
+					for (final Path pdf : group) {
+						if (this.contains(pdf)) {
+							this.checkDuplicates(pdf, unchecked);
+						}
+					}
+				}
+			}
+			if (this.copied.size() != restored) {
+				this.save();
 			}
 		} catch (final IOException | RuntimeException ex) {
 			this.writable = false;
@@ -99,12 +124,38 @@ final class SortedList {
 	}
 
 	String warning() {
-		return this.warning;
+		return this.warning.isEmpty() ? this.comparisonWarning : this.warning;
 	}
 
 	void record(final Path pdf, final List<Path> relativeTargets) {
-		this.copied.put(pdf, relativeTargets.stream().map(this.destination::resolve).toList());
+		final var targets = relativeTargets.stream().map(this.destination::resolve).toList();
+		// A forced replacement can invalidate a previously checked group.
+		this.copied.entrySet()
+				.removeIf(entry -> entry.getValue().stream().anyMatch(targets::contains) && !this.identical(pdf, entry.getKey()));
+		this.copied.put(pdf, targets);
+		try {
+			this.checkDuplicates(pdf, this.bySize.getOrDefault(Files.size(pdf), List.of()));
+		} catch (final IOException ex) {
+			this.comparisonWarning = "Could not read PDF size: " + ex.getMessage();
+		}
 		this.save();
+	}
+
+	private void checkDuplicates(final Path pdf, final List<Path> candidates) {
+		for (final Path candidate : candidates) {
+			if (!this.contains(candidate) && this.identical(pdf, candidate)) {
+				this.copied.put(candidate, this.copied.get(pdf));
+			}
+		}
+	}
+
+	private boolean identical(final Path first, final Path second) {
+		try {
+			return Files.mismatch(first, second) == -1;
+		} catch (final IOException ex) {
+			this.comparisonWarning = "Could not compare duplicate PDFs: " + ex.getMessage();
+			return false;
+		}
 	}
 
 	void deleted(final Path target) {
