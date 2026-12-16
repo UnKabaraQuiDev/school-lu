@@ -7,7 +7,7 @@ from pathlib import Path
 
 SUFFIX = re.compile(r"_(?P<kind>ENONCE|CORRIGE|DATA|ORAL)(?P<ext>\.(?:pdf|zip))?$", re.I)
 SESSION = re.compile(r"([^_]+)_(.+?)(_\d{4}_[A-Z]+(?:_(?:REP|AJOU))?)(?:_(.+))?", re.I)
-LANGUAGE = re.compile(r"_(VD|VF|V[A-Z]{2,}|NONE)$", re.I)
+LANGUAGE = re.compile(r"_(VD|VF|V[A-Z]{2,}(?:-V[A-Z]{2,})*|NONE)$", re.I)
 LEGACY = {"VD": "VGERMAN", "VF": "VFRENCH", "NONE": "VNONE"}
 
 

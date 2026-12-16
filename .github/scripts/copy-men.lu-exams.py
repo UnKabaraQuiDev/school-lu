@@ -85,7 +85,7 @@ FILENAME_PATTERN = re.compile(
         (?P<name>.+?)
     )?
     _
-    (?P<language>V[A-Z]{2,})
+    (?P<language>V[A-Z]{2,}(?:-V[A-Z]{2,})*)
     _
     (?P<type>DATA|CORRIGE|ENONCE|ORAL)
     \.(?P<extension>pdf|zip)
@@ -527,7 +527,7 @@ def classify_language(
     "(2)" and TRAD are VFRENCH.
     """
 
-    explicit = re.search(r"(?:^|_)(VD|VF|NONE|V[A-Z]{2,})(?:_(?:ENONCE|CORRIGE|DATA|ORAL))?$", stem.upper())
+    explicit = re.search(r"(?:^|_)(VD|VF|NONE|V[A-Z]{2,}(?:-V[A-Z]{2,})*)(?:_(?:ENONCE|CORRIGE|DATA|ORAL))?$", stem.upper())
     if explicit:
         return {"VD": "VGERMAN", "VF": "VFRENCH", "NONE": "VNONE"}.get(explicit[1], explicit[1])
 
