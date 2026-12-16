@@ -50,6 +50,9 @@ final class ListingPages {
 			}
 		}
 
+		if (includes(Scope.COVERAGE)) {
+			new CoveragePages(root).render(exams, output);
+		}
 		if (includes(Scope.INDEX)) {
 			output.put(root.resolve("index.html"),
 					template(root, "index", "TABLE").replace("{{TABLE}}", navigation("Section", sections.keySet())));

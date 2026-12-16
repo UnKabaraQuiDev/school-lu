@@ -28,6 +28,7 @@ class FillExamsMainTest {
 		for (String name : new String[] { "all/index", "index", "section", "subject", "year" }) {
 			Files.writeString(root.resolve(name + ".template.html"), "{{TABLE}}");
 		}
+		Files.writeString(root.resolve("coverage.template.html"), "{{TITLE}} {{SECTIONS}} {{YEARS}} <table>{{TABLE}}</table>");
 		Files.writeString(root.resolve("exam.template.html"), "{{SECTION}} {{PART}} {{LINKS}} {{EXERCISES}} {{REUSE}}");
 		Files.writeString(root.resolve("exercises.template.html"), "[{{EXERCISE_NUMBER}}:{{EXERCISE_TITLE}}]{{CONTENT}}");
 		Files.writeString(root.resolve("exercise-image.template.html"), "{{IMG_ALT}} {{IMG_SRC}} {{BG_COLOR}}");
@@ -54,6 +55,69 @@ class FillExamsMainTest {
 
 	private String page(String dir) throws IOException {
 		return Files.readString(root.resolve(dir).resolve("index.html"));
+	}
+
+	@Test
+	void ignoresUnrelatedSeasonsAndKeepsAjouUnderItsSeason() throws IOException {
+		Files.writeString(exams.resolve("db.csv"), """
+				CA,MATH,2024,SUMMER,AJOU,VFRENCH,STATEMENT,exams/ajou.pdf,
+				CA,OTHER,2000,EXERCICES,NORMAL,VNONE,STATEMENT,exams/ignore.pdf,
+				CA,OTHER,2001,AJOU,NORMAL,VNONE,STATEMENT,exams/ignore.pdf,
+				""", java.nio.file.StandardOpenOption.APPEND);
+		FillExamsMain.generate(pages, data, Scope.COVERAGE);
+		String ca = page("CA/all");
+		assertFalse(ca.contains("2000"));
+		assertFalse(ca.contains("2001"));
+		assertFalse(ca.contains("OTHER"));
+		assertTrue(ca.contains("id=\"year-2024\" colspan=\"5\""));
+		assertTrue(ca.contains("colspan=\"3\">SUMMER</th><th scope=\"colgroup\" colspan=\"2\">SEPTEMBER</th>"));
+		assertTrue(ca.contains("scope=\"col\">AJOU</th><th scope=\"col\">NORMAL</th>"));
+		assertTrue(ca.contains("href=\"/data/exams/ajou.pdf\""));
+	}
+
+	@Test
+	void generatesMergedCoverageWithOverridesAndScopedAjouColumns() throws IOException {
+		Files.writeString(root.resolve("requirements.properties"), """
+				# This subject also requires supporting files.
+				CB_MATH-1=DATA, ENONCE, SOLUTION
+				CB_OTHER=ORAL,ENONCE
+				""");
+		Files.writeString(exams.resolve("db.csv"), """
+				CB,MATH-1,2024,SEPTEMBER,AJOU,VGERMAN,SOLUTION,exams/key.pdf,
+				CB,MATH-1,2024,SUMMER,NORMAL,VFRENCH,STATEMENT,exams/a&b.pdf,
+				""", java.nio.file.StandardOpenOption.APPEND);
+		FillExamsMain.generate(pages, data, Scope.COVERAGE);
+		String all = page("coverage");
+		assertTrue(all.contains("id=\"year-2024\" colspan=\"7\""));
+		assertTrue(all.contains("colspan=\"2\">JANUARY</th>"));
+		assertTrue(all.contains("colspan=\"2\">SUMMER</th>"));
+		assertTrue(all.contains("colspan=\"3\">SEPTEMBER</th>"));
+		assertTrue(all.contains("id=\"year-2025\" colspan=\"4\""));
+		assertEquals(1, all.split(">AJOU</th>", -1).length - 1);
+		String cb = page("CB/all");
+		assertTrue(cb.contains("rowspan=\"5\"><a href=\"/exam-db/CB/all/\">CB</a>"));
+		assertTrue(cb.contains("rowspan=\"3\"><a href=\"/exam-db/CB/MATH-1/\">MATH-1</a>"));
+		assertTrue(cb.contains("rowspan=\"2\">OTHER</th>"));
+		assertTrue(cb.contains(">ORAL</th>"));
+		assertTrue(cb.contains("href=\"/data/exams/a&amp;b.pdf\""));
+		assertTrue(cb.contains("href=\"/exam-db/CB/MATH-1/2024/\""));
+		assertTrue(cb.contains(">DATA</th><td aria-label=\"Missing\">✗</td><td class=\"found\"><a href=\"/data/exams/files.zip\""));
+		assertEquals(4, cb.split("class=\"found\"", -1).length - 1);
+		assertFalse(cb.contains("/CA/MATH/"));
+		String ca = page("CA/all");
+		assertFalse(ca.contains("AJOU"));
+		assertFalse(ca.contains(">DATA</th>"));
+		assertTrue(ca.contains(">SOLUTION</th>"));
+		assertEquals(1, ca.split("class=\"found\"", -1).length - 1);
+		assertFalse(ca.contains("JANUARY"));
+		assertEquals(7, ca.split("aria-label=\"Missing\"", -1).length - 1);
+	}
+
+	@Test
+	void rejectsUnknownFileTypesInRequirements() throws IOException {
+		Files.writeString(root.resolve("requirements.properties"), "CI_FRANC=ENONCE,TYPO");
+		assertThrows(IllegalArgumentException.class, () -> FillExamsMain.generate(pages, data, Scope.COVERAGE));
+		assertFalse(Files.exists(root.resolve("coverage/index.html")));
 	}
 
 	@Test

@@ -30,7 +30,7 @@ import lu.kbra.school_lu.common.ExamFiles;
 import lu.kbra.school_lu.common.ExamName;
 
 final class ExamImport {
-	static final List<String> SEASONS = List.of("JANUARY", "SUMMER", "SEPTEMBER", "ETE", "SEPT", "AJO");
+	static final List<String> SEASONS = List.of("JANUARY", "SUMMER", "SEPTEMBER", "ETE", "SEPT");
 	static final List<String> SUBTYPES = List.of("", "REP", "AJOU");
 	private static final List<String> LANGUAGES = List.of("VGERMAN", "VFRENCH", "VENGLISH", "VNONE");
 	private static final Pattern LANGUAGE = Pattern.compile(ExamName.LANGUAGE_CODES);
@@ -58,6 +58,7 @@ final class ExamImport {
 	private static final Pattern NAME = Pattern
 			.compile("(.+?)_([0-9]{4})_([A-Z]+)(?:_(REP|AJOU))?(?:_(.+?))?_(DATA|CORRIGE|ENONCE|ORAL)\\.PDF", Pattern.CASE_INSENSITIVE);
 	private static final Pattern JANUARY = Pattern.compile(" (?:JAN|JANV|JANUARY|JANVIER|JANUAR) ");
+	private static final Pattern AJOU = Pattern.compile("AJO|AJOU|AJOURNEMENT");
 	private static final Pattern YEAR = Pattern.compile("(?<![0-9])(?:19|20)[0-9]{2}(?![0-9])");
 
 	private ExamImport() {
@@ -105,6 +106,9 @@ final class ExamImport {
 			}
 			if (!examYear.matches("[0-9]{4}")) {
 				throw new IllegalArgumentException("Enter a four-digit year.");
+			}
+			if (AJOU.matcher(seasonCode).matches()) {
+				throw new IllegalArgumentException("Choose AJOU as the subtype and enter a season, such as SUMMER.");
 			}
 			if (!seasonCode.matches("[A-Z]+")) {
 				throw new IllegalArgumentException("Enter a season code, such as SUMMER.");
@@ -186,11 +190,14 @@ final class ExamImport {
 		final String name = language.isEmpty() ? extra
 				: lastSeparator < 0 ? ""
 				: extra.substring(0, lastSeparator);
+		final boolean legacyAjou = AJOU.matcher(match.group(3)).matches();
 		return new Fields(prefix.substring(0, separator),
 				prefix.substring(separator + 1),
 				match.group(2),
-				match.group(3),
-				match.group(4) == null ? "" : match.group(4),
+				legacyAjou ? "SUMMER" : match.group(3),
+				legacyAjou ? "AJOU"
+						: match.group(4) == null ? ""
+						: match.group(4),
 				name,
 				language.isEmpty() ? "VNONE" : language,
 				match.group(6));
@@ -238,6 +245,7 @@ final class ExamImport {
 		if (subject.isEmpty()) {
 			subject = ExamImport.inferSubject(filename, words, catalog);
 		}
+		final boolean ajou = Arrays.stream(words.split(" ")).anyMatch(AJOU.asMatchPredicate());
 		String season;
 		if (JANUARY.matcher(words).find()) {
 			season = "JANUARY";
@@ -245,13 +253,13 @@ final class ExamImport {
 			season = "SEPTEMBER";
 		} else if (words.matches(".* (SUMMER|ETE|JUIN|MAI) .*")) {
 			season = "SUMMER";
-		} else if (words.matches(".* (AJOURNEMENT|AJO) .*")) {
-			season = "AJO";
+		} else if (ajou) {
+			season = "SUMMER";
 		} else {
-			season = last == null ? "" : last.season;
+			season = last == null || AJOU.matcher(code(last.season)).matches() ? "" : last.season;
 		}
 		final String subtype = words.matches(".* (REP|REPECHAGE) .*") ? "REP"
-				: words.contains(" AJOU ") ? "AJOU"
+				: ajou ? "AJOU"
 				: "";
 		final String type = ExamImport.TYPES.stream().filter(value -> words.contains(" " + value + " ")).findFirst().orElse("ENONCE");
 		return new Fields(section,
@@ -392,7 +400,10 @@ final class ExamImport {
 				this.subjects.computeIfAbsent(section, ignored -> new TreeSet<>()).add(ExamImport.code(fields.subject));
 			}
 			this.years.add(fields.year.strip());
-			this.seasons.add(ExamImport.code(fields.season));
+			final String season = ExamImport.code(fields.season);
+			if (!AJOU.matcher(season).matches()) {
+				this.seasons.add(season);
+			}
 			if (!fields.language.isBlank()) {
 				this.languageCombinations.add(fields.language);
 			}

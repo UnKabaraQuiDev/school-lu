@@ -66,21 +66,36 @@ The generator reads `exams/db.csv` and `exams/exercises.csv` from the main check
 
 | Maven profile | Output under `exam-db/` |
 | --- | --- |
-| `fill-exams` | All six page types and stale page cleanup |
+| `fill-exams` | All seven page types and stale page cleanup |
 | `fill-exam-exam` | Exercise images, documents and reuse tables in `SECTION/SUBJECT/YEAR/SEASON_SUBTYPE_PART/index.html` |
+| `fill-exam-coverage` | Availability matrix at `coverage/index.html` and per-section matrices at `SECTION/all/index.html` |
 | `fill-exam-all` | Complete attachment listing in `all/index.html` |
 | `fill-exam-index` | Section directory in `index.html` |
 | `fill-exam-sections` | Subject directory in each section |
 | `fill-exam-subjects` | Exams for each subject |
 | `fill-exam-years` | Exams for each year within a subject |
 
-All seven profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. The part includes the language, for example `PART-A_VFRENCH-VGERMAN`.
+All eight profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. The part includes the language, for example `PART-A_VFRENCH-VGERMAN`.
 
 From the Pages checkout with the main worktree at `data/`, run `bash .github/scripts/fill-exams.sh`. CI runs the equivalent command with tests enabled.
 
 ```sh
 mvn -B -f data/app/pom.xml -Pfill-exams,tests test exec:java -Dexec.args="--pages-root . --repo-root data"
 ```
+
+### Configure exam coverage
+
+Edit `exam-db/requirements.properties` in the Pages checkout. Each override replaces the default for one section and subject. The order of the file types sets the row order.
+
+```properties
+DEFAULT=ENONCE,SOLUTION
+CI_FRANC=ORAL,ENONCE,SOLUTION
+CI_AMINF=DATA,ENONCE,SOLUTION
+```
+
+Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator counts any indexed part or language for the same section, subject, year, season and subtype. ENONCE corresponds to STATEMENT in the CSV. A check links to the attachment or, for multiple versions, to the year listing.
+
+Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. JANUARY appears only when that year has at least one January exam in the matrix. Each season has NORMAL and REP columns, plus AJOU only when present for that year and season. Other seasons are ignored. A cross means the file is absent from the index, even if the exam was never offered. A configured subject with no indexed attachments still gets rows.
 
 ## Build profiles
 

@@ -14,6 +14,7 @@ public final class FillExamsMain {
 		FULL,
 		EXAM,
 		ALL,
+		COVERAGE,
 		INDEX,
 		SECTIONS,
 		SUBJECTS,
@@ -31,6 +32,12 @@ public final class FillExamsMain {
 	public static class Exam {
 		public static void main(String[] args) throws IOException {
 			run(Scope.EXAM, args);
+		}
+	}
+
+	public static class Coverage {
+		public static void main(String[] args) throws IOException {
+			run(Scope.COVERAGE, args);
 		}
 	}
 

@@ -28,6 +28,29 @@ class ExamImportTest {
 	}
 
 	@Test
+	void treatsAjouAsASubtypeAndDefaultsToSummerOnlyWhenSeasonIsAbsent() {
+		var catalog = new ExamImport.Catalog();
+		var last = ExamImport.parse("GEA_ALLEM_2024_SEPTEMBER_VGERMAN_ENONCE.pdf");
+		catalog.add(last);
+		for (String token : List.of("AJOU", "ajo", "ajournement")) {
+			var file = temp.resolve("GEA/2024/ALLEM_" + token + "_VGERMAN.pdf");
+			var fields = ExamImport.suggest(file, catalog, last);
+			assertEquals("GEA_ALLEM_2024_SUMMER_AJOU_VGERMAN_ENONCE.pdf", fields.relativePath().getFileName().toString());
+			assertEquals(fields, ExamImport.suggest(temp.resolve("GEA_ALLEM_2024_" + token + "_VGERMAN_ENONCE.pdf"), catalog, last));
+			var invalid = new ExamImport.Fields("GEA", "ALLEM", "2024", token, "", "", "VGERMAN", "ENONCE");
+			catalog.add(invalid);
+			assertThrows(IllegalArgumentException.class, invalid::relativePath);
+		}
+		assertFalse(catalog.seasons().contains("AJO"));
+		assertFalse(catalog.seasons().contains("AJOU"));
+		for (String season : List.of("JANUARY", "SUMMER", "SEPTEMBER")) {
+			var fields = ExamImport.suggest(temp.resolve("ALLEM " + season + " AJOU.pdf"), catalog, last);
+			assertEquals(season, fields.season());
+			assertEquals("AJOU", fields.subtype());
+		}
+	}
+
+	@Test
 	void readsAndWritesBothRepositoryAndMenLuNames() {
 		var existing = ExamImport.parse("CI_MATH1_2023_SUMMER_VENGLISH_ENONCE.pdf");
 		assertEquals(Path.of("CI/CI_MATH1/CI_MATH1_2023_SUMMER_VENGLISH_ENONCE.pdf"), existing.relativePath());
