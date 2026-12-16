@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.StringJoiner;
 import java.util.regex.Pattern;
 
 import org.apache.commons.csv.CSVParser;
@@ -17,6 +19,27 @@ import lu.kbra.school_lu.common.IndexCsv;
 final class PageHtml {
 	private static final Pattern CODE = Pattern.compile("[\\p{L}0-9_-]+");
 	private static final Pattern LANGUAGE = Pattern.compile(ExamName.LANGUAGE_CODES);
+
+	private static final Map<String, String> FLAGS = Map.of("ENGLISH",
+			"🇬🇧",
+			"FRENCH",
+			"🇫🇷",
+			"GERMAN",
+			"🇩🇪",
+			"SPANISH",
+			"🇪🇸",
+			"ITALIAN",
+			"🇮🇹",
+			"CHINESE",
+			"🇨🇳",
+			"GREEK",
+			"🇬🇷",
+			"LATIN",
+			"🇻🇦",
+			"LUXEMBOURGISH",
+			"🇱🇺",
+			"PORTUGUESE",
+			"🇵🇹");
 
 	enum Document {
 		STATEMENT("Mission", "blue"),
@@ -105,6 +128,21 @@ final class PageHtml {
 
 	static String language(Session s) {
 		return s.part().substring(s.part().lastIndexOf('_') + 1);
+	}
+
+	static String languageFlags(String codes) {
+		StringJoiner result = new StringJoiner(" ");
+		for (String code : codes.split("-")) {
+			String name = code.substring(1);
+			String flag = FLAGS.get(name);
+			if (flag == null) {
+				result.add(escape(name));
+			} else {
+				String label = name.charAt(0) + name.substring(1).toLowerCase(Locale.ROOT);
+				result.add("<span role=\"img\" title=\"%1$s\" aria-label=\"%1$s\">%2$s</span>".formatted(label, flag));
+			}
+		}
+		return result.toString();
 	}
 
 	static String slug(Session s) {

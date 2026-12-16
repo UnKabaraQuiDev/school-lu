@@ -72,6 +72,20 @@ class FillExamsMainTest {
 	}
 
 	@Test
+	void rendersAccessibleFlagsAndFallsBackToTextForUnmappedLanguages() throws IOException {
+		assertEquals("<span role=\"img\" title=\"English\" aria-label=\"English\">🇬🇧</span> UNKNOWN",
+				PageHtml.languageFlags("VENGLISH-VUNKNOWN"));
+		FillExamsMain.generate(pages, data, Scope.FULL);
+		for (String dir : new String[] { "all", "CB/MATH-1", "CB/MATH-1/2024" }) {
+			String html = page(dir);
+			assertTrue(html.contains("<span role=\"img\" title=\"French\" aria-label=\"French\">🇫🇷</span> "
+					+ "<span role=\"img\" title=\"German\" aria-label=\"German\">🇩🇪</span>"));
+			assertFalse(html.contains(">VFRENCH-VGERMAN</td>"));
+		}
+		assertTrue(page("CA/MATH").contains(">NONE</td>"));
+	}
+
+	@Test
 	void groupsImagesAndShowsTheWholeReuseGroup() throws IOException {
 		FillExamsMain.generate(pages, data, Scope.EXAM);
 		String html = page("CB/MATH-1/2024/JANUARY_REP_PART-A_VFRENCH-VGERMAN");

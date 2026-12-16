@@ -208,7 +208,7 @@ final class ListingPages {
 					                    </td>
 
 					                </tr>
-					""".formatted(s.season(), subtype, name, language(s), buttons)).append(" ".repeat(12));
+					""".formatted(s.season(), subtype, name, languageFlags(language(s)), buttons)).append(" ".repeat(12));
 		}
 		return table(headers, rows.toString());
 	}
