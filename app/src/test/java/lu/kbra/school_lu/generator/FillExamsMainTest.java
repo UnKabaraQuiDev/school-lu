@@ -58,6 +58,22 @@ class FillExamsMainTest {
 	}
 
 	@Test
+	void separateLanguageColumnPreservesListingAndExerciseLinks() throws IOException {
+		Path db = exams.resolve("db.csv");
+		String legacy = Files.readString(db);
+		FillExamsMain.generate(pages, data, Scope.FULL);
+		String listing = page("all");
+		String split = legacy.replace("Name,Qualifier", "Name,Language,Qualifier")
+				.replace("PART-A_VFRENCH-VGERMAN", "PART-A,VFRENCH-VGERMAN")
+				.replace(",VNONE,", ",,VNONE,");
+		Files.writeString(db, split);
+		FillExamsMain.generate(pages, data, Scope.FULL);
+		assertEquals(listing, page("all"));
+		Files.writeString(db, split.replace(",VNONE,", ",NONE,"));
+		assertThrows(IllegalArgumentException.class, () -> FillExamsMain.generate(pages, data, Scope.FULL));
+	}
+
+	@Test
 	void ignoresUnrelatedSeasonsAndKeepsAjouUnderItsSeason() throws IOException {
 		Files.writeString(exams.resolve("db.csv"), """
 				CA,MATH,2024,SUMMER,AJOU,VFRENCH,STATEMENT,exams/ajou.pdf,

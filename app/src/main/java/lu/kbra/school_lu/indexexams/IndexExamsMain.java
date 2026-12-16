@@ -13,14 +13,21 @@ import lu.kbra.school_lu.common.Repository;
 
 public final class IndexExamsMain {
 	private static final List<String> HEADER = List
-			.of("Section", "Subject", "Year", "Season", "Subtype", "Name", "Qualifier", "Attachement", "Source");
+			.of("Section", "Subject", "Year", "Season", "Subtype", "Name", "Language", "Qualifier", "Attachement", "Source");
 
 	private record Attachment(ExamName exam, String path, String source) {
 		List<String> row() {
-			final List<String> fields = new ArrayList<>(this.exam.fields());
-			fields.add(this.path);
-			fields.add(this.source);
-			return fields;
+			final var session = exam.session();
+			return List.of(session.section(),
+					session.subject(),
+					session.year(),
+					session.season(),
+					session.subtype(),
+					session.name(),
+					session.language(),
+					exam.qualifier(),
+					path,
+					source);
 		}
 	}
 

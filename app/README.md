@@ -75,7 +75,7 @@ The generator reads `exams/db.csv` and `exams/exercises.csv` from the main check
 | `fill-exam-subjects` | Exams for each subject |
 | `fill-exam-years` | Exams for each year within a subject |
 
-All eight profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. The part includes the language, for example `PART-A_VFRENCH-VGERMAN`.
+All eight profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. In `exams/db.csv`, `Name` holds the optional part (for example `PART-A`) and `Language` holds the full code (for example `VFRENCH-VGERMAN`). An unnamed exam has an empty `Name`. Page paths, source keys and `exercises.csv` keep the combined part, such as `PART-A_VFRENCH-VGERMAN`.
 
 From the Pages checkout with the main worktree at `data/`, run `bash .github/scripts/fill-exams.sh`. CI runs the equivalent command with tests enabled.
 

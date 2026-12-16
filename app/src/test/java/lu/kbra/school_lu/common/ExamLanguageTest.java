@@ -38,7 +38,9 @@ class ExamLanguageTest {
 			String expected = "GIN_MATH_2024_SUMMER_REP_PART-A_" + language + "_DATA.zip";
 			assertEquals(expected, ExamName.normalizedFilename(filename));
 			assertEquals(expected, ExamName.normalizedFilename(expected));
-			assertEquals("PART-A_" + language, ExamName.attachment(Path.of(filename)).name());
+			var session = ExamName.attachment(Path.of(filename)).session();
+			assertEquals("PART-A", session.name());
+			assertEquals(language, session.language());
 		}
 	}
 
@@ -62,8 +64,25 @@ class ExamLanguageTest {
 				assertEquals(4, rows.size());
 				assertEquals("GIN:MATH:2024:SUMMER:NORMAL:VFRENCH:STATEMENT",
 						rows.get(0).get(filename.equals("db.csv") ? "Source" : "SourceExam"));
-				assertEquals(List.of("VFRENCH", "VGERMAN", "VNONE"), rows.stream().skip(1).map(row -> row.get("Name")).toList());
+				if (filename.equals("db.csv")) {
+					assertTrue(rows.stream().allMatch(row -> row.get("Name").isEmpty()));
+				}
+				String column = filename.equals("db.csv") ? "Language" : "Name";
+				assertEquals(List.of("VFRENCH", "VGERMAN", "VNONE"), rows.stream().skip(1).map(row -> row.get(column)).toList());
 			}
+		}
+	}
+
+	@Test
+	void separatesOptionalPartFromMultipleLanguages(@TempDir Path repo) throws IOException {
+		Path exams = Files.createDirectory(repo.resolve("exams"));
+		Files.createFile(exams.resolve("CI_AMINF_2024_SUMMER_REP_PART-A_VFRENCH-VGERMAN_DATA.zip"));
+		IndexExamsMain.main(new String[] { "--repo-root", repo.toString() });
+		try (var parser = IndexCsv.read(exams.resolve("db.csv"))) {
+			var row = parser.getRecords().get(0);
+			assertEquals("PART-A", row.get("Name"));
+			assertEquals("VFRENCH-VGERMAN", row.get("Language"));
+			assertEquals("DATA", row.get("Qualifier"));
 		}
 	}
 }

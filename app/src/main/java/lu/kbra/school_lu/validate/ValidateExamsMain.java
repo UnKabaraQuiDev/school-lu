@@ -24,14 +24,13 @@ public final class ValidateExamsMain {
 			if (exam == null) {
 				return null;
 			}
-			final int split = exam.name().lastIndexOf('_');
-			final String language = exam.name().substring(split + 1);
+			final String language = exam.session().language();
 			// The importer supplies VNONE for legacy names. Validation requires an explicit code.
 			final String name = path.getFileName().toString().toUpperCase(Locale.ROOT);
 			if (!name.substring(0, name.lastIndexOf('_')).endsWith("_" + language)) {
 				return null;
 			}
-			return new Entry(path, exam, split < 0 ? "" : exam.name().substring(0, split), language);
+			return new Entry(path, exam, exam.session().name(), language);
 		}
 
 		boolean attachment() {

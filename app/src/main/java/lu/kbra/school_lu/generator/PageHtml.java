@@ -105,12 +105,17 @@ final class PageHtml {
 	}
 
 	static Session session(CSVRecord row) {
-		Session s = new Session(row.get("Section").strip(),
-				row.get("Subject").strip(),
-				row.get("Year").strip(),
-				row.get("Season").strip(),
-				row.get("Subtype").strip(),
-				row.get("Name").strip());
+		// Exercise rows and older exam indexes already contain the language in Name.
+		String part = row.get("Name").strip();
+		if (row.isMapped("Language")) {
+			String language = row.get("Language").strip();
+			if (!LANGUAGE.matcher(language).matches()) {
+				throw new IllegalArgumentException("Invalid language in row " + row.getRecordNumber());
+			}
+			part = part.isEmpty() ? language : part + "_" + language;
+		}
+		Session s = new Session(row.get("Section")
+				.strip(), row.get("Subject").strip(), row.get("Year").strip(), row.get("Season").strip(), row.get("Subtype").strip(), part);
 		check(s);
 		return s;
 	}
@@ -121,13 +126,9 @@ final class PageHtml {
 				throw new IllegalArgumentException("Invalid exam path component '" + code + "' in " + s);
 			}
 		}
-		if (!LANGUAGE.matcher(language(s)).matches()) {
+		if (!LANGUAGE.matcher(s.language()).matches()) {
 			throw new IllegalArgumentException("Missing language in " + s);
 		}
-	}
-
-	static String language(Session s) {
-		return s.part().substring(s.part().lastIndexOf('_') + 1);
 	}
 
 	static String languageFlags(String codes) {

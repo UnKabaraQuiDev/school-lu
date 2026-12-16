@@ -187,7 +187,7 @@ final class ListingPages {
 						                    </td>
 						""".formatted(s.year()));
 			}
-			String name = s.part().substring(0, Math.max(0, s.part().lastIndexOf('_')));
+			String name = s.name();
 			rows.append("""
 
 					                    <td class="px-4 py-3">
@@ -211,7 +211,7 @@ final class ListingPages {
 					                    </td>
 
 					                </tr>
-					""".formatted(s.season(), subtype, name, languageFlags(language(s)), buttons)).append(" ".repeat(12));
+					""".formatted(s.season(), subtype, name, languageFlags(s.language()), buttons)).append(" ".repeat(12));
 		}
 		return table(headers, rows.toString());
 	}

@@ -31,15 +31,21 @@ public record ExamName(Session session, String qualifier) {
 				.thenComparingInt(session -> Session.SEASONS.getOrDefault(session.season(), 999))
 				.thenComparingInt(session -> Session.SUBTYPES.getOrDefault(session.subtype(), 999))
 				.thenComparing(Session::part);
+
+		public String name() {
+			final int split = part.lastIndexOf('_');
+			return split < 0 ? "" : part.substring(0, split);
+		}
+
+		public String language() {
+			return part.substring(part.lastIndexOf('_') + 1);
+		}
 	}
 
 	public static String normalizePart(final String name) {
 		return name.strip().replaceAll("[_\\s\\p{Z}]+", "-");
 	}
 
-	/**
-	 * Keep the language in the part name so CSV headers and seven-field source keys stay compatible.
-	 */
 	public static String normalizedFilename(final String filename) {
 		final var suffix = SUFFIX.matcher(filename);
 		if (!suffix.find()) {
@@ -60,10 +66,6 @@ public record ExamName(Session session, String qualifier) {
 					+ prefix.substring(session.end("subject"), end) + (part == null ? "" : normalizePart(part));
 		}
 		return prefix + "_" + language + "_" + upper(suffix.group(2)) + "." + suffix.group(3);
-	}
-
-	public String name() {
-		return this.session.part();
 	}
 
 	public static ExamName exercisePdf(final Path path) {
@@ -94,7 +96,8 @@ public record ExamName(Session session, String qualifier) {
 		return value.toUpperCase(Locale.ROOT);
 	}
 
-	public List<String> fields() {
+	// Source and SourceExam share the seven-field key, including the language-qualified part.
+	private List<String> sourceFields() {
 		return List.of(this.session.section(),
 				this.session.subject(),
 				this.session.year(),
@@ -109,7 +112,7 @@ public record ExamName(Session session, String qualifier) {
 			try {
 				final ExamName target = ExamName.attachment(path.toRealPath());
 				if (target != null) {
-					return String.join(":", target.fields());
+					return String.join(":", target.sourceFields());
 				}
 				System.err.println("Could not decode symlink target for " + path);
 			} catch (final IOException ex) {
