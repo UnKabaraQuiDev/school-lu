@@ -54,6 +54,34 @@ All applications accept `--help`. Paths are optional. From `app/`, `--exams-dir 
 | `download-men.lu-exams` | `DownloadMenLuExamsMain` | Download missing files from `men.lu/index.csv` into `men.lu/downloads/`. | `--repo-root PATH` |
 | `sort-exercises` | `SortExercisesMain` | Sort exercise rows in individual `index.csv` files in place. | `--repo-root PATH` |
 
+## Generate the exam website
+
+Run the full generator from `app/` with the Pages checkout in `../pages/`.
+
+```sh
+mvn -Pfill-exams compile exec:java
+```
+
+The generator reads `exams/db.csv` and `exams/exercises.csv` from the main checkout and fills the templates under `pages/exam-db/`. It generates exercise pages before listings so only available exercises get links. A full build also removes stale generated `index.html` files. Individual profiles leave other pages in place.
+
+| Maven profile | Output under `exam-db/` |
+| --- | --- |
+| `fill-exams` | All six page types and stale page cleanup |
+| `fill-exam-exam` | Exercise images, documents and reuse tables in `SECTION/SUBJECT/YEAR/SEASON_SUBTYPE_PART/index.html` |
+| `fill-exam-all` | Complete attachment listing in `all/index.html` |
+| `fill-exam-index` | Section directory in `index.html` |
+| `fill-exam-sections` | Subject directory in each section |
+| `fill-exam-subjects` | Exams for each subject |
+| `fill-exam-years` | Exams for each year within a subject |
+
+All seven profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. The part includes the language, for example `PART-A_VFRENCH-VGERMAN`.
+
+From the Pages checkout with the main worktree at `data/`, run `bash .github/scripts/fill-exams.sh`. CI runs the equivalent command with tests enabled.
+
+```sh
+mvn -B -f data/app/pom.xml -Pfill-exams,tests test exec:java -Dexec.args="--pages-root . --repo-root data"
+```
+
 ## Build profiles
 
 These profiles leave the selected application main class unchanged.

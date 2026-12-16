@@ -82,6 +82,48 @@
 			</properties>
 		</profile>
 		<profile>
+			<id>fill-exams</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>fill-exam-exam</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain$Exam</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>fill-exam-all</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain$All</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>fill-exam-index</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain$Index</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>fill-exam-sections</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain$Sections</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>fill-exam-subjects</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain$Subjects</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
+			<id>fill-exam-years</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain$Years</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
 			<id>tests</id>
 			<properties>
 				<maven.test.skip>false</maven.test.skip>
