@@ -412,7 +412,7 @@
   function getExamFolder (exam) {
     const season = getExamSeason(exam)
     const subtype = getExamSubtype(exam)
-    return `${season}_${subtype}`
+    return `${season}_${subtype}_${exam.name || 'VNONE'}`
   }
 
   function getExamBaseURL (exam) {
@@ -464,7 +464,7 @@
     /*
      * Exact structure requested:
      *
-     * /exam-db/{section}/{subject}/{year}/{season}_{subtype}/
+     * /exam-db/{section}/{subject}/{year}/{season}_{subtype}_{part}/
      */
     const links = [
       {

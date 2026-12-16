@@ -38,7 +38,7 @@ function examPath(exam) {
     const subject = encodeURIComponent(exam.subject)
     const year = encodeURIComponent(exam.year)
     const seasonSubtype = encodeURIComponent(
-        `${exam.season}_${exam.subtype}`
+        `${exam.season}_${exam.subtype}_${exam.name || 'VNONE'}`
     )
 
     return `/exam-db/${section}/${subject}/${year}/${seasonSubtype}/`
@@ -78,7 +78,7 @@ function renderExam(exam) {
 
             <a class="underline hover:text-black"
                 href="${path}">
-                ${escapeHtml(exam.season)}_${escapeHtml(exam.subtype)}
+                ${escapeHtml(exam.season)}_${escapeHtml(exam.subtype)}_${escapeHtml(exam.name || 'VNONE')}
             </a>
         </p>
     `
