@@ -15,6 +15,7 @@ permissions:
 jobs:
   fill:
     name: Fill exam-db template
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
@@ -24,16 +25,26 @@ jobs:
           ref: pages
           fetch-depth: 1
           lfs: false
-      
+
       - name: Create main worktree
         env:
           GIT_LFS_SKIP_SMUDGE: "1"
         run: |
           git fetch --depth=1 --no-tags origin main
-          git worktree add data main
+          git worktree add --detach data FETCH_HEAD
 
-      - name: Fill exam-db template
-        run: bash .github/scripts/fill-exams.sh
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: data/app/pom.xml
+
+      - name: Test and generate exam pages
+        run: >-
+          mvn -B -f data/app/pom.xml -Pfill-exams,tests test exec:java
+          -Dexec.args="--pages-root . --repo-root data"
 
       - name: Configure Git
         run: |
