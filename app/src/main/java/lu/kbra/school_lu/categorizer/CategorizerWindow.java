@@ -74,7 +74,7 @@ final class CategorizerWindow extends JFrame {
 	private final DocumentUsage usage = new DocumentUsage(this::delete);
 	private final JCheckBox force = new JCheckBox("Force copy");
 	private ExamImport.Fields shownFields;
-	private final ExamPreview preview = new ExamPreview();
+	private final ExamPreview preview = new ExamPreview(this::rerun);
 	private final JButton previous = new JButton("Previous document");
 	private final JButton next = new JButton("Next document");
 	private final JButton copy = new JButton("Copy and next");
@@ -110,6 +110,10 @@ final class CategorizerWindow extends JFrame {
 			this.force,
 			this.copy);
 
+	private final Map<Path, ExamImport.Fields> defaults = new HashMap<>();
+	private final JLabel progress = new JLabel();
+	private OcrBatch ocr;
+	private boolean reorder;
 	private Batch batch;
 	private String loadedSource;
 	private String loadedDestination;
@@ -170,10 +174,13 @@ final class CategorizerWindow extends JFrame {
 					final boolean focus) {
 				super.getListCellRendererComponent(list, value, index, selected, focus);
 				if (value instanceof final Path pdf && CategorizerWindow.this.batch != null) {
+					final var sorted = CategorizerWindow.this.batch.sorted;
+					final var scan = sorted == null ? null : sorted.result(pdf);
+					final String date = scan == null || scan.date().isEmpty() ? "" : scan.date() + "  ";
 					this.setText(
 							(CategorizerWindow.this.batch.sorted != null && CategorizerWindow.this.batch.sorted.contains(pdf) ? "✓  " : "")
-									+ CategorizerWindow.this.batch.source.relativize(pdf));
-					this.setToolTipText(pdf.toString());
+									+ date + CategorizerWindow.this.batch.source.relativize(pdf));
+					this.setToolTipText(scan == null ? pdf.toString() : scan.date() + "  " + scan.sections() + "  " + pdf);
 				}
 				return this;
 			}
@@ -228,6 +235,7 @@ final class CategorizerWindow extends JFrame {
 		final var footer = new JPanel(new BorderLayout());
 		footer.add(navigation, BorderLayout.WEST);
 		footer.add(this.status, BorderLayout.CENTER);
+		footer.add(this.progress, BorderLayout.EAST);
 		this.add(directories, BorderLayout.NORTH);
 		this.add(body, BorderLayout.CENTER);
 		this.add(footer, BorderLayout.SOUTH);
@@ -340,6 +348,8 @@ final class CategorizerWindow extends JFrame {
 				if (!CategorizerWindow.this.busy) {
 					CategorizerWindow.this.usage.clear();
 					CategorizerWindow.this.preview.close();
+					if (ocr != null)
+						ocr.stop();
 					CategorizerWindow.this.dispose();
 				}
 			}
@@ -383,6 +393,9 @@ final class CategorizerWindow extends JFrame {
 	}
 
 	private void changeMode() {
+		if (ocr != null)
+			ocr.stop();
+		this.progress.setText("");
 		if (this.current >= 0 && this.batch.sorted != null) {
 			this.drafts.put(this.batch.pdfs.get(this.current), this.fields());
 		}
@@ -418,10 +431,17 @@ final class CategorizerWindow extends JFrame {
 			this.showStatus("Invalid directory: " + ex.getMessage());
 			return;
 		}
+		final OcrBatch previousScan = this.ocr;
+		if (previousScan != null)
+			previousScan.stop();
+		this.reorder = false;
+		this.progress.setText("");
 		this.setBusy(true, "Scanning for PDFs and exam codes…");
 		new SwingWorker<Batch, Void>() {
 			@Override
-			protected Batch doInBackground() throws IOException {
+			protected Batch doInBackground() throws IOException, InterruptedException {
+				if (previousScan != null)
+					previousScan.awaitStop();
 				final Path root = source.toRealPath();
 				if (Files.exists(destination) && !Files.isDirectory(destination)) {
 					throw new IOException("Destination is not a directory: " + destination);
@@ -432,7 +452,7 @@ final class CategorizerWindow extends JFrame {
 					final var renamer = new LanguageRenamer();
 					return new Batch(output, output, renamer.scan(output, choices), choices, null, renamer);
 				}
-				final List<Path> pdfs = ExamImport.sources(root, output);
+				final List<Path> pdfs = new ArrayList<>(ExamImport.sources(root, output));
 				if (CategorizerWindow.this.repositoryExams != null && Files.isDirectory(CategorizerWindow.this.repositoryExams)
 						&& !Files.isSameFile(root, CategorizerWindow.this.repositoryExams)
 						&& (!Files.exists(output) || !Files.isSameFile(output, CategorizerWindow.this.repositoryExams))) {
@@ -453,7 +473,9 @@ final class CategorizerWindow extends JFrame {
 						}
 					}
 				}
-				return new Batch(root, output, pdfs, choices, new SortedList(root, output, pdfs, choices), null);
+				final var sorted = new SortedList(root, output, pdfs, choices);
+				OcrBatch.sort(pdfs, sorted);
+				return new Batch(root, output, pdfs, choices, sorted, null);
 			}
 
 			@Override
@@ -465,6 +487,7 @@ final class CategorizerWindow extends JFrame {
 								CategorizerWindow.this.fields());
 					}
 					CategorizerWindow.this.batch = result;
+					CategorizerWindow.this.startOcr();
 					CategorizerWindow.this.catalog = result.catalog;
 					CategorizerWindow.this.loadedSource = from;
 					CategorizerWindow.this.loadedDestination = to;
@@ -484,10 +507,108 @@ final class CategorizerWindow extends JFrame {
 					Thread.currentThread().interrupt();
 					CategorizerWindow.this.setBusy(false, "Directory scan interrupted.");
 				} catch (final ExecutionException ex) {
+					CategorizerWindow.this.startOcr();
 					CategorizerWindow.this.setBusy(false, "Could not load PDFs: " + ex.getCause().getMessage());
 				}
 			}
 		}.execute();
+	}
+
+	private void startOcr() {
+		if (this.batch == null || this.batch.sorted == null)
+			return;
+		this.ocr = new OcrBatch(this.batch.sorted, this::scanned);
+		this.ocr.start(this.batch.pdfs);
+		this.progress.setText(this.batch.pdfs.stream().anyMatch(file -> this.batch.sorted.result(file) == null) ? "Scanning headers…" : "");
+	}
+
+	private void rerun(final ExamOcr.Field field, final ExamOcr.Box box) {
+		if (this.busy || this.current < 0 || this.batch.sorted == null)
+			return;
+		this.progress.setText("Reading selection…");
+		this.ocr.rerun(this.batch.pdfs.get(this.current), field, box);
+	}
+
+	private void scanned(final OcrBatch.Update update) {
+		final Path file = update.file();
+		final boolean selected = this.current >= 0 && file.equals(this.batch.pdfs.get(this.current));
+		final var result = update.result();
+		this.progress.setText(update.message().length() > 45 ? update.message().substring(0, 42) + "…" : update.message());
+		this.progress.setToolTipText(update.message());
+		if (result != null && (selected || this.drafts.containsKey(file))) {
+			final var values = selected ? this.fields() : this.drafts.get(file);
+			final var merged = this.merge(file, values, result, update.field());
+			this.drafts.put(file, merged);
+			if (selected) {
+				this.selecting = true;
+				try {
+					if (!merged.section().equals(values.section()))
+						this.section.value(merged.section());
+					if (!merged.year().equals(values.year()))
+						this.year.value(merged.year());
+					if (!merged.season().equals(values.season()))
+						this.season.value(merged.season());
+					this.preview.overlay.show(result, update.field());
+				} finally {
+					this.selecting = false;
+				}
+				this.documentStatus(file, result);
+				this.update();
+			}
+		}
+		this.documents.repaint();
+		if (update.finished()) {
+			this.reorder = true;
+			this.sortDocuments();
+		}
+	}
+
+	private ExamImport.Fields
+			merge(final Path file, final ExamImport.Fields values, final ExamOcr.Result result, final ExamOcr.Field field) {
+		final var base = this.defaults.getOrDefault(file, values);
+		final var suggested = result.apply(base, OcrBatch.season(file));
+		this.defaults.put(file, suggested);
+		return new ExamImport.Fields(
+				field == ExamOcr.Field.SECTIONS || values.section().equals(base.section()) ? suggested.section() : values.section(),
+				values.subject(),
+				field == ExamOcr.Field.DATE || values.year().equals(base.year()) ? suggested.year() : values.year(),
+				field == ExamOcr.Field.DATE || values.season().equals(base.season()) ? suggested.season() : values.season(),
+				values.subtype(),
+				values.name(),
+				values.language(),
+				values.type());
+	}
+
+	private void sortDocuments() {
+		if (!this.reorder || this.busy || this.current < 0)
+			return;
+		this.reorder = false;
+		final Path file = this.batch.pdfs.get(this.current);
+		OcrBatch.sort(this.batch.pdfs, this.batch.sorted);
+		this.current = this.batch.pdfs.indexOf(file);
+		this.selecting = true;
+		try {
+			this.documents.setListData(this.batch.pdfs.toArray(Path[]::new));
+			this.documents.setSelectedIndex(this.current);
+			this.documents.ensureIndexIsVisible(this.current);
+		} finally {
+			this.selecting = false;
+		}
+		this.documentStatus(file, this.batch.sorted.result(file));
+		this.update();
+	}
+
+	private void documentStatus(final Path file, final ExamOcr.Result scan) {
+		String details = "";
+		if (scan != null) {
+			details = " • OCR " + (scan.date().isEmpty() ? "no date" : scan.date()) + " • "
+					+ (scan.sections().isEmpty() ? "no sections" : scan.sections());
+			final String named = OcrBatch.season(file);
+			if (!named.isEmpty() && !scan.season().isEmpty() && !named.equals(scan.season())) {
+				details += " • Check season (filename differs)";
+			}
+		}
+		this.showStatus((this.current + 1) + " / " + this.batch.pdfs.size() + details + " • " + file.getFileName());
 	}
 
 	private void select(final int index) {
@@ -508,13 +629,32 @@ final class CategorizerWindow extends JFrame {
 		if (values == null) {
 			values = ExamImport.suggest(file, this.catalog, this.last);
 		}
+		final var scan = renaming ? null : this.batch.sorted.result(file);
+		if (!renaming) {
+			if (!this.drafts.containsKey(file)) {
+				if (keepSections && (scan == null || scan.sections().isEmpty())) {
+					values = new ExamImport.Fields(this.section.value(),
+							values.subject(),
+							values.year(),
+							values.season(),
+							values.subtype(),
+							values.name(),
+							values.language(),
+							values.type());
+				}
+				this.defaults.put(file, values);
+			}
+			if (scan != null) {
+				values = this.merge(file, values, scan, null);
+			} else {
+				this.ocr.prioritize(file);
+			}
+		}
 		this.selecting = true;
 		try {
 			this.documents.setSelectedIndex(index);
 			this.documents.ensureIndexIsVisible(index);
-			if (!keepSections) {
-				this.section.value(values.section());
-			}
+			this.section.value(values.section());
 			this.subject.value(values.subject());
 			this.year.value(values.year());
 			this.season.value(values.season());
@@ -535,7 +675,9 @@ final class CategorizerWindow extends JFrame {
 		this.preview.document(file, nearby);
 		this.force.setSelected(false);
 		this.shownFields = null;
-		this.showStatus(index + 1 + " / " + this.batch.pdfs.size() + " • " + file.getFileName());
+		if (!renaming)
+			this.preview.overlay.show(scan == null ? ExamOcr.Result.EMPTY : scan, null);
+		this.documentStatus(file, scan);
 		this.update();
 		SwingUtilities.invokeLater(() -> {
 			final JTextField editor = renaming ? this.language.editor() : this.section.editor();
@@ -693,6 +835,7 @@ final class CategorizerWindow extends JFrame {
 
 	private void setBusy(final boolean busy, final String message) {
 		this.busy = busy;
+		this.sortDocuments();
 		this.showStatus(message);
 		this.update();
 	}

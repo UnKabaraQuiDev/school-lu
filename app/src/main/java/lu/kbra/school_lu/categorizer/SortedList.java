@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import lu.kbra.school_lu.common.ExamName;
 import lu.kbra.school_lu.common.FileUpdates;
@@ -25,7 +26,12 @@ final class SortedList {
 	private Map<String, Map<String, List<String>>> destinations = new TreeMap<>();
 	// Swing reads the checkmarks while the background worker updates and saves them.
 	private final Map<Path, List<Path>> copied = new ConcurrentHashMap<>();
-	private String warning = "";
+
+	private record Scan(long size, long modified, ExamOcr.Result result) {
+	}
+
+	private final Map<Path, Scan> scans = new ConcurrentHashMap<>();
+	private volatile String warning = "";
 	private String comparisonWarning = "";
 	private boolean writable = true;
 
@@ -42,8 +48,21 @@ final class SortedList {
 				}
 			}
 			if (Files.exists(this.cache)) {
-				this.destinations = JSON.readValue(this.cache.toFile(), new TypeReference<>() {
+				final ObjectNode data = JSON.readValue(this.cache.toFile(), ObjectNode.class);
+				final var results = data.remove("@ocr");
+				this.destinations = JSON.convertValue(data, new TypeReference<>() {
 				});
+				if (results != null) {
+					for (final Path pdf : pdfs) {
+						final var node = results.get(source.relativize(pdf).toString());
+						if (node != null) {
+							final Scan scan = JSON.treeToValue(node, Scan.class);
+							if (scan.size == Files.size(pdf) && scan.modified == Files.getLastModifiedTime(pdf).toMillis()) {
+								this.scans.put(pdf, scan);
+							}
+						}
+					}
+				}
 			}
 			final var saved = this.destinations.get(destination.toString());
 			if (saved == null) {
@@ -164,7 +183,17 @@ final class SortedList {
 		}
 	}
 
-	private void save() {
+	ExamOcr.Result result(final Path pdf) {
+		final Scan scan = this.scans.get(pdf);
+		return scan == null ? null : scan.result;
+	}
+
+	void scanned(final Path pdf, final ExamOcr.Result result) throws IOException {
+		this.scans.put(pdf, new Scan(Files.size(pdf), Files.getLastModifiedTime(pdf).toMillis(), result));
+		this.save();
+	}
+
+	private synchronized void save() {
 		if (!this.writable) {
 			return;
 		}
@@ -175,7 +204,10 @@ final class SortedList {
 		try {
 			final Path temp = Files.createTempFile(this.source, ".sorted-", ".tmp");
 			try {
-				JSON.writerWithDefaultPrettyPrinter().writeValue(temp.toFile(), this.destinations);
+				final ObjectNode data = JSON.valueToTree(this.destinations);
+				final var results = data.putObject("@ocr");
+				this.scans.forEach((pdf, scan) -> results.set(this.source.relativize(pdf).toString(), JSON.valueToTree(scan)));
+				JSON.writeValue(temp.toFile(), data);
 				FileUpdates.replace(temp, this.cache);
 				this.warning = "";
 			} finally {

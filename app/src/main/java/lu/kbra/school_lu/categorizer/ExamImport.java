@@ -203,17 +203,37 @@ final class ExamImport {
 				match.group(6));
 	}
 
+	static String words(final String filename) {
+		final String text = Normalizer.normalize(filename, Normalizer.Form.NFD)
+				.replaceAll("\\p{M}+", "")
+				.toUpperCase(Locale.ROOT)
+				.replaceAll("[^A-Z0-9]+", " ");
+		return " " + text + " ";
+	}
+
+	static String namedSeason(final String words) {
+		if (JANUARY.matcher(words).find())
+			return "JANUARY";
+		if (words.matches(".* (SEPT|SEPTEMBER|SEPTEMBRE|OCTOBRE|AUTOMNE) .*"))
+			return "SEPTEMBER";
+		if (words.matches(".* (SUMMER|ETE|JUIN|JUILLET|MAI) .*"))
+			return "SUMMER";
+		return "";
+	}
+
+	static String subtype(final String words) {
+		if (words.matches(".* (REP|REPECHAGE) .*"))
+			return "REP";
+		return Arrays.stream(words.split(" ")).anyMatch(AJOU.asMatchPredicate()) ? "AJOU" : "";
+	}
+
 	static Fields suggest(final Path source, final Catalog catalog, final Fields last) {
 		final Fields parsed = ExamImport.parse(source.getFileName().toString());
 		if (parsed != null) {
 			return parsed;
 		}
 		final String filename = source.getFileName().toString();
-		final String text = Normalizer.normalize(filename, Normalizer.Form.NFD)
-				.replaceAll("\\p{M}+", "")
-				.toUpperCase(Locale.ROOT)
-				.replaceAll("[^A-Z0-9]+", " ");
-		final String words = " " + text + " ";
+		final String words = words(filename);
 		String section = "";
 		String year = "";
 		final var yearInName = ExamImport.YEAR.matcher(filename);
@@ -245,22 +265,13 @@ final class ExamImport {
 		if (subject.isEmpty()) {
 			subject = ExamImport.inferSubject(filename, words, catalog);
 		}
-		final boolean ajou = Arrays.stream(words.split(" ")).anyMatch(AJOU.asMatchPredicate());
-		String season;
-		if (JANUARY.matcher(words).find()) {
-			season = "JANUARY";
-		} else if (words.matches(".* (SEPT|SEPTEMBER|SEPTEMBRE|OCTOBRE|AUTOMNE) .*")) {
-			season = "SEPTEMBER";
-		} else if (words.matches(".* (SUMMER|ETE|JUIN|MAI) .*")) {
-			season = "SUMMER";
-		} else if (ajou) {
-			season = "SUMMER";
-		} else {
-			season = last == null || AJOU.matcher(code(last.season)).matches() ? "" : last.season;
+		String season = namedSeason(words);
+		final String subtype = subtype(words);
+		if (season.isEmpty()) {
+			season = "AJOU".equals(subtype) ? "SUMMER"
+					: last == null || AJOU.matcher(code(last.season)).matches() ? ""
+					: last.season;
 		}
-		final String subtype = words.matches(".* (REP|REPECHAGE) .*") ? "REP"
-				: ajou ? "AJOU"
-				: "";
 		final String type = ExamImport.TYPES.stream().filter(value -> words.contains(" " + value + " ")).findFirst().orElse("ENONCE");
 		return new Fields(section,
 				subject,

@@ -91,7 +91,9 @@ final class ExamPreview extends JPanel implements AutoCloseable {
 	private Page current;
 	private double zoom = ExamPreview.DEFAULT_ZOOM;
 
-	ExamPreview() {
+	final OcrOverlay overlay;
+
+	ExamPreview(final java.util.function.BiConsumer<ExamOcr.Field, ExamOcr.Box> scan) {
 		super(new BorderLayout());
 		final var toolbar = new JPanel();
 		toolbar.add(this.previous);
@@ -106,7 +108,11 @@ final class ExamPreview extends JPanel implements AutoCloseable {
 		this.zoomLabel.setToolTipText("Zoom relative to fit page");
 		this.zoomIn.setToolTipText("Zoom in (Ctrl + mouse wheel up)");
 		this.zoomOut.setToolTipText("Zoom out (Ctrl + mouse wheel down)");
-		this.add(controls, BorderLayout.SOUTH);
+		this.overlay = new OcrOverlay(this.sheet, scan);
+		final var bottom = new JPanel(new BorderLayout());
+		bottom.add(controls, BorderLayout.NORTH);
+		bottom.add(this.overlay.controls, BorderLayout.SOUTH);
+		this.add(bottom, BorderLayout.SOUTH);
 		this.scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
 		this.scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
 		this.scroll.getVerticalScrollBar().setUnitIncrement(24);
@@ -128,6 +134,8 @@ final class ExamPreview extends JPanel implements AutoCloseable {
 	}
 
 	void document(final Path pdf, final List<Path> neighbors) {
+		this.overlay.page(0);
+		this.overlay.show(null, null);
 		this.zoom = ExamPreview.DEFAULT_ZOOM;
 		this.current = pdf == null ? null : new Page(pdf, 0);
 		this.cache.entrySet().removeIf(entry -> {
@@ -151,6 +159,7 @@ final class ExamPreview extends JPanel implements AutoCloseable {
 			this.cache.get(this.current).clearDetail();
 		}
 		this.current = new Page(this.current.pdf, this.current.index + step);
+		this.overlay.page(this.current.index);
 		this.request(this.current);
 		this.update();
 		this.scroll.getViewport().setViewPosition(new java.awt.Point());
@@ -318,6 +327,11 @@ final class ExamPreview extends JPanel implements AutoCloseable {
 						scaled.width,
 						scaled.height,
 						null);
+				ExamPreview.this.overlay.paint(g,
+						new java.awt.Rectangle((this.getWidth() - scaled.width) / 2,
+								(this.getHeight() - scaled.height) / 2,
+								scaled.width,
+								scaled.height));
 			} finally {
 				g.dispose();
 			}

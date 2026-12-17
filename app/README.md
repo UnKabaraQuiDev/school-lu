@@ -54,6 +54,20 @@ All applications accept `--help`. Paths are optional. From `app/`, `--exams-dir 
 | `download-men.lu-exams` | `DownloadMenLuExamsMain` | Download missing files from `men.lu/index.csv` into `men.lu/downloads/`. | `--repo-root PATH` |
 | `sort-exercises` | `SortExercisesMain` | Sort exercise rows in individual `index.csv` files in place. | `--repo-root PATH` |
 
+## Review OCR suggestions in the categorizer
+
+Install Tesseract with English language data and make sure `tesseract` is on your `PATH`. Manual categorization works without it.
+
+```sh
+mvn -Pcategorizer compile exec:java -Dexec.args="--source ../men.lu/downloads --destination ../exams"
+```
+
+Loading a source scans the top 35% of the first page of each PDF in the background. The categorizer saves dates, section codes and their locations in the source folder’s `sorted.list` alongside copy checkmarks. It reuses results while file size and modification time match. You can edit fields and copy files during the scan. OCR suggestions never copy files automatically.
+
+The year comes from the detected date. January and February map to `JANUARY`, May through July to `SUMMER`, and September to `SEPTEMBER`. When several dates appear, the categorizer prefers one matching the filename season. If they disagree, the filename season wins and the status bar flags the conflict. After scanning, the list follows exam year and session, with normal exams before `REP`, then `AJOU`, and dates ascending within each group. Undated files come last.
+
+Blue outlines mark dates and orange outlines mark sections. Drag inside an outline to move it or drag its lower-right handle to resize it. To mark a missing field, choose **DATE** or **SECTIONS** below the preview and draw a box on any page. Click **Rerun OCR** to update that field. A failed match keeps the previous result. Check the suggested sections before copying, since each comma-separated code creates a destination.
+
 ## Generate the exam website
 
 Run the full generator from `app/` with the Pages checkout in `../pages/`.
