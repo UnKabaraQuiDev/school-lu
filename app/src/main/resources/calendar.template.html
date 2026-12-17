@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0;background:#f3f4f6;color:#172135;font:1rem/1.5 system-ui,sans-serif}
+    header {background:white;border-bottom:1px solid #dce1ea}
+    .wrap,main {max-width:68rem;margin:auto;padding:1.5rem}
+    a {color:#194caf;text-underline-offset:.2em}
+    nav {display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+    h1 {margin:.75rem 0;font-size:1.7rem}
+    h2 {margin-top:2rem;font-size:1.3rem}
+    .sections a,.years a {display:inline-block;padding:.28rem .6rem;border-radius:.45rem;background:#edf3ff;text-decoration:none}
+    .sections,.years {gap:.4rem}
+    .sections [aria-current],.sections a:hover,.years a:hover {background:#1646aa;color:white}
+    .years a {background:white;border:1px solid #dce1ea}
+    article {background:white;border:1px solid #dce1ea;border-radius:.8rem;margin:.75rem 0;display:grid;grid-template-columns:10rem 1fr;overflow:hidden}
+    h3 {margin:0;padding:1rem 1.25rem;font-size:1rem;background:#f8faff;color:#455777}
+    time {display:block;color:#182f60;font-size:1.15rem;font-variant-numeric:tabular-nums}
+    ul {margin:0;padding:0;list-style:none}
+    li {display:flex;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap;padding:1rem 1.25rem}
+    li+li {border-top:1px solid #e6e9ef}
+    li a {font-weight:600}
+    li span {color:#4b5670;font-size:.9rem}
+    :target {scroll-margin-top:1rem}
+    a:focus-visible {outline:3px solid #e79817}
+    @media(max-width:38rem){article{display:block}time{display:inline;margin-right:.75rem}.wrap,main{padding:1rem}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav aria-label="Exam database"><a href="/exam-db/">Sections</a><a href="{{COVERAGE}}">Exam coverage</a></nav>
+    <h1>{{TITLE}}</h1>
+    <nav aria-label="Filter by section" class="sections">{{SECTIONS}}</nav>
+  </div>
+</header>
+<main>
+  <nav aria-label="Jump to year" class="years">{{YEARS}}</nav>
+  {{DAYS}}
+</main>
+</body>
+</html>

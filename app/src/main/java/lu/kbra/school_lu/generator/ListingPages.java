@@ -35,11 +35,15 @@ final class ListingPages {
 		return scope == Scope.FULL || scope == page;
 	}
 
-	void render(Path file) throws IOException {
-		Map<String, Set<String>> sections = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+	final CalendarPages calendar = new CalendarPages();
+	private final Map<String, Set<String>> sections = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+	void load(Path file) throws IOException {
 		try (var csv = read(file, "Attachement")) {
 			for (var row : csv) {
 				Session s = session(row);
+				if (row.isSet("Date"))
+					calendar.add(s, row.get("Date").strip());
 				sections.computeIfAbsent(s.section(), k -> new TreeSet<>(String.CASE_INSENSITIVE_ORDER)).add(s.subject());
 				var attachments = exams.computeIfAbsent(s, k -> new EnumMap<>(Document.class));
 				String url = row.get("Attachement").strip();
@@ -50,6 +54,12 @@ final class ListingPages {
 			}
 		}
 
+	}
+
+	void render() throws IOException {
+		if (includes(Scope.CALENDAR)) {
+			calendar.render(root, sections.keySet(), output);
+		}
 		if (includes(Scope.COVERAGE)) {
 			new CoveragePages(root).render(exams, output);
 		}
@@ -144,16 +154,17 @@ final class ListingPages {
 					                </tr>
 					""".formatted(code)).append(" ".repeat(12));
 		}
-		return table(header, rows.toString());
+		return "<a class=\"inline-block text-blue-700 underline ml-4\" href=\"calendar/\">Exam calendar</a>\n"
+				+ table(header, rows.toString());
 	}
 
 	private String listing(Scope level, Iterable<Session> group) {
 		String prefix = switch (level) {
-		case ALL -> "Section Subject Date ";
+		case ALL -> "Section Subject Year ";
 		case SUBJECTS -> "Year ";
 		default -> "";
 		};
-		String headers = List.of((prefix + "Season Subtype Name Language Attachments").split(" "))
+		String headers = List.of((prefix + "Date Season Subtype Name Language Attachments").split(" "))
 				.stream()
 				.map(title -> "                    <th class=\"px-4 py-3\">" + title + "</th>")
 				.collect(Collectors.joining("\n"));
@@ -172,7 +183,12 @@ final class ListingPages {
 			}
 			StringBuilder buttons = new StringBuilder();
 			exams.get(s).forEach((type, urls) -> urls.forEach(url -> buttons.append(type.button(url, level == Scope.ALL, false))));
-			rows.append("\n                <tr class=\"border-b hover:bg-gray-50\">\n");
+			String dates = calendar.dates(s);
+			rows.append("\n                <tr");
+			if (level == Scope.YEARS && !dates.isEmpty()) {
+				rows.append(" id=\"").append(CalendarPages.anchor(s)).append("\"");
+			}
+			rows.append(" class=\"border-b hover:bg-gray-50\">\n");
 			if (level == Scope.ALL) {
 				rows.append(linkCell(s.section(), s.section()))
 						.append(linkCell(s.section() + "/" + s.subject(), s.subject()))
@@ -187,6 +203,7 @@ final class ListingPages {
 						                    </td>
 						""".formatted(s.year()));
 			}
+			rows.append("<td class=\"px-4 py-3 whitespace-nowrap\">").append(dates).append("</td>");
 			String name = s.name();
 			rows.append("""
 

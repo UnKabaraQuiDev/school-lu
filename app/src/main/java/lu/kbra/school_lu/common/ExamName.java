@@ -3,20 +3,24 @@ package lu.kbra.school_lu.common;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-public record ExamName(Session session, String qualifier) {
+public record ExamName(Session session, String qualifier, String date) {
 	private static final String SESSION = "(?<section>[^_/\\\\]+)_(?<subject>[^/\\\\]+?)_(?<year>\\d{4})_(?<season>[A-Z]+)(?<retry>_REP|_AJOU)?";
-	private static final Pattern SESSION_PART = Pattern.compile(SESSION + "(?:_(?<part>.+))?", Pattern.CASE_INSENSITIVE);
+	private static final String DATED_SESSION = SESSION + "(?:_(?<date>[0-9]{4}-[0-9]{2}-[0-9]{2}))?";
+	private static final Pattern PREFIX = Pattern.compile(DATED_SESSION + "(?=_)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern SESSION_PART = Pattern.compile(DATED_SESSION + "(?:_(?<part>.+))?", Pattern.CASE_INSENSITIVE);
 	public static final String LANGUAGE_CODES = "V[A-Z]{2,}(?:-V[A-Z]{2,})*";
 	private static final Pattern SUFFIX = Pattern
 			.compile("(?i)(?:_(VD|VF|NONE|" + LANGUAGE_CODES + "))?_(DATA|CORRIGE|ENONCE|ORAL)\\.(pdf|zip)$");
 	private static final Pattern ATTACHMENT = Pattern.compile(
-			SESSION + "_(?<name>(?:.+_)?" + LANGUAGE_CODES + ")_(?<type>DATA|CORRIGE|ENONCE|ORAL)\\.(?:pdf|zip)",
+			DATED_SESSION + "_(?<name>(?:.+_)?" + LANGUAGE_CODES + ")_(?<type>DATA|CORRIGE|ENONCE|ORAL)\\.(?:pdf|zip)",
 			Pattern.CASE_INSENSITIVE);
 	private static final Map<String, String> QUALIFIERS = Map
 			.of("ENONCE", "STATEMENT", "CORRIGE", "SOLUTION", "ORAL", "ORAL", "DATA", "DATA");
@@ -40,6 +44,28 @@ public record ExamName(Session session, String qualifier) {
 		public String language() {
 			return part.substring(part.lastIndexOf('_') + 1);
 		}
+	}
+
+	public static String date(final String filename) {
+		final var prefix = PREFIX.matcher(filename);
+		return prefix.lookingAt() && prefix.group("date") != null ? prefix.group("date") : "";
+	}
+
+	public static String withDate(final String filename, final String date) {
+		final var prefix = PREFIX.matcher(filename);
+		if (!prefix.lookingAt())
+			throw new IllegalArgumentException("Unrecognized exam filename.");
+		if (!date.isEmpty()) {
+			try {
+				if (date.length() != 10)
+					throw new IllegalArgumentException("Use YYYY-MM-DD for the exam date.");
+				LocalDate.parse(date);
+			} catch (final DateTimeParseException ex) {
+				throw new IllegalArgumentException("Enter a valid exam date (YYYY-MM-DD).");
+			}
+		}
+		final int start = prefix.group("date") == null ? prefix.end() : prefix.start("date") - 1;
+		return filename.substring(0, start) + (date.isEmpty() ? "" : "_" + date) + filename.substring(prefix.end());
 	}
 
 	public static String normalizePart(final String name) {
@@ -89,7 +115,8 @@ public record ExamName(Session session, String qualifier) {
 				ExamName.upper(match.group("season")),
 				subtype,
 				upper(match.group("name")));
-		return new ExamName(session, ExamName.QUALIFIERS.get(ExamName.upper(match.group("type"))));
+		final String date = match.group("date");
+		return new ExamName(session, ExamName.QUALIFIERS.get(ExamName.upper(match.group("type"))), date == null ? "" : date);
 	}
 
 	private static String upper(final String value) {

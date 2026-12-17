@@ -64,8 +64,22 @@ final class ExamImport {
 	private ExamImport() {
 	}
 
-	record Fields(String section, String subject, String year, String season, String subtype, String name, String language, String type) {
+	record Fields(
+			String section,
+			String subject,
+			String year,
+			String season,
+			String subtype,
+			String name,
+			String language,
+			String type,
+			String date) {
+		Fields(String section, String subject, String year, String season, String subtype, String name, String language, String type) {
+			this(section, subject, year, season, subtype, name, language, type, "");
+		}
+
 		Fields {
+			date = date.strip();
 			subject = ExamName.normalizePart(subject);
 			name = ExamName.normalizePart(name);
 			language = languageInput(language);
@@ -79,7 +93,8 @@ final class ExamImport {
 					ExamImport.code(this.subtype),
 					ExamImport.code(this.name),
 					ExamImport.code(this.language),
-					ExamImport.code(this.type));
+					ExamImport.code(this.type),
+					this.date);
 		}
 
 		List<Path> relativePaths() {
@@ -125,7 +140,9 @@ final class ExamImport {
 			final String prefix = sectionCode + "_" + subjectCode;
 			final String filename = String.join("_", prefix, examYear, seasonCode) + ExamImport.suffix(subtypeCode)
 					+ ExamImport.suffix(optionalName) + "_" + languageCode + "_" + typeCode + ".pdf";
-			return Path.of(sectionCode, prefix, filename);
+			if (!ExamName.date(filename).isEmpty())
+				throw new IllegalArgumentException("Use the date field for an exam date.");
+			return Path.of(sectionCode, prefix, ExamName.withDate(filename, this.date));
 		}
 	}
 
@@ -174,7 +191,9 @@ final class ExamImport {
 	}
 
 	static Fields parse(final String filename) {
-		final var match = ExamImport.NAME.matcher(filename.toUpperCase(Locale.ROOT));
+		final String date = ExamName.date(filename);
+		final String undated = date.isEmpty() ? filename : ExamName.withDate(filename, "");
+		final var match = ExamImport.NAME.matcher(undated.toUpperCase(Locale.ROOT));
 		if (!match.matches()) {
 			return null;
 		}
@@ -200,7 +219,8 @@ final class ExamImport {
 						: match.group(4),
 				name,
 				language.isEmpty() ? "VNONE" : language,
-				match.group(6));
+				match.group(6),
+				date);
 	}
 
 	static String words(final String filename) {

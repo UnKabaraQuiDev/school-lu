@@ -44,7 +44,7 @@ final class ExercisePages {
 		image = template(root, "exercise-image", "IMG_SRC", "IMG_ALT");
 	}
 
-	void render(Path file, Map<Path, String> output) throws IOException {
+	void render(Path file, Map<Path, String> output, CalendarPages calendar) throws IOException {
 		try (var csv = read(file, "Source", "Exercise Index", "Alternative Index", "Attachment", "SourceExam")) {
 			for (var row : csv) {
 				Session session = session(row);
@@ -75,8 +75,15 @@ final class ExercisePages {
 			exam.links.forEach(link -> links.append(link.type.button(link.path, false, true)));
 			StringBuilder content = new StringBuilder();
 			exam.exercises.forEach((index, rows) -> content.append(renderExercise(index, rows)));
+			String dates = calendar.dates(s);
+			String header = page;
+			if (!dates.isEmpty() && !page.contains("{{DATE}}")) {
+				// Support the original Pages template until it supplies its own date slot.
+				header = page.replace("</h1>", "</h1><p class=\"text-gray-600 mt-1\">{{DATE}}</p>");
+			}
 			output.put(detail(root, s),
-					page.replace("{{SECTION}}", s.section())
+					header.replace("{{DATE}}", dates)
+							.replace("{{SECTION}}", s.section())
 							.replace("{{SUBJECT}}", s.subject())
 							.replace("{{YEAR}}", s.year())
 							.replace("{{SEASON}}", s.season())

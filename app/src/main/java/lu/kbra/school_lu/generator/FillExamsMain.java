@@ -15,6 +15,7 @@ public final class FillExamsMain {
 		EXAM,
 		ALL,
 		COVERAGE,
+		CALENDAR,
 		INDEX,
 		SECTIONS,
 		SUBJECTS,
@@ -32,6 +33,12 @@ public final class FillExamsMain {
 	public static class Exam {
 		public static void main(String[] args) throws IOException {
 			run(Scope.EXAM, args);
+		}
+	}
+
+	public static class Calendar {
+		public static void main(String[] args) throws IOException {
+			run(Scope.CALENDAR, args);
 		}
 	}
 
@@ -120,11 +127,16 @@ public final class FillExamsMain {
 		Path exams = data.resolve("exams");
 		Map<Path, String> output = new LinkedHashMap<>();
 		// Render first so invalid CSV or templates cannot wipe the previous site.
+		var listings = new ListingPages(root, scope, output);
+		Path db = exams.resolve("db.csv");
+		if (scope != Scope.EXAM || Files.isRegularFile(db)) {
+			listings.load(db);
+		}
 		if (scope == Scope.FULL || scope == Scope.EXAM) {
-			new ExercisePages(root).render(exams.resolve("exercises.csv"), output);
+			new ExercisePages(root).render(exams.resolve("exercises.csv"), output, listings.calendar);
 		}
 		if (scope != Scope.EXAM) {
-			new ListingPages(root, scope, output).render(exams.resolve("db.csv"));
+			listings.render();
 		}
 		for (Path file : output.keySet()) {
 			for (Path path = file; path != null && path.startsWith(root); path = path.getParent()) {

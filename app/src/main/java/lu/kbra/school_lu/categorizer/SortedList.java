@@ -35,6 +35,11 @@ final class SortedList {
 	private String comparisonWarning = "";
 	private boolean writable = true;
 
+	// Date review uses only the OCR cache and leaves copy records intact.
+	SortedList(final Path source, final List<Path> pdfs) {
+		this(source, null, pdfs, null);
+	}
+
 	SortedList(final Path source, final Path destination, final List<Path> pdfs, final ExamImport.Catalog catalog) {
 		this.source = source;
 		this.destination = destination;
@@ -64,6 +69,8 @@ final class SortedList {
 					}
 				}
 			}
+			if (destination == null)
+				return;
 			final var saved = this.destinations.get(destination.toString());
 			if (saved == null) {
 				this.copied.putAll(catalog.existingCopies(destination, pdfs));
@@ -121,13 +128,24 @@ final class SortedList {
 	// Rename mode can run without a source directory. Reconcile its changes when the source is
 	// reopened.
 	private static Path resolveRenamedCopy(final Path pdf, final Path old, final ExamImport.Catalog catalog) throws IOException {
-		if (LanguageRenamer.isUnknown(old) && !Files.exists(old)) {
+		if (Files.exists(old) || !Files.isDirectory(old.getParent()) || ExamName.attachment(old) == null)
+			return old;
+		final var names = new java.util.HashSet<String>();
+		names.add(ExamName.withDate(old.getFileName().toString(), ""));
+		if (LanguageRenamer.isUnknown(old)) {
 			for (final String language : catalog.languageCombinations()) {
 				if (!"VNONE".equals(language)) {
-					final Path candidate = LanguageRenamer.target(old, language);
-					if (Files.isRegularFile(candidate) && Files.mismatch(pdf, candidate) == -1) {
-						return candidate;
-					}
+					final Path target = LanguageRenamer.target(old, language);
+					names.add(ExamName.withDate(target.getFileName().toString(), ""));
+				}
+			}
+		}
+		try (var children = Files.newDirectoryStream(old.getParent())) {
+			for (final Path candidate : children) {
+				if (!Files.isRegularFile(candidate) || ExamName.attachment(candidate) == null)
+					continue;
+				if (names.contains(ExamName.withDate(candidate.getFileName().toString(), "")) && Files.mismatch(pdf, candidate) == -1) {
+					return candidate;
 				}
 			}
 		}
@@ -193,14 +211,24 @@ final class SortedList {
 		this.save();
 	}
 
+	void renamed(final Path file, final Path target) {
+		final var scan = scans.remove(file);
+		if (scan != null) {
+			scans.put(target, scan);
+			save();
+		}
+	}
+
 	private synchronized void save() {
 		if (!this.writable) {
 			return;
 		}
-		final Map<String, List<String>> entries = new TreeMap<>();
-		this.copied.forEach((pdf, targets) -> entries.put(this.source.relativize(pdf).toString(),
-				targets.stream().map(this.destination::relativize).map(Path::toString).toList()));
-		this.destinations.put(this.destination.toString(), entries);
+		if (this.destination != null) {
+			final Map<String, List<String>> entries = new TreeMap<>();
+			this.copied.forEach((pdf, targets) -> entries.put(this.source.relativize(pdf).toString(),
+					targets.stream().map(this.destination::relativize).map(Path::toString).toList()));
+			this.destinations.put(this.destination.toString(), entries);
+		}
 		try {
 			final Path temp = Files.createTempFile(this.source, ".sorted-", ".tmp");
 			try {

@@ -58,6 +58,50 @@ class FillExamsMainTest {
 	}
 
 	@Test
+	void generatesDatedHeadersAndDailyCalendarsWithoutDuplicateAttachments() throws IOException {
+		Files.writeString(exams.resolve("db.csv"), """
+				Section,Subject,Year,Season,Subtype,Name,Language,Qualifier,Attachement,Source,Date
+				CA,MATH,2024,SUMMER,NORMAL,,VNONE,STATEMENT,exams/source.pdf,,2024-06-07
+				CA,MATH,2024,SUMMER,NORMAL,,VNONE,SOLUTION,exams/key.pdf,,2024-06-07
+				CA,MATH,2024,SUMMER,REP,,VNONE,STATEMENT,exams/rep.pdf,,2024-06-11
+				CB,FRANC,2024,SUMMER,NORMAL,,VFRENCH,STATEMENT,exams/other.pdf,,2024-06-07
+				CC,MATH,2024,SUMMER,NORMAL,,VNONE,SOLUTION,exams/sibling.pdf,,
+				""");
+		Files.writeString(root.resolve("exam.template.html"), "<header><h1>Exam</h1></header>{{LINKS}}{{EXERCISES}}{{REUSE}}");
+		FillExamsMain.generate(pages, data, Scope.FULL);
+		String calendar = page("calendar");
+		assertEquals(2, calendar.split("<article>", -1).length - 1);
+		assertEquals(3, calendar.split("<li>", -1).length - 1);
+		assertTrue(calendar.indexOf("2024-06-07") < calendar.indexOf("2024-06-11"));
+		assertTrue(calendar.contains("Friday"));
+		assertTrue(calendar.contains("CB · FRANC"));
+		assertTrue(calendar.contains("/exam-db/CA/MATH/2024/#CA-MATH-2024-SUMMER_NORMAL_VNONE"));
+		assertTrue(page("CA/MATH/2024").contains("id=\"CA-MATH-2024-SUMMER_NORMAL_VNONE\""));
+		assertTrue(page("CA/calendar").contains("SUMMER · REP"));
+		assertFalse(page("CA/calendar").contains("CB · FRANC"));
+		assertTrue(page("CC/calendar").contains("No exam dates"));
+		assertTrue(page("CA").contains("href=\"calendar/\""));
+		assertTrue(page("").contains("href=\"calendar/\""));
+		String detail = page("CA/MATH/2024/SUMMER_NORMAL_VNONE");
+		assertTrue(detail.substring(0, detail.indexOf("</header>")).contains("2024-06-07"));
+		assertFalse(detail.contains("2024-06-11"));
+		assertTrue(page("all").contains(">Date</th>"));
+		assertTrue(page("CA/MATH").contains("2024-06-11"));
+		Files.delete(exams.resolve("exercises.csv"));
+		Files.delete(root.resolve("calendar/index.html"));
+		FillExamsMain.generate(pages, data, Scope.CALENDAR);
+		assertEquals(calendar, page("calendar"));
+	}
+
+	@Test
+	void oldIndexesKeepUndatedHeadersAndEmptyCalendars() throws IOException {
+		Files.writeString(root.resolve("exam.template.html"), "<header>{{DATE}}</header>{{LINKS}}{{EXERCISES}}{{REUSE}}");
+		FillExamsMain.generate(pages, data, Scope.FULL);
+		assertTrue(page("CA/MATH/2024/SUMMER_NORMAL_VNONE").contains("<header></header>"));
+		assertTrue(page("calendar").contains("No exam dates"));
+	}
+
+	@Test
 	void separateLanguageColumnPreservesListingAndExerciseLinks() throws IOException {
 		Path db = exams.resolve("db.csv");
 		String legacy = Files.readString(db);

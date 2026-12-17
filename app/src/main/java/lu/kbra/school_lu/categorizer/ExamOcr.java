@@ -74,7 +74,8 @@ final class ExamOcr {
 					values.subtype(),
 					values.name(),
 					values.language(),
-					values.type());
+					values.type(),
+					date.isEmpty() ? values.date() : date);
 		}
 	}
 

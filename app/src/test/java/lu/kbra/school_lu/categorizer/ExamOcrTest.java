@@ -50,6 +50,7 @@ class ExamOcrTest {
 		final Path file = Path.of("MATH_juin_repêchage.pdf");
 		final var values = changed.apply(ExamImport.suggest(file, new ExamImport.Catalog(), null), OcrBatch.season(file));
 		assertEquals("2024", values.year());
+		assertEquals("2024-09-03", values.date());
 		assertEquals("SUMMER", values.season());
 		assertEquals("REP", values.subtype());
 	}

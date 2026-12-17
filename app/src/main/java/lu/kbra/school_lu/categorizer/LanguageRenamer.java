@@ -23,6 +23,10 @@ final class LanguageRenamer {
 	private final Map<Path, Path> links = new HashMap<>();
 
 	List<Path> scan(final Path root, final ExamImport.Catalog catalog) throws IOException {
+		return scan(root, catalog, false);
+	}
+
+	List<Path> scan(final Path root, final ExamImport.Catalog catalog, final boolean dates) throws IOException {
 		final var pending = new ArrayList<Path>();
 		this.links.clear();
 		// Do not descend into linked directories. A linked PDF itself can be renamed.
@@ -41,12 +45,14 @@ final class LanguageRenamer {
 					catalog.add(fields);
 					catalog.index(path);
 				}
-				if (isUnknown(path)) {
+				if (dates ? fields != null : isUnknown(path)) {
 					pending.add(path);
 				}
 			}
 		}
 		pending.sort(Comparator.comparing(Path::toString, String.CASE_INSENSITIVE_ORDER));
+		if (dates)
+			pending.sort(Comparator.comparing(path -> !ExamName.date(path.getFileName().toString()).isEmpty()));
 		return pending;
 	}
 
@@ -67,7 +73,17 @@ final class LanguageRenamer {
 	}
 
 	void rename(final Path pdf, final String language) throws IOException {
-		final Path target = target(pdf, language);
+		move(pdf, target(pdf, language));
+	}
+
+	static Path dateTarget(final Path pdf, final String date) {
+		final Path target = pdf.resolveSibling(ExamName.withDate(pdf.getFileName().toString(), date));
+		if (pdf.equals(target))
+			throw new IllegalArgumentException("Enter a different date or skip to the next document.");
+		return target;
+	}
+
+	void move(final Path pdf, final Path target) throws IOException {
 		final Path crop = ExamFiles.output(pdf);
 		final Path newCrop = ExamFiles.output(target);
 		final boolean moveCrop = Files.exists(crop, NOFOLLOW_LINKS);

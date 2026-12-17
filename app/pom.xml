@@ -94,6 +94,12 @@
 			</properties>
 		</profile>
 		<profile>
+			<id>fill-exam-calendar</id>
+			<properties>
+				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain$Calendar</app.mainClass>
+			</properties>
+		</profile>
+		<profile>
 			<id>fill-exam-coverage</id>
 			<properties>
 				<app.mainClass>lu.kbra.school_lu.generator.FillExamsMain$Coverage</app.mainClass>

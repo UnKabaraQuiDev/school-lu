@@ -13,7 +13,7 @@ import lu.kbra.school_lu.common.Repository;
 
 public final class IndexExamsMain {
 	private static final List<String> HEADER = List
-			.of("Section", "Subject", "Year", "Season", "Subtype", "Name", "Language", "Qualifier", "Attachement", "Source");
+			.of("Section", "Subject", "Year", "Season", "Subtype", "Name", "Language", "Qualifier", "Attachement", "Source", "Date");
 
 	private record Attachment(ExamName exam, String path, String source) {
 		List<String> row() {
@@ -27,7 +27,8 @@ public final class IndexExamsMain {
 					session.language(),
 					exam.qualifier(),
 					path,
-					source);
+					source,
+					exam.date());
 		}
 	}
 

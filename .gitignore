@@ -1,1 +1,3 @@
 .local/
+/exams/sorted.list
+/exams/.sorted-*.tmp

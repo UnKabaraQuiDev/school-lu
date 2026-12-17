@@ -68,6 +68,12 @@ The year comes from the detected date. January and February map to `JANUARY`, Ma
 
 Blue outlines mark dates and orange outlines mark sections. Drag inside an outline to move it or drag its lower-right handle to resize it. To mark a missing field, choose **DATE** or **SECTIONS** below the preview and draw a box on any page. Click **Rerun OCR** to update that field. A failed match keeps the previous result. Check the suggested sections before copying, since each comma-separated code creates a destination.
 
+### Record or correct an exam date
+
+The optional **Date** field accepts `YYYY-MM-DD`. OCR fills it for undated PDFs. The date follows the season and optional subtype, before the optional part and language, as in `GIN_MATH_2024_SUMMER_REP_2024-06-07_PART-A_VFRENCH_ENONCE.pdf`. Leave it blank to keep the older filename format.
+
+Choose **Rename dates** in the mode menu to review existing destination PDFs, starting with undated files. Compare the filename date with the OCR result in the status bar. Edit the date or rerun OCR on a date box, then use **Rename and next** (Ctrl+Enter) to apply it. **Next document** skips a file. Clearing an existing date removes it from the filename. The renamer moves the matching crop directory and updates links inside the destination. It refuses to overwrite an existing target. The destination’s `sorted.list` caches scans locally.
+
 ## Generate the exam website
 
 Run the full generator from `app/` with the Pages checkout in `../pages/`.
@@ -80,8 +86,9 @@ The generator reads `exams/db.csv` and `exams/exercises.csv` from the main check
 
 | Maven profile | Output under `exam-db/` |
 | --- | --- |
-| `fill-exams` | All seven page types and stale page cleanup |
+| `fill-exams` | All page types and stale page cleanup |
 | `fill-exam-exam` | Exercise images, documents and reuse tables in `SECTION/SUBJECT/YEAR/SEASON_SUBTYPE_PART/index.html` |
+| `fill-exam-calendar` | Dated exams by day at `calendar/index.html` and `SECTION/calendar/index.html` |
 | `fill-exam-coverage` | Availability matrix at `coverage/index.html` and per-section matrices at `SECTION/all/index.html` |
 | `fill-exam-all` | Complete attachment listing in `all/index.html` |
 | `fill-exam-index` | Section directory in `index.html` |
@@ -89,7 +96,9 @@ The generator reads `exams/db.csv` and `exams/exercises.csv` from the main check
 | `fill-exam-subjects` | Exams for each subject |
 | `fill-exam-years` | Exams for each year within a subject |
 
-All eight profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. In `exams/db.csv`, `Name` holds the optional part (for example `PART-A`) and `Language` holds the full code (for example `VFRENCH-VGERMAN`). An unnamed exam has an empty `Name`. Page paths, source keys and `exercises.csv` keep the combined part, such as `PART-A_VFRENCH-VGERMAN`.
+All generator profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. In `exams/db.csv`, `Name` holds the optional part (for example `PART-A`) and `Language` holds the full code (for example `VFRENCH-VGERMAN`). An unnamed exam has an empty `Name`. Page paths, source keys and `exercises.csv` keep the combined part, such as `PART-A_VFRENCH-VGERMAN`.
+
+After renaming files, rebuild both indexes with `mvn -Pindex-exams compile exec:java` and `mvn -Pindex-exercises compile exec:java` before generating pages locally. The `Date` column in `db.csv` is blank for undated files. Older indexes without this column still work. Dates appear in listings and exam headers. An exam template can position the date with `{{DATE}}`. The calendar groups attachments for the same exam and day and links to the matching year listing. Undated exams remain in the listings.
 
 From the Pages checkout with the main worktree at `data/`, run `bash .github/scripts/fill-exams.sh`. CI runs the equivalent command with tests enabled.
 
