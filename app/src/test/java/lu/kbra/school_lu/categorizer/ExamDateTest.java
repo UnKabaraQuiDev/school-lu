@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -16,6 +17,53 @@ import lu.kbra.school_lu.common.IndexCsv;
 import lu.kbra.school_lu.indexexams.IndexExamsMain;
 
 class ExamDateTest {
+	@Test
+	void savesOnlySuccessfulMovesInOneCacheUpdate(@TempDir Path root) throws IOException {
+		final Path first = Files.createFile(root.resolve("CA_A_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final Path second = Files.createFile(root.resolve("CA_B_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final Path skipped = Files.createFile(root.resolve("CA_C_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final var cache = new SortedList(root, List.of(first, second, skipped));
+		final var a = new ExamOcr.Result("2024-06-07", null, "CA", null);
+		final var b = new ExamOcr.Result("2024-06-08", null, "CA", null);
+		cache.scanned(first, a);
+		cache.scanned(second, b);
+		cache.scanned(skipped, ExamOcr.Result.EMPTY);
+		final Path renamedA = Files.move(first, LanguageRenamer.dateTarget(first, a.date()));
+		final Path renamedB = Files.move(second, LanguageRenamer.dateTarget(second, b.date()));
+		cache.renamed(Map.of(first, renamedA, second, renamedB));
+		final var reopened = new SortedList(root, List.of(renamedA, renamedB, skipped));
+		assertEquals(a, reopened.result(renamedA));
+		assertEquals(b, reopened.result(renamedB));
+		assertEquals(ExamOcr.Result.EMPTY, reopened.result(skipped));
+		assertNull(cache.result(first));
+		assertNull(cache.result(second));
+	}
+
+	@Test
+	void bulkDatesFreezeCompletedScansAndRespectReviewEdits(@TempDir Path root) throws IOException {
+		final Path first = Files.createFile(root.resolve("CA_A_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final Path edited = Files.createFile(root.resolve("CA_B_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final Path dated = Files.createFile(root.resolve("CA_C_2024_SUMMER_2024-06-05_VNONE_ENONCE.pdf"));
+		final Path pending = Files.createFile(root.resolve("CA_D_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final Path blank = Files.createFile(root.resolve("CA_E_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final Path invalid = Files.createFile(root.resolve("CA_F_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final Path missing = Files.createFile(root.resolve("CA_G_2024_SUMMER_VNONE_ENONCE.pdf"));
+		final var files = List.of(first, edited, dated, pending, blank, invalid, missing);
+		final var cache = new SortedList(root, files);
+		final var result = new ExamOcr.Result("2024-06-07", null, "CA", null);
+		for (final Path file : List.of(first, edited, dated, blank, invalid))
+			cache.scanned(file, result);
+		cache.scanned(missing, ExamOcr.Result.EMPTY);
+		final var ocr = new OcrBatch(cache, update -> fail());
+		final var drafts = Map.of(edited, "2024-06-08", blank, "", invalid, "2024-02-31");
+		final var changes = LanguageRenamer.readyDates(ocr.completed(files), cache, drafts);
+		cache.scanned(pending, result);
+		assertEquals(List.of(new LanguageRenamer.DateChange(first, LanguageRenamer.dateTarget(first, "2024-06-07")),
+				new LanguageRenamer.DateChange(edited, LanguageRenamer.dateTarget(edited, "2024-06-08"))), changes);
+		assertEquals(3, LanguageRenamer.readyDates(ocr.completed(files), cache, drafts).size());
+		ocr.stop();
+	}
+
 	@Test
 	void datesRoundTripWithoutChangingSessionOrPart() {
 		for (String legacy : List.of("CA_MATH_2024_SUMMER_VNONE_ENONCE.pdf",

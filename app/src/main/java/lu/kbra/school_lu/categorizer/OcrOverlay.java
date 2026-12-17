@@ -2,6 +2,7 @@ package lu.kbra.school_lu.categorizer;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.FlowLayout;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -19,7 +20,7 @@ import lu.kbra.school_lu.categorizer.ExamOcr.Box;
 import lu.kbra.school_lu.categorizer.ExamOcr.Field;
 
 final class OcrOverlay extends MouseAdapter {
-	final JPanel controls = new JPanel();
+	final JPanel controls = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
 	private final JComboBox<Field> field = new JComboBox<>(Field.values());
 	private final JButton rerun = new JButton("Rerun OCR");
 	private final EnumMap<Field, Box> boxes = new EnumMap<>(Field.class);

@@ -5,8 +5,11 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -23,17 +26,38 @@ final class OcrBatch {
 	private final SortedList cache;
 	private final Consumer<Update> listener;
 	private final ArrayDeque<Request> pending = new ArrayDeque<>();
-	private final java.util.concurrent.ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
-		final var thread = new Thread(task, "categorizer-ocr");
-		thread.setDaemon(true);
-		return thread;
-	});
-	private boolean running;
+
+	@FunctionalInterface
+	interface Scanner {
+		ExamOcr.Result scan(Path file, ExamOcr.Box box, String season) throws IOException, InterruptedException;
+	}
+
+	// Only the Swing thread changes the queue and the set of PDFs in flight.
+	private final Set<Path> running = new HashSet<>();
+	private final int parallelism;
+	private final ExecutorService workers;
+	private final Scanner scanner;
 	private int failures;
 
 	OcrBatch(final SortedList cache, final Consumer<Update> listener) {
+		this(cache, listener, workerCount(Runtime.getRuntime().availableProcessors()), ExamOcr::scan);
+	}
+
+	static int workerCount(final int processors) {
+		final int defaultCount = Math.min(12, Math.max(1, processors - 2));
+		return Math.max(1, Math.min(processors, Integer.getInteger("categorizer.ocr.workers", defaultCount)));
+	}
+
+	OcrBatch(final SortedList cache, final Consumer<Update> listener, final int parallelism, final Scanner scanner) {
 		this.cache = cache;
 		this.listener = listener;
+		this.parallelism = parallelism;
+		this.scanner = scanner;
+		this.workers = Executors.newFixedThreadPool(parallelism, task -> {
+			final var thread = new Thread(task, "categorizer-ocr");
+			thread.setDaemon(true);
+			return thread;
+		});
 	}
 
 	static String season(final Path file) {
@@ -68,6 +92,14 @@ final class OcrBatch {
 				.thenComparing(Path::toString));
 	}
 
+	// A manual rescan can still be pending for a file with a cached date.
+	List<Path> completed(final List<Path> files) {
+		final var unfinished = new HashSet<>(running);
+		for (final var request : pending)
+			unfinished.add(request.file);
+		return files.stream().filter(file -> !unfinished.contains(file) && cache.result(file) != null).toList();
+	}
+
 	void start(final List<Path> files) {
 		for (final Path file : files) {
 			if (cache.result(file) == null)
@@ -77,6 +109,8 @@ final class OcrBatch {
 	}
 
 	void rerun(final Path file, final ExamOcr.Field field, final ExamOcr.Box box) {
+		// Keep only the newest queued selection for this field.
+		pending.removeIf(request -> request.field == field && request.file.equals(file));
 		pending.addFirst(new Request(file, field, box));
 		// If manual review overtakes the queue, collect the other field first.
 		prioritize(file);
@@ -90,57 +124,66 @@ final class OcrBatch {
 	}
 
 	private void next() {
-		if (running || pending.isEmpty() || worker.isShutdown())
+		if (workers.isShutdown())
 			return;
-		running = true;
-		final Request request = pending.remove();
-		worker.execute(() -> {
-			try {
-				final var scan = ExamOcr.scan(request.file, request.box, season(request.file));
-				final var old = cache.result(request.file);
-				final var before = old == null ? ExamOcr.Result.EMPTY : old;
-				final var result = request.field == null ? scan : before.replace(request.field, scan);
-				if (Thread.interrupted())
-					return;
-				if (result == before) {
-					finish(request, null, "No match in selection");
-				} else {
-					cache.scanned(request.file, result);
-					finish(request, result, cache.warning());
-				}
-			} catch (final InterruptedException ex) {
-				Thread.currentThread().interrupt();
-			} catch (final ExamOcr.EngineUnavailable ex) {
-				SwingUtilities.invokeLater(pending::clear);
-				finish(request, null, ex.getMessage());
-			} catch (final IOException | RuntimeException ex) {
-				finish(request, null, "OCR failed: " + ex.getMessage());
+		// Keep waiting work here so selections and manual rescans can jump the queue.
+		final var requests = pending.iterator();
+		while (running.size() < parallelism && requests.hasNext()) {
+			final Request request = requests.next();
+			if (!running.add(request.file))
+				continue;
+			requests.remove();
+			workers.execute(() -> scan(request));
+		}
+	}
+
+	private void scan(final Request request) {
+		try {
+			final var scan = scanner.scan(request.file, request.box, season(request.file));
+			final var old = cache.result(request.file);
+			final var before = old == null ? ExamOcr.Result.EMPTY : old;
+			final var result = request.field == null ? scan : before.replace(request.field, scan);
+			if (Thread.interrupted())
+				return;
+			if (result == before) {
+				finish(request, null, "No match in selection");
+			} else {
+				cache.scanned(request.file, result);
+				finish(request, result, cache.warning());
 			}
-		});
+		} catch (final InterruptedException ex) {
+			Thread.currentThread().interrupt();
+		} catch (final ExamOcr.EngineUnavailable ex) {
+			SwingUtilities.invokeLater(pending::clear);
+			finish(request, null, ex.getMessage());
+		} catch (final IOException | RuntimeException ex) {
+			finish(request, null, "OCR failed: " + ex.getMessage());
+		}
 	}
 
 	private void finish(final Request request, final ExamOcr.Result result, final String message) {
 		SwingUtilities.invokeLater(() -> {
-			if (worker.isShutdown())
+			if (workers.isShutdown())
 				return;
-			running = false;
+			running.remove(request.file);
 			if (result == null && request.field == null)
 				failures++;
-			final String progress = pending.isEmpty() ? "OCR complete" : "OCR • " + pending.size() + " left";
+			final int remaining = pending.size() + running.size();
+			final String progress = remaining == 0 ? "OCR complete" : "OCR • " + remaining + " left";
 			listener.accept(new Update(request.file,
 					request.field,
 					result,
 					message.isEmpty() ? progress + (failures == 0 ? "" : " • " + failures + " failed") : message,
-					pending.isEmpty()));
+					remaining == 0));
 			next();
 		});
 	}
 
 	void stop() {
-		worker.shutdownNow();
+		workers.shutdownNow();
 	}
 
 	void awaitStop() throws InterruptedException {
-		worker.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+		workers.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
 	}
 }

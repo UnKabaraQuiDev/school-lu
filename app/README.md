@@ -64,6 +64,8 @@ mvn -Pcategorizer compile exec:java -Dexec.args="--source ../men.lu/downloads --
 
 Loading a source scans the top 35% of the first page of each PDF in the background. The categorizer saves dates, section codes and their locations in the source folder’s `sorted.list` alongside copy checkmarks. It reuses results while file size and modification time match. You can edit fields and copy files during the scan. OCR suggestions never copy files automatically.
 
+OCR scans multiple PDFs at once. By default it uses the processor count reported by Java minus two, with a minimum of one worker and a maximum of 12. For example, 12 available CPUs give 10 workers. To choose a different count, use `mvn -Pcategorizer -Dcategorizer.ocr.workers=8 compile exec:java` or pass `-Dcategorizer.ocr.workers=8` before `-jar` when running Java. Each worker uses a single Tesseract thread.
+
 The year comes from the detected date. January and February map to `JANUARY`, May through July to `SUMMER`, and September to `SEPTEMBER`. When several dates appear, the categorizer prefers one matching the filename season. If they disagree, the filename season wins and the status bar flags the conflict. After scanning, the list follows exam year and session, with normal exams before `REP`, then `AJOU`, and dates ascending within each group. Undated files come last.
 
 Blue outlines mark dates and orange outlines mark sections. Drag inside an outline to move it or drag its lower-right handle to resize it. To mark a missing field, choose **DATE** or **SECTIONS** below the preview and draw a box on any page. Click **Rerun OCR** to update that field. A failed match keeps the previous result. Check the suggested sections before copying, since each comma-separated code creates a destination.
@@ -73,6 +75,8 @@ Blue outlines mark dates and orange outlines mark sections. Drag inside an outli
 The optional **Date** field accepts `YYYY-MM-DD`. OCR fills it for undated PDFs. The date follows the season and optional subtype, before the optional part and language, as in `GIN_MATH_2024_SUMMER_REP_2024-06-07_PART-A_VFRENCH_ENONCE.pdf`. Leave it blank to keep the older filename format.
 
 Choose **Rename dates** in the mode menu to review existing destination PDFs, starting with undated files. Compare the filename date with the OCR result in the status bar. Edit the date or rerun OCR on a date box, then use **Rename and next** (Ctrl+Enter) to apply it. **Next document** skips a file. Clearing an existing date removes it from the filename. The renamer moves the matching crop directory and updates links inside the destination. It refuses to overwrite an existing target. The destination’s `sorted.list` caches scans locally.
+
+In **Rename dates**, use **Apply to all** in the bottom bar to rename undated PDFs whose scans are complete. Each file uses its own date, including any manual correction. Blank or invalid dates, unfinished scans and already dated files stay in the list. The preview stays in place while the bottom bar shows progress. The list and preview refresh once when the run ends. **Stop** ends the run after any move already in progress. Existing targets are never overwritten. Click **Apply to all** again to process scans completed since the last click.
 
 ## Generate the exam website
 

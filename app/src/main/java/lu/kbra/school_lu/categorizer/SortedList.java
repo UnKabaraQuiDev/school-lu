@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,6 +32,7 @@ final class SortedList {
 	}
 
 	private final Map<Path, Scan> scans = new ConcurrentHashMap<>();
+	private final AtomicBoolean unsavedScans = new AtomicBoolean();
 	private volatile String warning = "";
 	private String comparisonWarning = "";
 	private boolean writable = true;
@@ -208,15 +210,29 @@ final class SortedList {
 
 	void scanned(final Path pdf, final ExamOcr.Result result) throws IOException {
 		this.scans.put(pdf, new Scan(Files.size(pdf), Files.getLastModifiedTime(pdf).toMillis(), result));
-		this.save();
+		// One writer can persist several concurrent completions in the same atomic replacement.
+		unsavedScans.set(true);
+		synchronized (this) {
+			if (unsavedScans.getAndSet(false))
+				save();
+		}
 	}
 
 	void renamed(final Path file, final Path target) {
-		final var scan = scans.remove(file);
-		if (scan != null) {
-			scans.put(target, scan);
-			save();
+		renamed(Map.of(file, target));
+	}
+
+	synchronized void renamed(final Map<Path, Path> changes) {
+		boolean changed = false;
+		for (final var entry : changes.entrySet()) {
+			final var scan = scans.remove(entry.getKey());
+			if (scan != null) {
+				scans.put(entry.getValue(), scan);
+				changed = true;
+			}
 		}
+		if (changed)
+			save();
 	}
 
 	private synchronized void save() {
@@ -232,9 +248,10 @@ final class SortedList {
 		try {
 			final Path temp = Files.createTempFile(this.source, ".sorted-", ".tmp");
 			try {
-				final ObjectNode data = JSON.valueToTree(this.destinations);
-				final var results = data.putObject("@ocr");
-				this.scans.forEach((pdf, scan) -> results.set(this.source.relativize(pdf).toString(), JSON.valueToTree(scan)));
+				final Map<String, Object> data = new TreeMap<>(this.destinations);
+				final Map<String, Scan> results = new HashMap<>();
+				this.scans.forEach((pdf, scan) -> results.put(this.source.relativize(pdf).toString(), scan));
+				data.put("@ocr", results);
 				JSON.writeValue(temp.toFile(), data);
 				FileUpdates.replace(temp, this.cache);
 				this.warning = "";

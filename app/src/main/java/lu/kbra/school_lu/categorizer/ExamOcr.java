@@ -199,6 +199,8 @@ final class ExamOcr {
 				crop = box.pixels(area);
 				ImageIO.write(image.getSubimage(crop.x, crop.y, crop.width, crop.height), "png", input.toFile());
 			}
+			if (Thread.interrupted())
+				throw new InterruptedException();
 			final Path output = Files.createTempFile("exam-", ".tsv");
 			try {
 				final var builder = new ProcessBuilder("tesseract",

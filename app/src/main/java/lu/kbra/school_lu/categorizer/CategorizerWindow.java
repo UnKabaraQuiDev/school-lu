@@ -96,6 +96,8 @@ final class CategorizerWindow extends JFrame {
 	private final ExamPreview preview = new ExamPreview(this::rerun);
 	private final JButton previous = new JButton("Previous document");
 	private final JButton next = new JButton("Next document");
+	private final JButton applyAll = new JButton("Apply to all");
+	private DateRun dateRun;
 	private final JButton copy = new JButton("Copy and next");
 	private final JTextArea targetPath = new JTextArea(3, 15);
 	private final Map<Path, ExamImport.Fields> drafts = new HashMap<>();
@@ -254,6 +256,8 @@ final class CategorizerWindow extends JFrame {
 		final var navigation = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
 		navigation.add(this.previous);
 		navigation.add(this.next);
+		this.applyAll.setToolTipText("Rename undated PDFs with completed scans using each file’s reviewed or detected date.");
+		navigation.add(this.applyAll);
 		final var footer = new JPanel(new BorderLayout());
 		footer.add(navigation, BorderLayout.WEST);
 		footer.add(this.status, BorderLayout.CENTER);
@@ -328,6 +332,7 @@ final class CategorizerWindow extends JFrame {
 		this.previous.addActionListener(event -> this.select(this.current - 1));
 		this.next.addActionListener(event -> this.select(this.current + 1));
 		this.copy.addActionListener(event -> this.copy());
+		this.applyAll.addActionListener(event -> this.applyDates());
 		this.subtype.addActionListener(event -> this.update());
 		this.type.addActionListener(event -> this.update());
 		this.copy.setToolTipText("Copy and next (Ctrl+Enter)");
@@ -569,15 +574,16 @@ final class CategorizerWindow extends JFrame {
 				if (!result.date().isEmpty() && (update.field() == ExamOcr.Field.DATE || (!this.dateDrafts.containsKey(file)
 						&& ExamName.date(file.getFileName().toString()).isEmpty() && (!selected || this.date.getText().isBlank())))) {
 					this.dateDrafts.put(file, result.date());
-					if (selected)
+					if (selected && this.dateRun == null)
 						this.date.setText(result.date());
 				}
-				if (selected) {
+				if (selected && this.dateRun == null) {
 					this.preview.overlay.show(result, update.field());
 					this.documentStatus(file, result);
 				}
 			}
-			this.documents.repaint();
+			if (this.dateRun == null)
+				this.documents.repaint();
 			return;
 		}
 		if (result != null && (selected || this.drafts.containsKey(file))) {
@@ -824,6 +830,97 @@ final class CategorizerWindow extends JFrame {
 				: LanguageRenamer.target(file, this.language.value());
 	}
 
+	private void applyDates() {
+		if (this.dateRun != null) {
+			this.dateRun.stopped = true;
+			this.applyAll.setText("Stopping…");
+			this.applyAll.setEnabled(false);
+			return;
+		}
+		final Path selected = this.batch.pdfs.get(this.current);
+		if (!this.date.getText().isBlank() || this.batch.sorted.result(selected) != null)
+			this.dateDrafts.put(selected, this.date.getText());
+		final var changes = LanguageRenamer.readyDates(this.ocr.completed(this.batch.pdfs), this.batch.sorted, this.dateDrafts);
+		if (changes.isEmpty()) {
+			this.showStatus("No scanned, undated PDFs with a valid date are ready.");
+			return;
+		}
+		this.dateRun = new DateRun(changes);
+		this.applyAll.setText("Stop");
+		this.setBusy(true, "Renaming " + changes.size() + " PDFs…");
+		this.dateRun.execute();
+	}
+
+	private final class DateRun extends SwingWorker<Void, String> {
+		private final Batch active = batch;
+		private final List<LanguageRenamer.DateChange> changes;
+		private final Map<Path, Path> moved = new HashMap<>();
+		private int failures;
+		private String lastError;
+		private volatile boolean stopped;
+
+		DateRun(final List<LanguageRenamer.DateChange> changes) {
+			this.changes = changes;
+		}
+
+		@Override
+		protected Void doInBackground() {
+			try {
+				for (final var change : changes) {
+					if (stopped)
+						break;
+					publish("Renaming " + (moved.size() + failures + 1) + " / " + changes.size() + " • " + change.file().getFileName());
+					try {
+						active.renamer.move(change.file(), change.target());
+						moved.put(change.file(), change.target());
+					} catch (final IOException ex) {
+						failures++;
+						lastError = change.file().getFileName() + " • " + ex.getMessage();
+					}
+				}
+			} finally {
+				active.sorted.renamed(moved);
+			}
+			return null;
+		}
+
+		@Override
+		protected void process(final List<String> messages) {
+			if (dateRun == this)
+				showStatus(messages.get(messages.size() - 1));
+		}
+
+		@Override
+		protected void done() {
+			String message = stopped ? "Stopped" : "Finished";
+			try {
+				this.get();
+			} catch (final InterruptedException ex) {
+				Thread.currentThread().interrupt();
+				message = "Rename interrupted";
+			} catch (final ExecutionException ex) {
+				message = "Rename interrupted • " + ex.getCause().getMessage();
+			}
+			final Path selected = active.pdfs.get(current);
+			moved.forEach(active.catalog::renamed);
+			dateDrafts.keySet().removeAll(moved.keySet());
+			active.pdfs.removeIf(moved::containsKey);
+			dateRun = null;
+			applyAll.setText("Apply to all");
+			current = -1;
+			documents.setListData(active.pdfs.toArray(Path[]::new));
+			busy = false;
+			if (active.pdfs.isEmpty()) {
+				preview.document(null, List.of());
+				usage.clear();
+			} else {
+				select(Math.max(0, active.pdfs.indexOf(selected)));
+			}
+			setBusy(false,
+					message + " • " + moved.size() + " renamed" + (failures == 0 ? "" : " • " + failures + " failed • " + lastError));
+		}
+	}
+
 	private void renameAndNext(final int index, final Path file) {
 		final Path target = this.renameTarget(file);
 		final Batch active = this.batch;
@@ -922,6 +1019,9 @@ final class CategorizerWindow extends JFrame {
 		}
 		final boolean selected = this.current >= 0;
 		final boolean renaming = this.mode.getSelectedItem() != Mode.CATEGORIZE;
+		this.applyAll.setVisible(this.mode.getSelectedItem() == Mode.DATE);
+		this.applyAll.setEnabled(this.dateRun != null ? !this.dateRun.stopped
+				: (!this.busy && selected && Objects.equals(this.loadedDestination, this.destinationPath.getText().strip())));
 		this.mode.setEnabled(!this.busy);
 		this.sourcePath.setEnabled(!this.busy && !renaming);
 		this.destinationPath.setEnabled(!this.busy);

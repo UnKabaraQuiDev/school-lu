@@ -76,6 +76,28 @@ final class LanguageRenamer {
 		move(pdf, target(pdf, language));
 	}
 
+	record DateChange(Path file, Path target) {
+	}
+
+	// Freeze the set at click time. Scans that finish during a run belong to the next review.
+	static List<DateChange> readyDates(final List<Path> files, final SortedList cache, final Map<Path, String> drafts) {
+		final var changes = new ArrayList<DateChange>();
+		for (final Path file : files) {
+			final var scan = cache.result(file);
+			if (scan == null || !ExamName.date(file.getFileName().toString()).isEmpty())
+				continue;
+			final String date = drafts.getOrDefault(file, scan.date()).strip();
+			if (date.isEmpty())
+				continue;
+			try {
+				changes.add(new DateChange(file, dateTarget(file, date)));
+			} catch (final IllegalArgumentException ignored) {
+				// Leave incomplete edits in the review list.
+			}
+		}
+		return List.copyOf(changes);
+	}
+
 	static Path dateTarget(final Path pdf, final String date) {
 		final Path target = pdf.resolveSibling(ExamName.withDate(pdf.getFileName().toString(), date));
 		if (pdf.equals(target))
