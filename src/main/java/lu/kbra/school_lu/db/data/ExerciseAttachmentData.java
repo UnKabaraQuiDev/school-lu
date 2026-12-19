@@ -63,21 +63,25 @@ public class ExerciseAttachmentData implements DatabaseEntry {
 	@Nullable
 	private Rectangle2D.Float[] subtractiveRectangles;
 
-	public ExerciseAttachmentData(Long id) {
+	public ExerciseAttachmentData(final Long id) {
 		this.id = id;
 	}
 
-	public ExerciseAttachmentData(String location) {
+	public ExerciseAttachmentData(final String location) {
 		this.location = location;
 	}
 
-	public ExerciseAttachmentData(Long exerciseId, ExamAttachmentType qualifier, Integer alternativeIndex) {
+	public ExerciseAttachmentData(final Long exerciseId, final ExamAttachmentType qualifier, final Integer alternativeIndex) {
 		this.exerciseId = exerciseId;
 		this.qualifier = qualifier;
 		this.alternativeIndex = alternativeIndex;
 	}
 
-	public ExerciseAttachmentData(Long exerciseId, ExamAttachmentType qualifier, Integer alternativeIndex, String location) {
+	public ExerciseAttachmentData(
+			final Long exerciseId,
+			final ExamAttachmentType qualifier,
+			final Integer alternativeIndex,
+			final String location) {
 		this.exerciseId = exerciseId;
 		this.qualifier = qualifier;
 		this.alternativeIndex = alternativeIndex;
@@ -85,13 +89,13 @@ public class ExerciseAttachmentData implements DatabaseEntry {
 	}
 
 	public ExerciseAttachmentData(
-			Long exerciseId,
-			ExamAttachmentType qualifier,
-			Integer alternativeIndex,
-			String location,
-			Long examAttachmentId,
-			Float additiveRectangle,
-			Float[] subtractiveRectangles) {
+			final Long exerciseId,
+			final ExamAttachmentType qualifier,
+			final Integer alternativeIndex,
+			final String location,
+			final Long examAttachmentId,
+			final Float additiveRectangle,
+			final Float[] subtractiveRectangles) {
 		this.exerciseId = exerciseId;
 		this.qualifier = qualifier;
 		this.alternativeIndex = alternativeIndex;

@@ -27,7 +27,8 @@ public class UserData implements DatabaseEntry {
 	public static final String TEMPORARY_DOMAIN = "@school-lu.kbra.lu";
 
 	public boolean isFake() {
-		return !enabled && passwordHash != null && passwordHash.startsWith(TEMPORARY_PREFIX) && (username + TEMPORARY_DOMAIN).equals(email);
+		return !this.enabled && this.passwordHash != null && this.passwordHash.startsWith(UserData.TEMPORARY_PREFIX)
+				&& (this.username + UserData.TEMPORARY_DOMAIN).equals(this.email);
 	}
 
 	@Column
@@ -72,7 +73,7 @@ public class UserData implements DatabaseEntry {
 		this.id = id;
 	}
 
-	public UserData(String email) {
+	public UserData(final String email) {
 		this.email = email;
 	}
 

@@ -77,7 +77,7 @@ public class Rectangle2DFloatArrayEncodingType implements ArrayEncodingType<Stri
 			return;
 		}
 
-		stmt.setArray(index, stmt.getConnection().createArrayOf("BOX", (String[]) value));
+		stmt.setArray(index, stmt.getConnection().createArrayOf("BOX", value));
 	}
 
 }

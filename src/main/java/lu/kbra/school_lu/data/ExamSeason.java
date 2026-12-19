@@ -7,7 +7,7 @@ public enum ExamSeason {
 	EXERCICES,
 	JANUARY;
 
-	public static ExamSeason fromCsv(String value) {
+	public static ExamSeason fromCsv(final String value) {
 		return switch (value) {
 		case "JANUARY" -> JANUARY;
 		case "ETE", "SUMMER" -> SUMMER;

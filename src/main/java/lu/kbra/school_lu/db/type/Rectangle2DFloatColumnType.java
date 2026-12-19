@@ -14,8 +14,8 @@ public class Rectangle2DFloatColumnType implements ColumnType<Rectangle2D.Float,
 
 	private final EncodingType<Rectangle2D.Float> encodingType;
 
-	public Rectangle2DFloatColumnType(EncodingTypeProvider etp) {
-		encodingType = etp.getTypeFor(Rectangle2D.Float.class);
+	public Rectangle2DFloatColumnType(final EncodingTypeProvider etp) {
+		this.encodingType = etp.getTypeFor(Rectangle2D.Float.class);
 	}
 
 	@Override

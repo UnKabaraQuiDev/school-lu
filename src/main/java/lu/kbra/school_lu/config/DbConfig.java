@@ -39,7 +39,7 @@ public class DbConfig {
 
 	@Bean
 	@Order(1)
-	ValidationRule validationDbRule(TableValidatorFactory tvf) {
+	ValidationRule validationDbRule(final TableValidatorFactory tvf) {
 		return new ValidationRule(tvf);
 	}
 

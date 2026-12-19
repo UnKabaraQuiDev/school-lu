@@ -36,9 +36,9 @@ public class IpRateLimiter {
 	private final Map<Action, Limits> limits;
 	private final Clock clock;
 
-	public IpRateLimiter(RateLimitProperties properties, Clock clock) {
+	public IpRateLimiter(final RateLimitProperties properties, final Clock clock) {
 		this.clock = clock;
-		limits = Map.of(Action.REQUEST,
+		this.limits = Map.of(Action.REQUEST,
 				properties.requests(),
 				Action.TEMPORARY_CREATION,
 				properties.temporaryCreation(),
@@ -50,8 +50,8 @@ public class IpRateLimiter {
 				properties.linking());
 	}
 
-	public void check(HttpServletRequest request, HttpServletResponse response, Action action) {
-		long wait = retryAfter(request.getRemoteAddr(), action);
+	public void check(final HttpServletRequest request, final HttpServletResponse response, final Action action) {
+		final long wait = this.retryAfter(request.getRemoteAddr(), action);
 		if (wait > 0) {
 			response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(wait));
 			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
@@ -59,47 +59,47 @@ public class IpRateLimiter {
 	}
 
 	// Zero admits the request. Otherwise wait until all exhausted windows have reset.
-	public synchronized long retryAfter(String ip, Action action) {
-		long now = clock.instant().getEpochSecond();
-		Key key = new Key(ip, action);
-		Counters counters = entries.get(key);
+	public synchronized long retryAfter(final String ip, final Action action) {
+		final long now = this.clock.instant().getEpochSecond();
+		final Key key = new Key(ip, action);
+		Counters counters = this.entries.get(key);
 		if (counters == null) {
-			if (entries.size() >= MAX_KEYS) {
+			if (this.entries.size() >= IpRateLimiter.MAX_KEYS) {
 				return 60;
 			}
 			counters = new Counters();
-			entries.put(key, counters);
+			this.entries.put(key, counters);
 		}
-		return counters.acquire(now, limits.get(action));
+		return counters.acquire(now, this.limits.get(action));
 	}
 
 	@Scheduled(fixedRate = 60000)
 	synchronized void evictExpired() {
-		long now = clock.instant().getEpochSecond();
-		entries.values().removeIf(counters -> counters.resetAt[3] <= now);
+		final long now = this.clock.instant().getEpochSecond();
+		this.entries.values().removeIf(counters -> counters.resetAt[3] <= now);
 	}
 
 	private static class Counters {
 		final long[] resetAt = new long[4];
 		final int[] counts = new int[4];
 
-		long acquire(long now, Limits limits) {
-			int[] maximum = { limits.per10Min(), limits.perHour(), limits.perDay(), limits.perWeek() };
+		long acquire(final long now, final Limits limits) {
+			final int[] maximum = { limits.per10Min(), limits.perHour(), limits.perDay(), limits.perWeek() };
 			long wait = 0;
-			for (int i = 0; i < SECONDS.length; i++) {
-				if (now >= resetAt[i]) {
+			for (int i = 0; i < IpRateLimiter.SECONDS.length; i++) {
+				if (now >= this.resetAt[i]) {
 					// Unix epoch was Thursday. Align weeks to Monday 00:00 UTC.
-					long offset = i == 3 ? 3 * 86400 : 0;
-					resetAt[i] = now + SECONDS[i] - (now + offset) % SECONDS[i];
-					counts[i] = 0;
+					final long offset = i == 3 ? 3 * 86400 : 0;
+					this.resetAt[i] = now + IpRateLimiter.SECONDS[i] - (now + offset) % IpRateLimiter.SECONDS[i];
+					this.counts[i] = 0;
 				}
-				if (counts[i] >= maximum[i]) {
-					wait = Math.max(wait, resetAt[i] - now);
+				if (this.counts[i] >= maximum[i]) {
+					wait = Math.max(wait, this.resetAt[i] - now);
 				}
 			}
 			if (wait == 0) {
-				for (int i = 0; i < counts.length; i++) {
-					counts[i]++;
+				for (int i = 0; i < this.counts.length; i++) {
+					this.counts[i]++;
 				}
 			}
 			return wait;

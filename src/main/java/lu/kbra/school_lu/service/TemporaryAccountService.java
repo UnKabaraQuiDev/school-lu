@@ -38,18 +38,20 @@ public class TemporaryAccountService {
 
 	public UserData create() {
 		for (int attempt = 0; attempt < 10; attempt++) {
-			StringBuilder code = new StringBuilder();
+			final StringBuilder code = new StringBuilder();
 			for (int i = 0; i < 5; i++) {
-				code.append(ALPHABET.charAt(random.nextInt(ALPHABET.length())));
+				code.append(TemporaryAccountService.ALPHABET.charAt(this.random.nextInt(TemporaryAccountService.ALPHABET.length())));
 			}
-			UserData user = new UserData(code.toString(), code + UserData.TEMPORARY_DOMAIN, UserData.TEMPORARY_PREFIX + UUID.randomUUID());
+			final UserData user = new UserData(code.toString(),
+					code + UserData.TEMPORARY_DOMAIN,
+					UserData.TEMPORARY_PREFIX + UUID.randomUUID());
 			user.setEnabled(false);
-			user.setLastLogin(clock.instant());
+			user.setLastLogin(this.clock.instant());
 			try {
-				return users.insertAndReload(user);
-			} catch (DBException e) {
+				return this.users.insertAndReload(user);
+			} catch (final DBException e) {
 				// Only a unique violation can be resolved by generating another code.
-				if (!(e.getCause() instanceof SQLException sql) || !"23505".equals(sql.getSQLState())) {
+				if (!(e.getCause() instanceof final SQLException sql) || !"23505".equals(sql.getSQLState())) {
 					throw e;
 				}
 			}
@@ -57,30 +59,30 @@ public class TemporaryAccountService {
 		throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
 	}
 
-	public UserData link(String code) {
-		return users.byUsername(code).flatMap(this::active).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	public UserData link(final String code) {
+		return this.users.byUsername(code).flatMap(this::active).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 	}
 
-	public String token(UserData user) {
+	public String token(final UserData user) {
 		return user.getId() + "." + user.getPasswordHash().substring(UserData.TEMPORARY_PREFIX.length());
 	}
 
-	public Optional<UserData> resume(String value) {
-		var matcher = TOKEN.matcher(value);
+	public Optional<UserData> resume(final String value) {
+		final var matcher = TemporaryAccountService.TOKEN.matcher(value);
 		if (!matcher.matches()) {
 			return Optional.empty();
 		}
-		return users.loadIfExists(new UserData(Long.parseLong(matcher.group(1))))
+		return this.users.loadIfExists(new UserData(Long.parseLong(matcher.group(1))))
 				.filter(UserData::isFake)
 				.filter(user -> MessageDigest.isEqual(value.getBytes(StandardCharsets.US_ASCII),
-						token(user).getBytes(StandardCharsets.US_ASCII)))
+						this.token(user).getBytes(StandardCharsets.US_ASCII)))
 				.flatMap(this::active);
 	}
 
-	private Optional<UserData> active(UserData user) {
-		Instant now = clock.instant();
-		Instant last = user.getLastLogin();
-		if (!user.isFake() || last == null || !last.plus(LIFETIME).isAfter(now)) {
+	private Optional<UserData> active(final UserData user) {
+		final Instant now = this.clock.instant();
+		final Instant last = user.getLastLogin();
+		if (!user.isFake() || last == null || !last.plus(TemporaryAccountService.LIFETIME).isAfter(now)) {
 			return Optional.empty();
 		}
 		if (!last.isBefore(now.truncatedTo(ChronoUnit.DAYS))) {
@@ -88,17 +90,20 @@ public class TemporaryAccountService {
 		}
 		user.setLastLogin(now);
 		try {
-			return Optional.of(users.updateAndReload(user));
-		} catch (VersionConflictException e) {
+			return Optional.of(this.users.updateAndReload(user));
+		} catch (final VersionConflictException e) {
 			// A second device may already have renewed this account.
-			return users.loadIfExists(new UserData(user.getId()))
+			return this.users.loadIfExists(new UserData(user.getId()))
 					.filter(UserData::isFake)
-					.filter(updated -> updated.getLastLogin().isAfter(now.minus(LIFETIME)));
+					.filter(updated -> updated.getLastLogin().isAfter(now.minus(TemporaryAccountService.LIFETIME)));
 		}
 	}
 
 	@Scheduled(cron = "${app.training.cleanup-cron:0 0 3 * * *}", zone = "UTC")
 	public void deleteExpired() {
-		users.inactiveSince(clock.instant().minus(LIFETIME)).stream().filter(UserData::isFake).forEach(users::deleteIfExists);
+		this.users.inactiveSince(this.clock.instant().minus(TemporaryAccountService.LIFETIME))
+				.stream()
+				.filter(UserData::isFake)
+				.forEach(this.users::deleteIfExists);
 	}
 }

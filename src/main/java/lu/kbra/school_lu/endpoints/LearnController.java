@@ -106,7 +106,7 @@ public class LearnController {
 		if (content != null) {
 			try {
 				result = this.objectMapper.readValue(content, NextExercise.class);
-			} catch (JsonProcessingException e) {
+			} catch (final JsonProcessingException e) {
 				result = null;
 			}
 		} else {
@@ -192,11 +192,11 @@ public class LearnController {
 			return ResponseEntity.badRequest()
 					.body(new ErrorBody("Year range probably too restrictive.",
 							request.withSolutionOnly()
-									? exerciseTable.countWithSolutionAnySubjectAllTagsNotStatusByYear(subjects,
+									? this.exerciseTable.countWithSolutionAnySubjectAllTagsNotStatusByYear(subjects,
 											request.requiredTags(),
 											userData,
 											request.excludeSuccess() ? ExerciseStatus.SUCCESS : null)
-									: exerciseTable.countByAnySubjectAllTagsNotStatusByYear(subjects,
+									: this.exerciseTable.countByAnySubjectAllTagsNotStatusByYear(subjects,
 											request.requiredTags(),
 											userData,
 											request.excludeSuccess() ? ExerciseStatus.SUCCESS : null)));

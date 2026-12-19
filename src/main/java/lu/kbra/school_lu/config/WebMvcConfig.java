@@ -20,8 +20,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
 	private final TrainingAccounts trainingAccounts;
 
 	@Override
-	public void addInterceptors(InterceptorRegistry registry) {
-		registry.addInterceptor(trainingAccounts).excludePathPatterns("/learn/link", "/register", "/error");
+	public void addInterceptors(final InterceptorRegistry registry) {
+		registry.addInterceptor(this.trainingAccounts).excludePathPatterns("/learn/link", "/register", "/error");
 	}
 
 	@Override

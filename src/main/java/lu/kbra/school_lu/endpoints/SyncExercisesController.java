@@ -113,6 +113,21 @@ public class SyncExercisesController {
 
 		this.userPermissionService.requireAllPermissions(userData, UserPermissionType.MANAGE_EXERCISE);
 
+		return this.importIndex(file,
+				allowSectionCreation,
+				allowSubjectCreation,
+				allowExamCreation,
+				allowExamAttachmentCreation,
+				allowTagCreation);
+	}
+
+	SseEmitter importIndex(
+			final MultipartFile file,
+			final boolean allowSectionCreation,
+			final boolean allowSubjectCreation,
+			final boolean allowExamCreation,
+			final boolean allowExamAttachmentCreation,
+			final boolean allowTagCreation) {
 		final SseEmitter emitter = new SseEmitter(0L);
 
 		if (file.isEmpty()) {

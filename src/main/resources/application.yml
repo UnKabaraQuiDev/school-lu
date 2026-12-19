@@ -19,6 +19,9 @@ app:
       reports: { per-10-min: 5, per-hour: 15, per-day: 40, per-week: 100 }
     remember-me:
       sk: ""
+  ntfy:
+    url: ""
+    token: ""
 
 pclib:
   db:

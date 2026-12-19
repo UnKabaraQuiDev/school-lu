@@ -62,13 +62,14 @@ public class AuthController {
 			@Valid @RequestBody final RegisterRequest request,
 			final HttpServletRequest httpRequest,
 			final HttpServletResponse response) {
-		limiter.check(httpRequest, response, IpRateLimiter.Action.REGISTRATION);
+		this.limiter.check(httpRequest, response, IpRateLimiter.Action.REGISTRATION);
 		if (!request.password().equals(request.confirmPassword())) {
 			return ResponseEntity.badRequest().body(Map.of("error", "Passwords do not match."));
 		}
 
 		try {
-			final UserData source = Boolean.TRUE.equals(request.keepProgress()) ? trainingAccounts.resume(httpRequest).orElse(null) : null;
+			final UserData source = Boolean.TRUE.equals(request.keepProgress()) ? this.trainingAccounts.resume(httpRequest).orElse(null)
+					: null;
 			final UserData userData = this.userService.register(request.username(), request.email(), request.password(), source);
 
 			AuthController.log
@@ -81,7 +82,7 @@ public class AuthController {
 			SecurityContextHolder.setContext(context);
 
 			this.securityContextRepository.saveContext(context, httpRequest, response);
-			trainingAccounts.clear(httpRequest, response);
+			this.trainingAccounts.clear(httpRequest, response);
 
 			return ResponseEntity.status(HttpStatus.CREATED).build();
 		} catch (final UsernameAlreadyExistsException e) {

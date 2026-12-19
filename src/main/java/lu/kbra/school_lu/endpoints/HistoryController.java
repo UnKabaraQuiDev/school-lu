@@ -94,7 +94,7 @@ public class HistoryController {
 			try {
 				result = this.objectMapper.readValue(content, new TypeReference<Set<ExerciseStatus>>() {
 				});
-			} catch (JsonProcessingException e) {
+			} catch (final JsonProcessingException e) {
 				result = EnumSet.allOf(ExerciseStatus.class);
 			}
 		} else {

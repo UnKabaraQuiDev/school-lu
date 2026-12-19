@@ -41,13 +41,13 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
 		final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
 		if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
-			return userService.get(authentication);
+			return this.userService.get(authentication);
 		}
-		Temporary temporary = parameter.getParameterAnnotation(CurrentUser.class).temporary();
+		final Temporary temporary = parameter.getParameterAnnotation(CurrentUser.class).temporary();
 		if (temporary == Temporary.DENY) {
 			throw new AccessDeniedException("User is not authenticated");
 		}
-		return trainingAccounts.current(webRequest.getNativeRequest(HttpServletRequest.class),
+		return this.trainingAccounts.current(webRequest.getNativeRequest(HttpServletRequest.class),
 				webRequest.getNativeResponse(HttpServletResponse.class),
 				temporary == Temporary.CREATE);
 	}

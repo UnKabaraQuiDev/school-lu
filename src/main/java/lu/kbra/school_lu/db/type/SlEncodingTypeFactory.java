@@ -14,7 +14,7 @@ import lu.kbra.pclib.db.utils.registry.EncodingTypeRegistry;
 public class SlEncodingTypeFactory implements DatabaseEncodingTypeFactory {
 
 	@Override
-	public void registerEncodingTypes(List<EncodingTypeFactory<?, ?>> typeMap) {
+	public void registerEncodingTypes(final List<EncodingTypeFactory<?, ?>> typeMap) {
 		EncodingTypeRegistry.registerType(Rectangle2DFloatEncodingType.class,
 				Rectangle2D.Float.class,
 				(clazz, map) -> clazz == Rectangle2D.Float.class ? EncodingTypeRegistry.TYPE_CATCH_ALL_SCORE : EncodingTypeRegistry.EXCLUDE,
@@ -23,8 +23,8 @@ public class SlEncodingTypeFactory implements DatabaseEncodingTypeFactory {
 	}
 
 	@Override
-	public boolean matches(String protocol) {
-		return protocol.equals(PostgreSQLDbmsProvider.DBMS_QUALIFIER_NAME);
+	public boolean matches(final String protocol) {
+		return PostgreSQLDbmsProvider.DBMS_QUALIFIER_NAME.equals(protocol);
 	}
 
 }

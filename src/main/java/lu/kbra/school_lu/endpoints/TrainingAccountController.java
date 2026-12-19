@@ -30,8 +30,9 @@ public class TrainingAccountController {
 	}
 
 	@PostMapping("/learn/link")
-	public LinkedAccount link(@RequestBody @Valid LinkRequest link, HttpServletRequest request, HttpServletResponse response) {
-		UserData user = accounts.link(request, response, link.code());
+	public LinkedAccount
+			link(@RequestBody @Valid final LinkRequest link, final HttpServletRequest request, final HttpServletResponse response) {
+		final UserData user = this.accounts.link(request, response, link.code());
 		return new LinkedAccount(user.getUsername(), user.getLastLogin().plus(TemporaryAccountService.LIFETIME));
 	}
 }

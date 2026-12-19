@@ -1,8 +1,11 @@
 package lu.kbra.school_lu.db.data;
 
+import java.time.LocalDate;
+
 import lu.kbra.pclib.db.annotations.entry.AutoIncrement;
 import lu.kbra.pclib.db.annotations.entry.Column;
 import lu.kbra.pclib.db.annotations.entry.ForeignKey;
+import lu.kbra.pclib.db.annotations.entry.Nullable;
 import lu.kbra.pclib.db.annotations.entry.PrimaryKey;
 import lu.kbra.pclib.db.annotations.entry.Unique;
 import lu.kbra.pclib.db.annotations.entry.def.MaxLength;
@@ -37,23 +40,45 @@ public class ExamAttachmentData implements DatabaseEntry {
 	@Unique(2)
 	private String location;
 
-	public ExamAttachmentData(Long id) {
+	@Column
+	@MaxLength(32)
+	@Nullable
+	private String language;
+
+	@Column
+	@Nullable
+	private LocalDate usageDate;
+
+	public ExamAttachmentData(final Long id) {
 		this.id = id;
 	}
 
-	public ExamAttachmentData(String location) {
+	public ExamAttachmentData(final String location) {
 		this.location = location;
 	}
 
-	public ExamAttachmentData(Long examPartId, ExamAttachmentType qualifier) {
+	public ExamAttachmentData(final Long examPartId, final ExamAttachmentType qualifier) {
 		this.examPartId = examPartId;
 		this.qualifier = qualifier;
 	}
 
-	public ExamAttachmentData(Long examPartId, ExamAttachmentType qualifier, String location) {
+	public ExamAttachmentData(final Long examPartId, final ExamAttachmentType qualifier, final String location) {
 		this.examPartId = examPartId;
 		this.qualifier = qualifier;
 		this.location = location;
+	}
+
+	public ExamAttachmentData(
+			final Long examPartId,
+			final ExamAttachmentType qualifier,
+			final String location,
+			final String language,
+			final LocalDate usageDate) {
+		this.examPartId = examPartId;
+		this.qualifier = qualifier;
+		this.location = location;
+		this.language = language;
+		this.usageDate = usageDate;
 	}
 
 }

@@ -2,6 +2,7 @@ package lu.kbra.school_lu.endpoints;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -100,6 +101,10 @@ public class SyncExamsController {
 				UserPermissionType.MANAGE_SECTION,
 				UserPermissionType.MANAGE_SUBJECT);
 
+		return this.importIndex(file, allowSectionCreation, allowSubjectCreation);
+	}
+
+	SseEmitter importIndex(final MultipartFile file, final boolean allowSectionCreation, final boolean allowSubjectCreation) {
 		final SseEmitter emitter = new SseEmitter(0L);
 
 		if (file.isEmpty()) {
@@ -133,6 +138,7 @@ public class SyncExamsController {
 
 				final Set<String> headers = new HashSet<>(parser.getHeaderNames());
 
+				headers.remove("Date");
 				headers.remove("Language"); // Optional for indexes generated before the split.
 				if (!headers.equals(requiredHeaders)) {
 					final Set<String> missingHeaders = new HashSet<>(requiredHeaders);
@@ -179,7 +185,7 @@ public class SyncExamsController {
 					case "AJOU" -> ExamType.AJOU;
 					default -> null;
 					};
-					final String name = partName(record);
+					final String name = SyncExamsController.partName(record);
 					final ExamAttachmentType qualifier = switch (record.get("Qualifier").trim().toUpperCase()) {
 					case "SOLUTION" -> ExamAttachmentType.SOLUTION;
 					case "STATEMENT" -> ExamAttachmentType.STATEMENT;
@@ -286,6 +292,14 @@ public class SyncExamsController {
 								.loadUniqueIfExistsElseInsert(new ExamAttachmentData(examPartData.getId(), qualifier, attachment));
 					}
 
+					if (record.isMapped("Date")) {
+						final String rawDate = record.get("Date").strip();
+						final LocalDate usageDate = rawDate.isEmpty() ? null : LocalDate.parse(rawDate);
+						if (!java.util.Objects.equals(usageDate, examAttachmentData.getUsageDate())) {
+							examAttachmentData.setUsageDate(usageDate);
+							examAttachmentTable.update(examAttachmentData);
+						}
+					}
 					examPartExamTable.loadIfExistsElseInsert(new ExamPartExamData(examPartData.getId(), examData.getId()));
 
 					emitter.send(SseEmitter.event().name("progress").data(index + "/" + rowCount));

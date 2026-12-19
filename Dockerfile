@@ -23,6 +23,9 @@ RUN mvn clean package -B
 
 FROM eclipse-temurin:21-jre
 
+ARG APP_GIT_REVISION=unknown
+LABEL org.opencontainers.image.revision=${APP_GIT_REVISION}
+
 WORKDIR /opt/school-lu
 
 COPY --from=build /build/target/school-lu.jar school-lu.jar

@@ -25,15 +25,15 @@ class RateLimitFilter extends OncePerRequestFilter {
 	private final DefaultCorsProcessor corsProcessor = new DefaultCorsProcessor();
 
 	@Override
-	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+	protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain)
 			throws ServletException,
 				IOException {
-		long wait = limiter.retryAfter(request.getRemoteAddr(), Action.REQUEST);
+		final long wait = this.limiter.retryAfter(request.getRemoteAddr(), Action.REQUEST);
 		if (wait > 0) {
 			// This filter runs before CorsFilter so even preflight requests are counted.
 			response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(wait));
 			response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-			corsProcessor.processRequest(cors.getCorsConfiguration(request), request, response);
+			this.corsProcessor.processRequest(this.cors.getCorsConfiguration(request), request, response);
 			return;
 		}
 		chain.doFilter(request, response);

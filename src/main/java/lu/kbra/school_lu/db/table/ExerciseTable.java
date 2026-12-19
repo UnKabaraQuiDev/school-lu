@@ -116,7 +116,7 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = progressJoin) },
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			condition = ExerciseTable.hasSolutionAndStatement,
 			orderBy = { @OrderBy(value = ExerciseTable.randomButOldest, type = OrderBy.Type.DESC) }
 	)
@@ -138,7 +138,7 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = progressJoin) },
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			orderBy = { @OrderBy(value = ExerciseTable.randomButOldest, type = OrderBy.Type.DESC) }
 	)
 	public abstract List<ExerciseData> byAnySubjectAllTagsNotStatus(
@@ -195,7 +195,7 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = progressJoin) },
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			condition = ExerciseTable.hasSolutionAndStatement
 	)
 	public abstract int countWithSolutionAnySubjectAllTagsNotStatus(
@@ -216,7 +216,7 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = progressJoin) }
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) }
 	)
 	public abstract int countByAnySubjectAllTagsNotStatus(
 			@Param Collection<SubjectData> subjects,
@@ -236,7 +236,7 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = progressJoin) },
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			condition = ExerciseTable.hasSolutionAndStatement,
 			groupBy = { "{M:ExamTable:year}" }
 	)
@@ -256,7 +256,7 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = progressJoin) },
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			groupBy = { "{M:ExamTable:year}" }
 	)
 	public abstract List<YearCount> countByAnySubjectAllTagsNotStatusByYear(

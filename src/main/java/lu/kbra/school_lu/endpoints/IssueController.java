@@ -56,31 +56,31 @@ public class IssueController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public Receipt submit(@Valid @RequestBody Report request, HttpServletRequest http, HttpServletResponse response) {
-		limiter.check(http, response, IpRateLimiter.Action.REPORT);
-		String message = Objects.requireNonNullElse(request.message(), "").strip();
-		String comment = Objects.requireNonNullElse(request.comment(), "").strip();
-		if ((request.kind() == Kind.OTHER && message.isEmpty()) || message.contains("\0") || comment.contains("\0")) {
+	public Receipt submit(@Valid @RequestBody final Report request, final HttpServletRequest http, final HttpServletResponse response) {
+		this.limiter.check(http, response, IpRateLimiter.Action.REPORT);
+		final String message = Objects.requireNonNullElse(request.message(), "").strip();
+		final String comment = Objects.requireNonNullElse(request.comment(), "").strip();
+		if (request.kind() == Kind.OTHER && message.isEmpty() || message.contains("\0") || comment.contains("\0")) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
 		}
-		IssueData issue = new IssueData();
+		final IssueData issue = new IssueData();
 		issue.setReference(request.reference());
 		issue.setKind(request.kind());
 		issue.setMessage(message);
 		issue.setComment(comment);
 		issue.setStatus(Status.SUBMITTED);
-		issue.setSubmittedAt(clock.instant());
-		IssueData saved = issues.insertAndReload(issue);
+		issue.setSubmittedAt(this.clock.instant());
+		final IssueData saved = this.issues.insertAndReload(issue);
 		return new Receipt(saved.getId(), saved.getStatus());
 	}
 
 	@PatchMapping("/{id}")
-	public Receipt update(@CurrentUser UserData user, @PathVariable long id, @Valid @RequestBody ChangeStatus change) {
-		permissions.requireAllPermissions(user, UserPermissionType.MANAGE_EXAM);
-		synchronized (issues) {
-			IssueData issue = issues.byId(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	public Receipt update(@CurrentUser final UserData user, @PathVariable final long id, @Valid @RequestBody final ChangeStatus change) {
+		this.permissions.requireAllPermissions(user, UserPermissionType.MANAGE_EXAM);
+		synchronized (this.issues) {
+			final IssueData issue = this.issues.byId(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 			issue.setStatus(change.status());
-			issues.update(issue);
+			this.issues.update(issue);
 			return new Receipt(id, issue.getStatus());
 		}
 	}

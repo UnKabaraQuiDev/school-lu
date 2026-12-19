@@ -25,51 +25,51 @@ public class TrainingAccounts implements HandlerInterceptor {
 	private final IpRateLimiter limiter;
 
 	@Override
-	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-		resume(request).ifPresent(user -> attach(request, response, user));
+	public boolean preHandle(final HttpServletRequest request, final HttpServletResponse response, final Object handler) {
+		this.resume(request).ifPresent(user -> this.attach(request, response, user));
 		return true;
 	}
 
-	public Optional<UserData> resume(HttpServletRequest request) {
-		Cookie cookie = WebUtils.getCookie(request, TemporaryAccountService.COOKIE);
-		return cookie != null && request.getUserPrincipal() == null ? accounts.resume(cookie.getValue()) : Optional.empty();
+	public Optional<UserData> resume(final HttpServletRequest request) {
+		final Cookie cookie = WebUtils.getCookie(request, TemporaryAccountService.COOKIE);
+		return cookie != null && request.getUserPrincipal() == null ? this.accounts.resume(cookie.getValue()) : Optional.empty();
 	}
 
-	public void clear(HttpServletRequest request, HttpServletResponse response) {
-		request.removeAttribute(ATTRIBUTE);
+	public void clear(final HttpServletRequest request, final HttpServletResponse response) {
+		request.removeAttribute(TrainingAccounts.ATTRIBUTE);
 		if (WebUtils.getCookie(request, TemporaryAccountService.COOKIE) != null) {
-			setCookie(request, response, "", 0);
+			this.setCookie(request, response, "", 0);
 		}
 	}
 
-	public UserData current(HttpServletRequest request, HttpServletResponse response, boolean create) {
-		UserData user = (UserData) request.getAttribute(ATTRIBUTE);
+	public UserData current(final HttpServletRequest request, final HttpServletResponse response, final boolean create) {
+		final UserData user = (UserData) request.getAttribute(TrainingAccounts.ATTRIBUTE);
 		if (user != null) {
 			return user;
 		}
 		if (!create) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
 		}
-		limiter.check(request, response, Action.TEMPORARY_CREATION);
-		return attach(request, response, accounts.create());
+		this.limiter.check(request, response, Action.TEMPORARY_CREATION);
+		return this.attach(request, response, this.accounts.create());
 	}
 
-	public UserData link(HttpServletRequest request, HttpServletResponse response, String code) {
+	public UserData link(final HttpServletRequest request, final HttpServletResponse response, final String code) {
 		if (request.getUserPrincipal() != null) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT);
 		}
-		limiter.check(request, response, Action.LINK);
-		return attach(request, response, accounts.link(code));
+		this.limiter.check(request, response, Action.LINK);
+		return this.attach(request, response, this.accounts.link(code));
 	}
 
-	private UserData attach(HttpServletRequest request, HttpServletResponse response, UserData user) {
-		request.setAttribute(ATTRIBUTE, user);
-		setCookie(request, response, accounts.token(user), (int) TemporaryAccountService.LIFETIME.toSeconds());
+	private UserData attach(final HttpServletRequest request, final HttpServletResponse response, final UserData user) {
+		request.setAttribute(TrainingAccounts.ATTRIBUTE, user);
+		this.setCookie(request, response, this.accounts.token(user), (int) TemporaryAccountService.LIFETIME.toSeconds());
 		return user;
 	}
 
-	private void setCookie(HttpServletRequest request, HttpServletResponse response, String token, int maxAge) {
-		Cookie cookie = new Cookie(TemporaryAccountService.COOKIE, token);
+	private void setCookie(final HttpServletRequest request, final HttpServletResponse response, final String token, final int maxAge) {
+		final Cookie cookie = new Cookie(TemporaryAccountService.COOKIE, token);
 		cookie.setHttpOnly(true);
 		cookie.setSecure(request.isSecure());
 		cookie.setAttribute("SameSite", "Lax");

@@ -9,7 +9,7 @@ import lu.kbra.school_lu.db.data.ExamPartExamData;
 @Component
 public abstract class ExamPartExamTable extends DeferredDatabaseTable<ExamPartExamData> {
 
-	protected ExamPartExamTable(DeferredDatabase database) {
+	protected ExamPartExamTable(final DeferredDatabase database) {
 		super(database);
 	}
 

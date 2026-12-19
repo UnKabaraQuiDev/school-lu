@@ -78,13 +78,13 @@ public class UserService implements UserDetailsService {
 		user.setEnabled(true);
 
 		if (progressSource == null || !progressSource.isFake()) {
-			return userTable.insertAndReload(user);
+			return this.userTable.insertAndReload(user);
 		}
 
-		try (DeferredDBTransaction transaction = userTable.getDatabase().createTransaction()) {
-			final UserData registered = transaction.use(userTable).insertAndReload(user);
-			final UserExerciseTable exercises = transaction.use(userExerciseTable);
-			final UserConfigTable configs = transaction.use(userConfigTable);
+		try (DeferredDBTransaction transaction = this.userTable.getDatabase().createTransaction()) {
+			final UserData registered = transaction.use(this.userTable).insertAndReload(user);
+			final UserExerciseTable exercises = transaction.use(this.userExerciseTable);
+			final UserConfigTable configs = transaction.use(this.userConfigTable);
 
 			exercises.insertAll(exercises.byUser(progressSource)
 					.stream()
