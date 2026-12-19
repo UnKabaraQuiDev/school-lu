@@ -57,6 +57,18 @@ final class ReuseTable {
 		}
 	}
 
+	// Include document-only neighbours so that every link in a rendered table has a destination.
+	void includeRelated(Set<Session> pages, Set<Session> available) {
+		nodes.values().forEach(node -> node.neighbours.retainAll(available));
+		var queue = new ArrayDeque<>(pages);
+		while (!queue.isEmpty()) {
+			Node node = nodes.get(queue.remove());
+			if (node != null) {
+				node.neighbours.stream().filter(pages::add).forEach(queue::add);
+			}
+		}
+	}
+
 	String render(Session current) {
 		if (!nodes.containsKey(current)) {
 			return "";
@@ -76,6 +88,10 @@ final class ReuseTable {
 				columns.addAll(node.requested);
 				queue.addAll(node.neighbours);
 			}
+		}
+		if (group.stream().allMatch(s -> s.section().equals(current.section()))) {
+			group.forEach(s -> tables.put(s, ""));
+			return "";
 		}
 		StringBuilder html = new StringBuilder("""
 

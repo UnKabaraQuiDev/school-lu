@@ -31,7 +31,7 @@ class FillExamsMainTest {
 		Files.writeString(root.resolve("coverage.template.html"), "{{TITLE}} {{SECTIONS}} {{YEARS}} <table>{{TABLE}}</table>");
 		Files.writeString(root.resolve("exam.template.html"), "{{SECTION}} {{PART}} {{LINKS}} {{EXERCISES}} {{REUSE}}");
 		Files.writeString(root.resolve("exercises.template.html"), "[{{EXERCISE_NUMBER}}:{{EXERCISE_TITLE}}]{{CONTENT}}");
-		Files.writeString(root.resolve("exercise-image.template.html"), "{{IMG_ALT}} {{IMG_SRC}} {{BG_COLOR}}");
+		Files.writeString(root.resolve("exercise-image.template.html"), "{{IMG_ALT}} {{IMG_SRC}} {{DOCUMENT}}");
 		Files.writeString(exams.resolve("db.csv"), """
 				Section,Subject,Year,Season,Subtype,Name,Qualifier,Attachement,Source
 				CB,MATH-1,2024,JANUARY,REP,PART-A_VFRENCH-VGERMAN,DATA,exams/files.zip,
@@ -287,6 +287,47 @@ class FillExamsMainTest {
 			assertFalse(html.contains(">VFRENCH-VGERMAN</td>"));
 		}
 		assertTrue(page("CA/MATH").contains(">NONE</td>"));
+	}
+
+	@Test
+	void showsOnlyMatchingLanguageAlternativesAndCrossSectionReuse() throws IOException {
+		Files.writeString(root.resolve("exam.template.html"), """
+				{{TITLE}} {{LINKS}}
+				{{#REUSE}}Shared: {{REUSE}}{{/REUSE}}
+				{{#ALTERNATIVES}}Alternatives: {{ALTERNATIVES}}{{/ALTERNATIVES}}
+				{{EXERCISES}}
+				""");
+		Files.writeString(exams.resolve("db.csv"), """
+				Section,Subject,Year,Season,Subtype,Name,Language,Qualifier,Attachement,Source
+				CA,MATH,2024,SUMMER,NORMAL,A,VFRENCH,STATEMENT,exams/fr.pdf,
+				CA,MATH,2024,SUMMER,NORMAL,A,VGERMAN,STATEMENT,exams/de.pdf,
+				CA,MATH,2024,SUMMER,NORMAL,A,VGERMAN,SOLUTION,exams/answer.pdf,
+				CA,MATH,2024,SUMMER,NORMAL,A,VNONE,STATEMENT,exams/unknown.pdf,
+				CA,MATH,2024,SUMMER,NORMAL,B,VENGLISH,STATEMENT,exams/b.pdf,CA:MATH:2024:SUMMER:NORMAL:A_VGERMAN:STATEMENT
+				CA,MATH,2024,SUMMER,REP,A,VENGLISH,STATEMENT,exams/rep.pdf,
+				CB,MATH,2024,SUMMER,NORMAL,A,VFRENCH,STATEMENT,exams/cb.pdf,CA:MATH:2024:SUMMER:NORMAL:A_VFRENCH:STATEMENT
+				""");
+		Files.writeString(exams.resolve("exercises.csv"), """
+				Section,Subject,Year,Season,Subtype,Name,Qualifier,Source,Exercise Index,Alternative Index,Attachment,SourceExam
+				CA,MATH,2024,SUMMER,NORMAL,A_VFRENCH,STATEMENT,exams/fr.pdf,1,,exams/a.webp,
+				CA,MATH,2024,SUMMER,REP,A_VENGLISH,STATEMENT,exams/rep.pdf,1,,exams/rep.webp,
+				""");
+		FillExamsMain.generate(pages, data, Scope.FULL);
+		String french = page("CA/MATH/2024/SUMMER_NORMAL_A_VFRENCH");
+		assertTrue(french.contains("Shared:"));
+		assertTrue(french.indexOf("Alternatives:") > french.indexOf("Shared:"));
+		String alternatives = french.substring(french.indexOf("Alternatives:"));
+		assertEquals(1, alternatives.split("href=", -1).length - 1);
+		assertTrue(alternatives.contains("href=\"../SUMMER_NORMAL_A_VGERMAN/\""));
+		String german = page("CA/MATH/2024/SUMMER_NORMAL_A_VGERMAN");
+		assertTrue(german.contains("exams/de.pdf"));
+		assertTrue(german.contains("href=\"../SUMMER_NORMAL_A_VFRENCH/\""));
+		assertFalse(german.contains("Shared:"));
+		String retry = page("CA/MATH/2024/SUMMER_REP_A_VENGLISH");
+		assertFalse(retry.contains("Shared:"));
+		assertFalse(retry.contains("Alternatives:"));
+		assertFalse(retry.contains("{{"));
+		assertFalse(page("CB/MATH/2024/SUMMER_NORMAL_A_VFRENCH").contains("Alternatives:"));
 	}
 
 	@Test

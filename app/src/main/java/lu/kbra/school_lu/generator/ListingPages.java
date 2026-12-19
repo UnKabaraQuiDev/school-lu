@@ -23,7 +23,7 @@ final class ListingPages {
 	private final Path root;
 	private final Scope scope;
 	private final Map<Path, String> output;
-	private final Map<Session, Map<Document, List<String>>> exams = new LinkedHashMap<>();
+	final Map<Session, Map<Document, List<String>>> exams = new LinkedHashMap<>();
 
 	ListingPages(Path root, Scope scope, Map<Path, String> output) {
 		this.root = root;
@@ -35,6 +35,7 @@ final class ListingPages {
 		return scope == Scope.FULL || scope == page;
 	}
 
+	final Map<Session, Set<String>> sources = new LinkedHashMap<>();
 	final CalendarPages calendar = new CalendarPages();
 	private final Map<String, Set<String>> sections = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
@@ -50,6 +51,9 @@ final class ListingPages {
 				if (!url.isEmpty()) {
 					var type = Document.valueOf(row.get("Qualifier").strip().toUpperCase(Locale.ROOT));
 					attachments.computeIfAbsent(type, k -> new ArrayList<>()).add(url);
+					if (row.isSet("Source") && !row.get("Source").isBlank()) {
+						sources.computeIfAbsent(s, k -> new TreeSet<>()).add(row.get("Source").strip());
+					}
 				}
 			}
 		}

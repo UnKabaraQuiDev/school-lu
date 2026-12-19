@@ -133,7 +133,7 @@ public final class FillExamsMain {
 			listings.load(db);
 		}
 		if (scope == Scope.FULL || scope == Scope.EXAM) {
-			new ExercisePages(root).render(exams.resolve("exercises.csv"), output, listings.calendar);
+			new ExercisePages(root).render(exams.resolve("exercises.csv"), output, listings);
 		}
 		if (scope != Scope.EXAM) {
 			listings.render();

@@ -86,7 +86,7 @@ Run the full generator from `app/` with the Pages checkout in `../pages/`.
 mvn -Pfill-exams compile exec:java
 ```
 
-The generator reads `exams/db.csv` and `exams/exercises.csv` from the main checkout and fills the templates under `pages/exam-db/`. It generates exercise pages before listings so only available exercises get links. A full build also removes stale generated `index.html` files. Individual profiles leave other pages in place.
+The generator reads `exams/db.csv` and `exams/exercises.csv` from the main checkout and fills the templates under `pages/exam-db/`. It generates detail pages for cropped exercises, exams with multiple language versions and their linked documents before building listings. Alternatives match the section, subject, year, season, subtype and optional name. The shared documents table appears only when another section uses the documents. A full build also removes stale generated `index.html` files. Individual profiles leave other pages in place.
 
 | Maven profile | Output under `exam-db/` |
 | --- | --- |

@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -18,6 +19,12 @@ import java.util.TreeMap;
 import lu.kbra.school_lu.common.ExamName.Session;
 
 final class ExercisePages {
+	private record ExamKey(String section, String subject, String year, String season, String subtype, String name) {
+		ExamKey(Session s) {
+			this(s.section(), s.subject(), s.year(), s.season(), s.subtype(), s.name());
+		}
+	}
+
 	private record Image(int alternative, Document type, String path) {
 	}
 
@@ -44,7 +51,15 @@ final class ExercisePages {
 		image = template(root, "exercise-image", "IMG_SRC", "IMG_ALT");
 	}
 
-	void render(Path file, Map<Path, String> output, CalendarPages calendar) throws IOException {
+	void render(Path file, Map<Path, String> output, ListingPages listings) throws IOException {
+		listings.exams.forEach((session, attachments) -> {
+			if (!attachments.isEmpty()) {
+				Exam exam = exams.computeIfAbsent(session, k -> new Exam());
+				exam.documents.addAll(attachments.keySet());
+				attachments.forEach((type, paths) -> paths.forEach(path -> exam.links.add(new Link(type, path))));
+			}
+		});
+		listings.sources.forEach((session, sources) -> sources.forEach(source -> reuse.connect(session, source)));
 		try (var csv = read(file, "Source", "Exercise Index", "Alternative Index", "Attachment", "SourceExam")) {
 			for (var row : csv) {
 				Session session = session(row);
@@ -69,30 +84,79 @@ final class ExercisePages {
 				}
 			}
 		}
-		exams.forEach((s, exam) -> reuse.markSources(s, exam.documents));
+		Map<ExamKey, List<Session>> languages = new HashMap<>();
+		Set<Session> pages = new LinkedHashSet<>();
 		exams.forEach((s, exam) -> {
+			reuse.markSources(s, exam.documents);
+			if (!exam.exercises.isEmpty())
+				pages.add(s);
+			if (!s.language().equals("VNONE")) {
+				languages.computeIfAbsent(new ExamKey(s), k -> new ArrayList<>()).add(s);
+			}
+		});
+		for (var versions : languages.values()) {
+			if (versions.size() > 1) {
+				versions.sort(Comparator.comparing(Session::language));
+				pages.addAll(versions);
+			}
+		}
+		reuse.includeRelated(pages, exams.keySet());
+		for (Session s : pages) {
+			Exam exam = exams.get(s);
 			StringBuilder links = new StringBuilder();
 			exam.links.forEach(link -> links.append(link.type.button(link.path)));
 			StringBuilder content = new StringBuilder();
 			exam.exercises.forEach((index, rows) -> content.append(renderExercise(index, rows)));
-			String dates = calendar.dates(s);
+			String dates = listings.calendar.dates(s);
 			String header = page;
 			if (!dates.isEmpty() && !page.contains("{{DATE}}")) {
 				// Support the original Pages template until it supplies its own date slot.
 				header = page.replace("</h1>", "</h1><p class=\"text-gray-600 mt-1\">{{DATE}}</p>");
 			}
+			String alternatives = alternatives(s, languages.getOrDefault(new ExamKey(s), List.of()));
+			header = optionalSection(header, "REUSE", reuse.render(s));
+			header = optionalSection(header, "ALTERNATIVES", alternatives);
 			output.put(detail(root, s),
-					header.replace("{{DATE}}", dates)
+					header.replace("{{TITLE_KEY}}", exam.exercises.isEmpty() ? "exam" : "exercises.title")
+							.replace("{{TITLE}}", exam.exercises.isEmpty() ? "Exam" : "Exercises")
+							.replace("{{DATE}}", dates)
 							.replace("{{SECTION}}", s.section())
 							.replace("{{SUBJECT}}", s.subject())
 							.replace("{{YEAR}}", s.year())
 							.replace("{{SEASON}}", s.season())
 							.replace("{{SUBTYPE}}", s.subtype())
 							.replace("{{PART}}", s.part())
-							.replace("{{REUSE}}", reuse.render(s))
 							.replace("{{LINKS}}", links)
 							.replace("{{EXERCISES}}", content));
-		});
+		}
+	}
+
+	private static String alternatives(Session current, List<Session> versions) {
+		if (current.language().equals("VNONE"))
+			return "";
+		StringBuilder links = new StringBuilder();
+		for (Session version : versions) {
+			if (!version.equals(current)) {
+				links.append("""
+						<a class="document-link" href="../%s/">%s %s</a>
+						""".formatted(slug(version), languageFlags(version.language()), version.language()));
+			}
+		}
+		return links.toString();
+	}
+
+	private static String optionalSection(String html, String key, String content) {
+		String start = "{{#" + key + "}}";
+		String end = "{{/" + key + "}}";
+		int from = html.indexOf(start);
+		if (from >= 0) {
+			int to = html.indexOf(end, from);
+			if (to < 0)
+				throw new IllegalArgumentException("Missing " + end + " in exam template");
+			String section = content.isEmpty() ? "" : html.substring(from + start.length(), to);
+			html = html.substring(0, from) + section + html.substring(to + end.length());
+		}
+		return html.replace("{{" + key + "}}", content);
 	}
 
 	private String renderExercise(int index, List<Image> rows) {

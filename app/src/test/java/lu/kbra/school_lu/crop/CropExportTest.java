@@ -29,6 +29,20 @@ class CropExportTest {
 	Path temp;
 
 	@Test
+	void rendersTransparentPagePixelsOnWhitePaper() throws IOException {
+		var bounds = new Rect(0, 0, 3, 1);
+		var page = new BufferedImage(3, 1, BufferedImage.TYPE_INT_ARGB);
+		page.setRGB(1, 0, new Color(0, 0, 0, 128).getRGB());
+		page.setRGB(2, 0, Color.BLACK.getRGB());
+		var image = CropImage.render(box(bounds), List.of(bounds), 1, ignored -> page);
+
+		assertFalse(image.getColorModel().hasAlpha());
+		assertEquals(Color.WHITE.getRGB(), image.getRGB(0, 0));
+		assertEquals(new Color(127, 127, 127).getRGB(), image.getRGB(1, 0));
+		assertEquals(Color.BLACK.getRGB(), image.getRGB(2, 0));
+	}
+
+	@Test
 	void compactsOverlappingCutsAndLeavesDotsAtBothSeams() throws IOException {
 		var bounds = new Rect(0, 0, 40, 30);
 		var box = box(bounds, new Rect(-2, 8, 44, 5), new Rect(0, 10, 40, 6), new Rect(10, -1, 5, 32), new Rect(19, 20, 3, 5));
@@ -36,7 +50,8 @@ class CropExportTest {
 
 		assertEquals(35, image.getWidth());
 		assertEquals(22, image.getHeight());
-		assertEquals(0, image.getRGB(15, 13) >>> 24, "Interior subtraction leaves a transparent hole");
+		assertFalse(image.getColorModel().hasAlpha());
+		assertEquals(Color.WHITE.getRGB(), image.getRGB(15, 13));
 		assertDotted(image, true, 8);
 		assertDotted(image, false, 10);
 	}
@@ -75,10 +90,17 @@ class CropExportTest {
 		var webp = ImageIO.read(ExamFiles.output(pdf).resolve("1.webp").toFile());
 		assertEquals(24, webp.getWidth());
 		assertEquals(60, webp.getHeight());
-		assertEquals(0, webp.getRGB(10, 15) >>> 24);
-		assertEquals(0, webp.getRGB(7, 4) >>> 24);
+		assertWhite(webp, 10, 15);
+		assertWhite(webp, 9, 4);
 		assertTrue(new Color(webp.getRGB(12, 0)).getRed() > 200);
 		assertTrue(new Color(webp.getRGB(12, 55)).getBlue() > 200);
+	}
+
+	private static void assertWhite(BufferedImage webp, int x, int y) {
+		var color = new Color(webp.getRGB(x, y), true);
+		assertEquals(255, color.getAlpha());
+		// Lossy WebP can shift the color slightly near a cut edge.
+		assertTrue(color.getRed() >= 245 && color.getGreen() >= 245 && color.getBlue() >= 245, color::toString);
 	}
 
 	@Test

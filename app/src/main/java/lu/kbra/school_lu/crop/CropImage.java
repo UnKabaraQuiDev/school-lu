@@ -1,6 +1,5 @@
 package lu.kbra.school_lu.crop;
 
-import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -30,11 +29,14 @@ public final class CropImage {
 		final Rect bounds = box.bounds();
 		final int width = Math.max(1, CropImage.pixel(bounds.width(), scale));
 		final int height = Math.max(1, CropImage.pixel(bounds.height(), scale));
-		final BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		final BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		final var horizontal = new ArrayList<Range>();
 		final var vertical = new ArrayList<Range>();
 		final var graphics = image.createGraphics();
 		try {
+			// Use white paper for transparent PDF areas, page gaps and interior cuts.
+			graphics.setColor(Color.WHITE);
+			graphics.fillRect(0, 0, width, height);
 			for (int i = 0; i < pages.size(); i++) {
 				final Rect page = pages.get(i);
 				if (bounds.intersect(page).area() > 0) {
@@ -43,7 +45,6 @@ public final class CropImage {
 							null);
 				}
 			}
-			graphics.setComposite(AlphaComposite.Clear);
 			for (final Rect subtraction : box.subtractions()) {
 				final Rect clip = subtraction.intersect(bounds);
 				if (clip.area() <= 0) {
@@ -87,7 +88,7 @@ public final class CropImage {
 			throw new IOException("Subtractive boxes remove the entire crop");
 		}
 
-		final BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		final BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		final Graphics2D graphics = result.createGraphics();
 		try {
 			int y = 0;
