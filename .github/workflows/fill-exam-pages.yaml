@@ -9,6 +9,11 @@ on:
     types: [completed]
   workflow_dispatch:
 
+# All triggers write to the same pages branch, even when their refs differ.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
