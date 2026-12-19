@@ -19,6 +19,9 @@
         --accent: #1857ba;
         --tint: #eaf2ff;
         --error: #b42332;
+        --available: #166534;
+        --available-bg: #bbf7d0;
+        --missing-bg: #fecaca;
     }
     .dark {
         color-scheme: dark;
@@ -36,6 +39,9 @@
         --accent: #94beff;
         --tint: #23395a;
         --error: #ffa4ab;
+        --available: #86efac;
+        --available-bg: #12432e;
+        --missing-bg: #55242d;
     }
     body { @apply min-h-screen bg-gray-100 text-gray-900 antialiased; }
     h1 { @apply text-3xl font-bold tracking-tight; }
@@ -68,8 +74,9 @@
 .home-link h2::after { content: '→'; }
 .home-link p, #hint { @apply text-sm leading-6 text-gray-600; }
 .toolbar label, .legend, .legend span { @apply inline-flex items-center gap-2; }
-.available, .found a { color:var(--accent); }
-.missing, .matrix td { color:var(--error); }
+.legend b { @apply rounded px-2 py-0.5; }
+.legend .available, .matrix td.found { color:var(--available); background:var(--available-bg); }
+.legend .missing, .matrix td[data-i18n-aria-label="missing"] { color:var(--error); background:var(--missing-bg); }
 .matrix { overflow:auto; max-height:72vh; --section:6rem; --subject:8rem; }
 .matrix table { @apply text-sm; border-collapse:separate; border-spacing:0; }
 .matrix :is(th,td) { @apply border-b border-r text-center; min-width:5rem; height:2rem; }
@@ -82,8 +89,9 @@
 .matrix :is(.section,.subject,.file) { z-index:1; }
 .matrix tbody .section { vertical-align:top; }
 .matrix tbody .section a { position:sticky; top:6.5rem; }
-.matrix td a { @apply block font-bold leading-7; }
-.matrix tbody tr:hover td { background:var(--tint); }
+.matrix td { @apply font-bold; }
+.matrix td a { @apply block leading-7; color:inherit; }
+.matrix tbody tr:hover td { box-shadow:inset 0 1px currentColor, inset 0 -1px currentColor; }
 @media(max-width:640px) {
     .matrix :is(.section,.subject,.file) { position:static; min-width:0; padding:0 .4rem; }
     .matrix table { font-size:.75rem; }
