@@ -16,6 +16,7 @@ app:
       temporary-creation: { per-10-min: 10, per-hour: 30, per-day: 100, per-week: 300 }
       registration: { per-10-min: 5, per-hour: 15, per-day: 30, per-week: 100 }
       linking: { per-10-min: 5, per-hour: 15, per-day: 30, per-week: 100 }
+      reports: { per-10-min: 5, per-hour: 15, per-day: 40, per-week: 100 }
     remember-me:
       sk: ""
 

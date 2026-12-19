@@ -19,7 +19,7 @@ class IpRateLimiterTest {
 	private final Clock clock = mock(Clock.class);
 	private final Instant monday = Instant.parse("2026-12-14T00:00:00Z");
 	private final Limits limits = new Limits(1, 2, 3, 4);
-	private final IpRateLimiter limiter = new IpRateLimiter(new RateLimitProperties(limits, limits, limits, limits), clock);
+	private final IpRateLimiter limiter = new IpRateLimiter(new RateLimitProperties(limits, limits, limits, limits, limits), clock);
 
 	private long acquire(long seconds) {
 		when(clock.instant()).thenReturn(monday.plusSeconds(seconds));

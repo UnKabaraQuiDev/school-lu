@@ -23,6 +23,7 @@ public class IpRateLimiter {
 		REQUEST,
 		TEMPORARY_CREATION,
 		REGISTRATION,
+		REPORT,
 		LINK
 	}
 
@@ -43,6 +44,8 @@ public class IpRateLimiter {
 				properties.temporaryCreation(),
 				Action.REGISTRATION,
 				properties.registration(),
+				Action.REPORT,
+				properties.reports(),
 				Action.LINK,
 				properties.linking());
 	}
