@@ -44,18 +44,8 @@ jobs:
               git reset --hard "origin/$BRANCH"
             fi
             cd "$REPO_DIR"
-            if [ ! -d "pclib/.git" ]; then
-              rm -rf pclib
-              git clone --branch dev --single-branch --depth 1 "https://github.com/UnKabaraQuiDev/PCLib.git" pclib
-              grep -qxF "pclib/" .git/info/exclude 2>/dev/null || echo "pclib/" >> .git/info/exclude
-            else
-              git -C pclib remote set-url origin https://github.com/UnKabaraQuiDev/PCLib.git
-              git -C pclib fetch --depth 1 origin "+refs/heads/dev:refs/remotes/origin/dev"
-              git -C pclib checkout dev
-              git -C pclib reset --hard origin/dev
-            fi
             export APP_GIT_REVISION="$(git rev-parse HEAD)"
             echo "Building revision $APP_GIT_REVISION"
-            docker compose build app
             IMAGE="school-lu:local"
+            docker build --build-arg APP_GIT_REVISION="$APP_GIT_REVISION" --tag "$IMAGE" .
             test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")" = "$APP_GIT_REVISION"
