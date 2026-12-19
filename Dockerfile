@@ -2,15 +2,6 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /build
 
-COPY pclib/pom.xml pclib/pom.xml
-
-# Cache pclib dependencies based only on its pom
-RUN mvn -f pclib/pom.xml dependency:go-offline -B
-
-COPY pclib/src pclib/src
-
-RUN mvn -f pclib/pom.xml install -DskipTests -B
-
 COPY pom.xml .
 
 # Cache main project dependencies based only on pom.xml
