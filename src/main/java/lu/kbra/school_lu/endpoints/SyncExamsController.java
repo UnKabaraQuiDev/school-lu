@@ -47,6 +47,19 @@ import lu.kbra.school_lu.service.UserPermissionService;
 @RestController
 public class SyncExamsController {
 
+	// Exercise rows and source keys still identify each language-qualified part.
+	static String partName(final CSVRecord record) {
+		final String name = PCUtils.nullIfBlank(record.get("Name"));
+		if (!record.isMapped("Language")) {
+			return name;
+		}
+		final String language = record.get("Language").strip();
+		if (!language.matches("V[A-Z]{2,}(?:-V[A-Z]{2,})*")) {
+			throw new IllegalArgumentException("Invalid language at record " + record.getRecordNumber());
+		}
+		return name == null ? language : name + "_" + language;
+	}
+
 	private final SectionTable sectionTable;
 	private final SubjectTable subjectTable;
 	private final ExamTable examTable;
@@ -120,6 +133,7 @@ public class SyncExamsController {
 
 				final Set<String> headers = new HashSet<>(parser.getHeaderNames());
 
+				headers.remove("Language"); // Optional for indexes generated before the split.
 				if (!headers.equals(requiredHeaders)) {
 					final Set<String> missingHeaders = new HashSet<>(requiredHeaders);
 					missingHeaders.removeAll(headers);
@@ -165,7 +179,7 @@ public class SyncExamsController {
 					case "AJOU" -> ExamType.AJOU;
 					default -> null;
 					};
-					final String name = PCUtils.nullIfBlank(record.get("Name"));
+					final String name = partName(record);
 					final ExamAttachmentType qualifier = switch (record.get("Qualifier").trim().toUpperCase()) {
 					case "SOLUTION" -> ExamAttachmentType.SOLUTION;
 					case "STATEMENT" -> ExamAttachmentType.STATEMENT;
