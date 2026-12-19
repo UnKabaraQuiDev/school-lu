@@ -11,6 +11,7 @@
     "data": "Data",
     "date": "Date",
     "exam": "Exam",
+    "exams.alternatives": "Alternatives",
     "exams.documents": "Documents",
     "exams.linked-exams": "Exams using the same documents",
     "exercises.exercise": "Exercise",

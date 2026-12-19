@@ -135,3 +135,8 @@
     border: 2px solid #2563eb;
     cursor: pointer;
 }
+#viewer-report { max-width:calc(50% - 4rem); line-height:1.25; }
+.site-bar nav .report-link { color:var(--accent); }
+
+/* Keep older transparent WebP exports readable in both viewers. */
+#viewer-image, .exercise-image img { background-color: white; }

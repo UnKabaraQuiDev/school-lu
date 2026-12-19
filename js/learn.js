@@ -532,6 +532,7 @@
 
     const section = fragment.querySelector('.exercise')
 
+    if (exercise.exam) section.dataset.examPath = getExamBaseURL(exercise.exam) + '/'
     section.dataset.exercise = String(
       exercise.exerciseIndex ?? exerciseIndex + 1
     )

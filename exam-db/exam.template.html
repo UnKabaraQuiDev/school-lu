@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title data-i18n="exercises.title" data-suffix=" · {{SECTION}} / {{SUBJECT}} / {{YEAR}} / {{SEASON}}_{{SUBTYPE}}_{{PART}}">Exercises · {{SECTION}} / {{SUBJECT}} / {{YEAR}} / {{SEASON}}_{{SUBTYPE}}_{{PART}}</title>
+    <title data-i18n="{{TITLE_KEY}}" data-suffix=" · {{SECTION}} / {{SUBJECT}} / {{YEAR}} / {{SEASON}}_{{SUBTYPE}}_{{PART}}">{{TITLE}} · {{SECTION}} / {{SUBJECT}} / {{YEAR}} / {{SEASON}}_{{SUBTYPE}}_{{PART}}</title>
     <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js" data-rel="../../../../"></script>
@@ -18,7 +18,7 @@
             / <a href="../">{{YEAR}}</a>
             / <a href="./">{{SEASON}}_{{SUBTYPE}}_{{PART}}</a>
         </nav>
-        <h1 data-i18n="exercises.title">Exercises</h1>
+        <h1 data-i18n="{{TITLE_KEY}}">{{TITLE}}</h1>
         <p class="text-gray-600">{{DATE}}</p>
 
         <section
@@ -36,7 +36,7 @@
             </div>
         </section>
 
-        <!-- Exam documents -->
+        {{#REUSE}}
         <section
             id="reuse-links"
             class="mb-8 rounded-xl bg-surface p-5 shadow-sm"
@@ -51,6 +51,16 @@
                 {{REUSE}}
             </div>
         </section>
+        {{/REUSE}}
+
+        {{#ALTERNATIVES}}
+        <section id="alternatives" class="mb-8 rounded-xl bg-surface p-5 shadow-sm">
+            <h2 class="mb-4 text-xl font-bold" data-i18n="exams.alternatives">Alternatives</h2>
+            <div class="flex flex-wrap gap-3">
+                {{ALTERNATIVES}}
+            </div>
+        </section>
+        {{/ALTERNATIVES}}
 
         <!-- Exercises -->
         <div

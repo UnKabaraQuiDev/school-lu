@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="report.title">Report an issue</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <script src="/js/css.js"></script>
+    <script src="/js/i18n.js"></script>
+    <script src="/js/api.js"></script>
+    <script defer src="/js/report.js"></script>
+</head>
+<body>
+    <main class="mx-auto max-w-2xl px-4 py-8 space-y-5">
+        <h1 data-i18n="report.title">Report an issue</h1>
+        <section class="panel p-5 sm:p-7 space-y-5">
+            <div>
+                <h2 class="text-sm text-gray-600" data-i18n="report.reference">Page or exercise</h2>
+                <p id="reference" class="mt-1 break-all font-mono text-sm"></p>
+            </div>
+            <form id="issue-form" class="space-y-5">
+                <label class="block">
+                    <span class="font-medium" data-i18n="report.kind">Issue type</span>
+                    <select class="mt-2 block w-full" name="kind" required>
+                        <option value="" data-i18n="report.choose">Select an issue type</option>
+                        <option value="CROP" data-i18n="report.crop">Crop error</option>
+                        <option value="ASSOCIATION" data-i18n="report.association">Association error</option>
+                        <option value="CONTENT" data-i18n="report.content">Content error</option>
+                        <option value="OTHER" data-i18n="report.other">Other</option>
+                    </select>
+                </label>
+                <p id="explanation" class="text-sm text-gray-600" aria-live="polite"></p>
+                <label class="block">
+                    <span class="font-medium" data-i18n="report.message">Custom error message</span>
+                    <input class="mt-2 block w-full rounded-lg border p-3" name="message" maxlength="240">
+                </label>
+                <label class="block">
+                    <span class="font-medium" data-i18n="report.comment">Comment (optional)</span>
+                    <textarea class="mt-2 block w-full rounded-lg border p-3 bg-surface" rows="4" name="comment" maxlength="700"></textarea>
+                </label>
+                <p class="text-sm text-gray-600" data-i18n="report.notice">The report goes to the site maintainers via ntfy. Leave out personal information.</p>
+                <p role="alert" class="hidden text-red-700" id="report-error"></p>
+                <button class="rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 disabled:opacity-50" type="submit" data-i18n="report.submit">Submit report</button>
+            </form>
+            <p role="status" id="receipt" class="hidden">
+                <span data-i18n="report.sent">Report submitted</span>
+                <strong id="report-id"></strong>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

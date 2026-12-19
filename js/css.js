@@ -5,6 +5,19 @@
     try { theme = localStorage.getItem('theme'); } catch {}
     root.classList.toggle('dark', theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
 
+    const page = location.pathname.replace(/index\.html$/, '');
+    function reportUrl(path, suffix = '') {
+        const reference = path.replace(/^\/exam-db\/(?=.)/, '') + suffix;
+        return '/report.html?' + new URLSearchParams({reference});
+    }
+
+    window.updateViewerReport = image => {
+        const exercise = image.closest('.exercise');
+        const link = document.getElementById('viewer-report');
+        const path = exercise.dataset.examPath || page;
+        link.href = reportUrl(path, exercise.dataset.exercise + '/' + image.dataset.document);
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
         const header = document.createElement('header');
         header.className = 'site-header';
@@ -23,6 +36,7 @@
                     <a href="/exam-db/calendar/" data-i18n="calendar">Calendar</a>
                     <a href="/learn.html" data-i18n="learn.title">Practice</a>
                     <a href="/history.html" data-i18n="history.title">History</a>
+                    <a class="report-link" target="_blank" rel="noopener" data-i18n="report.title">Report an issue</a>
                 </nav>
                 <div class="preferences">
                     <select aria-label="Language" data-i18n-aria-label="language">
@@ -38,14 +52,22 @@
                     </button>
                 </div>
             </div>`;
+        const report = header.querySelector('.report-link');
+        report.href = reportUrl(page);
+        const viewer = document.getElementById('image-viewer');
+        if (viewer) {
+            const link = report.cloneNode(true);
+            link.id = 'viewer-report';
+            link.className = 'absolute top-4 left-4 z-30 rounded-lg bg-white/10 p-2 text-sm text-white hover:bg-white/20';
+            viewer.append(link);
+        }
         if (document.querySelector('.matrix')) {
             header.querySelectorAll('a').forEach(link => {
                 link.target = '_blank';
                 link.rel = 'noopener';
             });
         }
-        const path = location.pathname.replace(/index\.html$/, '');
-        const active = [...header.querySelectorAll('nav a')].find(link => link.pathname === path);
+        const active = [...header.querySelectorAll('nav a')].find(link => link.pathname === page);
         if (active) active.setAttribute('aria-current', 'page');
         const toggle = header.querySelector('button');
         toggle.setAttribute('aria-pressed', root.classList.contains('dark'));

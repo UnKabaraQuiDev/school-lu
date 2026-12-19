@@ -65,6 +65,7 @@ function updateViewer() {
         return;
     }
 
+    window.updateViewerReport(image);
     viewerImage.src = image.src;
     viewerImage.alt = image.alt;
 

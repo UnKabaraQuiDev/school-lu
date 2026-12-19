@@ -26,7 +26,6 @@ async function initCsrf () {
   }
 
   csrf = await response.json()
-  console.log('got', csrf)
 }
 
 async function getJSON (path) {
@@ -55,7 +54,7 @@ async function postJSON (path, body) {
     body: JSON.stringify(body)
   })
   if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`)
+    throw Object.assign(new Error(`${response.status} ${response.statusText}`), {status: response.status})
   }
   return response.json()
 }
