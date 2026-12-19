@@ -20,6 +20,11 @@ public class Rectangle2DFloatArrayEncodingType implements ArrayEncodingType<Stri
 	}
 
 	@Override
+	public Class<String[]> getJdbcType() {
+		return String[].class;
+	}
+
+	@Override
 	public String[] getObject(final ResultSet rs, final int columnIndex) throws SQLException {
 		final Array array = rs.getArray(columnIndex);
 
@@ -72,7 +77,7 @@ public class Rectangle2DFloatArrayEncodingType implements ArrayEncodingType<Stri
 			return;
 		}
 
-		stmt.setArray(index, stmt.getConnection().createArrayOf("BOX", (String[]) value));
+		stmt.setArray(index, stmt.getConnection().createArrayOf("BOX", value));
 	}
 
 }

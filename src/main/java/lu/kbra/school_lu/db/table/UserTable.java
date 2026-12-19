@@ -1,5 +1,7 @@
 package lu.kbra.school_lu.db.table;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Component;
@@ -22,6 +24,9 @@ public abstract class UserTable extends DeferredDatabaseTable<UserData> {
 
 	@Query
 	public abstract Optional<UserData> byEmail(@Param String email);
+
+	@Query(condition = "NOT {M:UserTable:enabled}")
+	public abstract List<UserData> inactiveSince(@Param(comparator = "<=") Instant lastLogin);
 
 	public UserData byId(final long id) {
 		return super.load(new UserData(id));

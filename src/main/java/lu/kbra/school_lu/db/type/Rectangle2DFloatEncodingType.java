@@ -14,18 +14,23 @@ import lombok.NoArgsConstructor;
 public class Rectangle2DFloatEncodingType implements FixedEncodingType<Rectangle2D.Float> {
 
 	@Override
+	public Class<Rectangle2D.Float> getJdbcType() {
+		return Rectangle2D.Float.class;
+	}
+
+	@Override
 	public Rectangle2D.Float getObject(final ResultSet rs, final int columnIndex) throws SQLException {
-		return this.decode(rs.getString(columnIndex));
+		return Rectangle2DFloatEncodingType.decode(rs.getString(columnIndex));
 	}
 
 	@Override
 	public Rectangle2D.Float getObject(final ResultSet rs, final String columnName) throws SQLException {
-		return this.decode(rs.getString(columnName));
+		return Rectangle2DFloatEncodingType.decode(rs.getString(columnName));
 	}
 
 	@Override
 	public void setObject(final PreparedStatement stmt, final int index, final Rectangle2D.Float value) throws SQLException {
-		stmt.setObject(index, this.encode(value), Types.OTHER);
+		stmt.setObject(index, Rectangle2DFloatEncodingType.encode(value), Types.OTHER);
 	}
 
 	@Override

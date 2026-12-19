@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import lu.kbra.pclib.db.annotations.entry.Column;
 import lu.kbra.pclib.db.annotations.query.All;
 import lu.kbra.pclib.db.annotations.query.Limit;
-import lu.kbra.pclib.db.annotations.query.OrIsNull;
 import lu.kbra.pclib.db.annotations.query.Param;
 import lu.kbra.pclib.db.annotations.query.Query;
 import lu.kbra.pclib.db.annotations.view.OrderBy;
@@ -30,6 +29,11 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 			WHERE {M:ExerciseAttachmentTable:exerciseId} = {M:ExerciseTable:id} AND {M:ExerciseAttachmentTable:qualifier} = 'SOLUTION') \
 			AND EXISTS (SELECT 1 FROM {T:ExerciseAttachmentTable} \
 			WHERE {M:ExerciseAttachmentTable:exerciseId} = {M:ExerciseTable:id} AND {M:ExerciseAttachmentTable:qualifier} = 'STATEMENT')""";
+
+	// Match progress for the selected user in the LEFT JOIN so other users' attempts cannot hide an
+	// exercise.
+	private static final String progressJoin = "{M:UserExerciseTable:exerciseId} = {M:ExerciseTable:id} "
+			+ "AND {M:UserExerciseTable:userId} = {M:UserTable:id}";
 
 	private static final String randomButOldest = "{F:rand}() * (1.0 + {F:coalesce}(extract(epoch from (current_timestamp - {M:UserExerciseTable:timestamp})) / 86400.0, 30.0))";
 
@@ -111,16 +115,16 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = SubjectTable.class),
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserTable.class, join = Table.Type.LEFT) },
+					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			condition = ExerciseTable.hasSolutionAndStatement,
 			orderBy = { @OrderBy(value = ExerciseTable.randomButOldest, type = OrderBy.Type.DESC) }
 	)
 	public abstract List<ExerciseData> withSolutionAnySubjectAllTagsNotStatus(
 			@Param Collection<SubjectData> subjects,
 			@All @Param(value = "{M:TagTable:name}", ignoreNull = true) Collection<String> tagData,
-			@Param @OrIsNull UserData userData,
-			@Param(comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status,
+			@Param UserData userData,
+			@Param(value = "{M:UserExerciseTable:status}", comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status,
 			@Param(value = "{M:ExamTable:year}", comparator = ">=") int fromYear,
 			@Param(value = "{M:ExamTable:year}", comparator = "<=") int toYear,
 			@Limit int limit);
@@ -133,15 +137,15 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = SubjectTable.class),
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserTable.class, join = Table.Type.LEFT) },
+					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			orderBy = { @OrderBy(value = ExerciseTable.randomButOldest, type = OrderBy.Type.DESC) }
 	)
 	public abstract List<ExerciseData> byAnySubjectAllTagsNotStatus(
 			@Param Collection<SubjectData> subjects,
 			@All @Param(value = "{M:TagTable:name}", ignoreNull = true) Collection<String> tagData,
-			@Param @OrIsNull UserData userData,
-			@Param(comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status,
+			@Param UserData userData,
+			@Param(value = "{M:UserExerciseTable:status}", comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status,
 			@Param(value = "{M:ExamTable:year}", comparator = ">=") int fromYear,
 			@Param(value = "{M:ExamTable:year}", comparator = "<=") int toYear,
 			@Limit int limit);
@@ -190,15 +194,15 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = SubjectTable.class),
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserTable.class, join = Table.Type.LEFT) },
+					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			condition = ExerciseTable.hasSolutionAndStatement
 	)
 	public abstract int countWithSolutionAnySubjectAllTagsNotStatus(
 			@Param Collection<SubjectData> subjects,
 			@All @Param(value = "{M:TagTable:name}", ignoreNull = true) Collection<String> tagData,
-			@Param @OrIsNull UserData userData,
-			@Param(comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status,
+			@Param UserData userData,
+			@Param(value = "{M:UserExerciseTable:status}", comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status,
 			@Param(value = "{M:ExamTable:year}", comparator = ">=") int fromYear,
 			@Param(value = "{M:ExamTable:year}", comparator = "<=") int toYear);
 
@@ -211,14 +215,14 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = SubjectTable.class),
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserTable.class, join = Table.Type.LEFT) }
+					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) }
 	)
 	public abstract int countByAnySubjectAllTagsNotStatus(
 			@Param Collection<SubjectData> subjects,
 			@All @Param(value = "{M:TagTable:name}", ignoreNull = true) Collection<String> tagData,
-			@Param @OrIsNull UserData userData,
-			@Param(comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status,
+			@Param UserData userData,
+			@Param(value = "{M:UserExerciseTable:status}", comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status,
 			@Param(value = "{M:ExamTable:year}", comparator = ">=") int fromYear,
 			@Param(value = "{M:ExamTable:year}", comparator = "<=") int toYear);
 
@@ -231,16 +235,16 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = SubjectTable.class),
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserTable.class, join = Table.Type.LEFT) },
+					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			condition = ExerciseTable.hasSolutionAndStatement,
 			groupBy = { "{M:ExamTable:year}" }
 	)
 	public abstract List<YearCount> countWithSolutionAnySubjectAllTagsNotStatusByYear(
 			@Param Collection<SubjectData> subjects,
 			@All @Param(value = "{M:TagTable:name}", ignoreNull = true) Collection<String> tagData,
-			@Param @OrIsNull UserData userData,
-			@Param(comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status);
+			@Param UserData userData,
+			@Param(value = "{M:UserExerciseTable:status}", comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status);
 
 	@Query(
 			retColumns = { "{F:count}({M:ExerciseTable:id}) AS {Q:count}", "{M:ExamTable:year} AS {Q:year}" },
@@ -251,15 +255,15 @@ public abstract class ExerciseTable extends DeferredDatabaseTable<ExerciseData> 
 					@Table(typeName = SubjectTable.class),
 					@Table(typeName = ExerciseTagTable.class, join = Table.Type.LEFT),
 					@Table(typeName = TagTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT),
-					@Table(typeName = UserTable.class, join = Table.Type.LEFT) },
+					@Table(typeName = UserTable.class, join = Table.Type.INNER, on = "TRUE"),
+					@Table(typeName = UserExerciseTable.class, join = Table.Type.LEFT, on = ExerciseTable.progressJoin) },
 			groupBy = { "{M:ExamTable:year}" }
 	)
 	public abstract List<YearCount> countByAnySubjectAllTagsNotStatusByYear(
 			@Param Collection<SubjectData> subjects,
 			@All @Param(value = "{M:TagTable:name}", ignoreNull = true) Collection<String> tagData,
-			@Param @OrIsNull UserData userData,
-			@Param(comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status);
+			@Param UserData userData,
+			@Param(value = "{M:UserExerciseTable:status}", comparator = "IS DISTINCT FROM", ignoreNull = true) ExerciseStatus status);
 
 	public record YearCount(@Column int count, @Column int year) implements ReadOnlyDatabaseEntry {
 	}

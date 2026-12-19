@@ -19,7 +19,7 @@ public class SectionsController {
 
 	@GetMapping("/list")
 	public List<String> sections() {
-		return sectionTable.allNames();
+		return this.sectionTable.allNames();
 	}
 
 }

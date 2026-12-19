@@ -30,6 +30,9 @@ public abstract class UserExerciseTable extends DeferredDatabaseTable<UserExerci
 	public abstract int countByUserAnyStatus(@Param UserData userData, @Param @Any Set<ExerciseStatus> status);
 
 	@Query
+	public abstract List<UserExerciseData> byUser(@Param UserData userData);
+
+	@Query
 	public abstract List<UserExerciseData> byUserAndOffsetAndLimit(@Param UserData userData, @Offset int offset, @Limit int limit);
 
 	@Query

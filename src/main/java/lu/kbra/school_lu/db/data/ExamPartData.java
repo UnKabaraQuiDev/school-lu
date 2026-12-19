@@ -24,11 +24,11 @@ public class ExamPartData implements DatabaseEntry {
 	@MaxLength(128)
 	private String name;
 
-	public ExamPartData(Long id) {
+	public ExamPartData(final Long id) {
 		this.id = id;
 	}
 
-	public ExamPartData(String name) {
+	public ExamPartData(final String name) {
 		this.name = name;
 	}
 

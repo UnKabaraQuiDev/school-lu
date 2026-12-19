@@ -41,12 +41,12 @@ public class ExerciseData implements DatabaseEntry {
 		this.id = id;
 	}
 
-	public ExerciseData(Long examPartId, int exerciseIndex) {
+	public ExerciseData(final Long examPartId, final int exerciseIndex) {
 		this.examPartId = examPartId;
 		this.exerciseIndex = exerciseIndex;
 	}
 
-	public ExerciseData(Long examPartId, int exerciseIndex, String name) {
+	public ExerciseData(final Long examPartId, final int exerciseIndex, final String name) {
 		this.examPartId = examPartId;
 		this.exerciseIndex = exerciseIndex;
 		this.name = name;

@@ -2,6 +2,7 @@ package lu.kbra.school_lu.endpoints;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -47,6 +48,19 @@ import lu.kbra.school_lu.service.UserPermissionService;
 @RestController
 public class SyncExamsController {
 
+	// Exercise rows and source keys still identify each language-qualified part.
+	static String partName(final CSVRecord record) {
+		final String name = PCUtils.nullIfBlank(record.get("Name"));
+		if (!record.isMapped("Language")) {
+			return name;
+		}
+		final String language = record.get("Language").strip();
+		if (!language.matches("V[A-Z]{2,}(?:-V[A-Z]{2,})*")) {
+			throw new IllegalArgumentException("Invalid language at record " + record.getRecordNumber());
+		}
+		return name == null ? language : name + "_" + language;
+	}
+
 	private final SectionTable sectionTable;
 	private final SubjectTable subjectTable;
 	private final ExamTable examTable;
@@ -87,6 +101,10 @@ public class SyncExamsController {
 				UserPermissionType.MANAGE_SECTION,
 				UserPermissionType.MANAGE_SUBJECT);
 
+		return this.importIndex(file, allowSectionCreation, allowSubjectCreation);
+	}
+
+	SseEmitter importIndex(final MultipartFile file, final boolean allowSectionCreation, final boolean allowSubjectCreation) {
 		final SseEmitter emitter = new SseEmitter(0L);
 
 		if (file.isEmpty()) {
@@ -120,6 +138,8 @@ public class SyncExamsController {
 
 				final Set<String> headers = new HashSet<>(parser.getHeaderNames());
 
+				headers.remove("Date");
+				headers.remove("Language"); // Optional for indexes generated before the split.
 				if (!headers.equals(requiredHeaders)) {
 					final Set<String> missingHeaders = new HashSet<>(requiredHeaders);
 					missingHeaders.removeAll(headers);
@@ -136,6 +156,8 @@ public class SyncExamsController {
 				}
 
 				final List<CSVRecord> records = parser.getRecords();
+				// Resolve original language-qualified parts before processing their aliases.
+				records.sort(java.util.Comparator.comparing(row -> !row.get("Source").isBlank()));
 
 				final int rowCount = records.size();
 
@@ -156,18 +178,14 @@ public class SyncExamsController {
 					final String section = record.get("Section").toUpperCase();
 					final String subject = record.get("Subject").toUpperCase();
 					final int year = Integer.parseInt(record.get("Year"));
-					final ExamSeason season = switch (record.get("Season")) {
-					case "ETE", "SUMMER" -> ExamSeason.SUMMER;
-					case "SEPT", "SEPTEMBER" -> ExamSeason.SEPTEMBER;
-					default -> null;
-					};
+					final ExamSeason season = ExamSeason.fromCsv(record.get("Season"));
 					final ExamType subtype = switch (record.get("Subtype")) {
 					case "NORMAL" -> ExamType.NORMAL;
 					case "REP" -> ExamType.REP;
 					case "AJOU" -> ExamType.AJOU;
 					default -> null;
 					};
-					final String name = PCUtils.nullIfBlank(record.get("Name"));
+					final String name = SyncExamsController.partName(record);
 					final ExamAttachmentType qualifier = switch (record.get("Qualifier").trim().toUpperCase()) {
 					case "SOLUTION" -> ExamAttachmentType.SOLUTION;
 					case "STATEMENT" -> ExamAttachmentType.STATEMENT;
@@ -229,11 +247,7 @@ public class SyncExamsController {
 						final String sourceSection = sourceTokens[0];
 						final String sourceSubject = sourceTokens[1];
 						final int sourceYear = Integer.parseInt(sourceTokens[2]);
-						final ExamSeason sourceSeason = switch (sourceTokens[3]) {
-						case "ETE", "SUMMER" -> ExamSeason.SUMMER;
-						case "SEPT", "SEPTEMBER" -> ExamSeason.SEPTEMBER;
-						default -> null;
-						};
+						final ExamSeason sourceSeason = ExamSeason.fromCsv(sourceTokens[3]);
 						final ExamType sourceSubtype = switch (sourceTokens[4]) {
 						case "NORMAL" -> ExamType.NORMAL;
 						case "REP" -> ExamType.REP;
@@ -256,7 +270,7 @@ public class SyncExamsController {
 							continue;
 						}
 
-						examPartData = examPartTable.byExamAndPartName(parentExamData, name);
+						examPartData = examPartTable.byExamAndPartName(parentExamData, sourceName);
 						if (examPartData == null) {
 							emitter.send(SseEmitter.event().name("warning").data("Parent exam part not found: " + source));
 							continue;
@@ -278,6 +292,14 @@ public class SyncExamsController {
 								.loadUniqueIfExistsElseInsert(new ExamAttachmentData(examPartData.getId(), qualifier, attachment));
 					}
 
+					if (record.isMapped("Date")) {
+						final String rawDate = record.get("Date").strip();
+						final LocalDate usageDate = rawDate.isEmpty() ? null : LocalDate.parse(rawDate);
+						if (!java.util.Objects.equals(usageDate, examAttachmentData.getUsageDate())) {
+							examAttachmentData.setUsageDate(usageDate);
+							examAttachmentTable.update(examAttachmentData);
+						}
+					}
 					examPartExamTable.loadIfExistsElseInsert(new ExamPartExamData(examPartData.getId(), examData.getId()));
 
 					emitter.send(SseEmitter.event().name("progress").data(index + "/" + rowCount));

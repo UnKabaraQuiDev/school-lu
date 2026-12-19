@@ -2,6 +2,7 @@ package lu.kbra.school_lu.service;
 
 import org.springframework.core.MethodParameter;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -11,8 +12,11 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
 import lu.kbra.school_lu.data.CurrentUser;
+import lu.kbra.school_lu.data.CurrentUser.Temporary;
 import lu.kbra.school_lu.db.data.UserData;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
 @Component
@@ -20,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver {
 
 	private final UserService userService;
+	private final TrainingAccounts trainingAccounts;
 
 	@Override
 	public boolean supportsParameter(final MethodParameter parameter) {
@@ -35,10 +40,15 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
 
 		final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-		if (authentication == null || !authentication.isAuthenticated()) {
+		if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
+			return this.userService.get(authentication);
+		}
+		final Temporary temporary = parameter.getParameterAnnotation(CurrentUser.class).temporary();
+		if (temporary == Temporary.DENY) {
 			throw new AccessDeniedException("User is not authenticated");
 		}
-
-		return this.userService.get(authentication);
+		return this.trainingAccounts.current(webRequest.getNativeRequest(HttpServletRequest.class),
+				webRequest.getNativeResponse(HttpServletResponse.class),
+				temporary == Temporary.CREATE);
 	}
 }

@@ -21,19 +21,21 @@
 		<docker.image.prefix>${project.groupId}</docker.image.prefix>
 	</properties>
 
-	<repositories>
-		<repository>
-			<id>nexus.kbra.lu-public</id>
-			<url>https://nexus.kbra.lu/repository/maven-public/</url>
-		</repository>
-	</repositories>
 
 	<dependencyManagement>
 		<dependencies>
+			<!-- Keep Jupiter and Platform aligned when importing PCLib. -->
+			<dependency>
+				<groupId>org.junit</groupId>
+				<artifactId>junit-bom</artifactId>
+				<version>${junit-jupiter.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 			<dependency>
 				<groupId>lu.kbra</groupId>
 				<artifactId>pclib</artifactId>
-				<version>1.2.1-SNAPSHOT</version>
+				<version>1.2.4</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -105,6 +107,13 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<configuration>
 					<parameters>true</parameters>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>${lombok.version}</version>
+						</path>
+					</annotationProcessorPaths>
 				</configuration>
 			</plugin>
 		</plugins>

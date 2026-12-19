@@ -27,23 +27,23 @@ public class SubjectsController {
 
 	@GetMapping("/list")
 	public List<String> subjects() {
-		return subjectTable.allNames();
+		return this.subjectTable.allNames();
 	}
 
 	@GetMapping("/tree")
 	public Map<String, List<String>> tree() {
-		return sectionTable.all()
+		return this.sectionTable.all()
 				.stream()
 				.sorted(Comparator.comparing(SectionData::getName))
 				.collect(Collectors.toMap(SectionData::getName,
-						section -> subjectTable.allNames(section.getName()).stream().sorted().toList(),
+						section -> this.subjectTable.allNames(section.getName()).stream().sorted().toList(),
 						(a, b) -> a,
 						LinkedHashMap::new));
 	}
 
 	@GetMapping("/{section}")
-	public List<String> subjects(@PathVariable String section) {
-		return subjectTable.allNames(section);
+	public List<String> subjects(@PathVariable final String section) {
+		return this.subjectTable.allNames(section);
 	}
 
 }

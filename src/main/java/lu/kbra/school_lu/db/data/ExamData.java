@@ -45,7 +45,7 @@ public class ExamData implements DatabaseEntry {
 		this.id = id;
 	}
 
-	public ExamData(Long subjectId, int year, ExamSeason season, ExamType subtype) {
+	public ExamData(final Long subjectId, final int year, final ExamSeason season, final ExamType subtype) {
 		this.subjectId = subjectId;
 		this.year = year;
 		this.season = season;

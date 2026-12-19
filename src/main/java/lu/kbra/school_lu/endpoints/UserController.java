@@ -8,8 +8,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import lu.kbra.school_lu.data.CurrentUser;
+import lu.kbra.school_lu.data.CurrentUser.Temporary;
 import lu.kbra.school_lu.data.UserPermissionType;
 import lu.kbra.school_lu.db.data.UserData;
+import lu.kbra.school_lu.service.TemporaryAccountService;
 import lu.kbra.school_lu.service.UserConfigService;
 import lu.kbra.school_lu.service.UserPermissionService;
 
@@ -22,6 +24,8 @@ public class UserController {
 	public record UserInfo(
 			String name,
 			String email,
+			boolean fake,
+			Instant expiresAt,
 			Instant createdAt,
 			Map<String, String> config,
 			EnumSet<UserPermissionType> permissions) {
@@ -32,9 +36,11 @@ public class UserController {
 	private final UserPermissionService userPermissionService;
 
 	@GetMapping("/me")
-	public UserInfo me(@CurrentUser final UserData userData) {
+	public UserInfo me(@CurrentUser(temporary = Temporary.RESUME) final UserData userData) {
 		return new UserInfo(userData.getUsername(),
 				userData.getEmail(),
+				userData.isFake(),
+				userData.isFake() ? userData.getLastLogin().plus(TemporaryAccountService.LIFETIME) : null,
 				userData.getCreatedAt(),
 				this.userConfigService.getConfig(userData),
 				this.userPermissionService.getPermissions(userData));

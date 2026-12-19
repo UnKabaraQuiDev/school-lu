@@ -1,8 +1,11 @@
 services:
   app:
+    image: school-lu:local
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        APP_GIT_REVISION: ${APP_GIT_REVISION:-unknown}
     container_name: school-lu
     depends_on:
       postgres:
@@ -11,6 +14,9 @@ services:
       - "${CONTAINER_PORT}:8080"
     environment:
       APP_CORS_URLS: ${CORS_URLS}
+      APP_INDEX_SYNCKEY: ${INDEX_SYNC_KEY:-}
+      APP_NTFY_URL: ${NTFY_URL:-}
+      APP_NTFY_TOKEN: ${NTFY_TOKEN:-}
       APP_SECURITY_REMEMBER_ME_SK: ${RM_SK}
       PCLIB_DB_POSTGRES_MAIN_HOST: postgres
       PCLIB_DB_POSTGRES_MAIN_PORT: 5432
