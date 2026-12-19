@@ -106,7 +106,7 @@ final class ListingPages {
 	private static String table(String headers, String rows) {
 		return """
 
-				<div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+				<div class="panel overflow-hidden">
 
 				    <div class="overflow-x-auto">
 
@@ -154,8 +154,7 @@ final class ListingPages {
 					                </tr>
 					""".formatted(code)).append(" ".repeat(12));
 		}
-		return "<a class=\"inline-block text-blue-700 underline ml-4\" href=\"calendar/\">Exam calendar</a>\n"
-				+ table(header, rows.toString());
+		return "<a class=\"document-link\" data-i18n=\"calendar\" href=\"calendar/\">Exam calendar</a>\n" + table(header, rows.toString());
 	}
 
 	private String listing(Scope level, Iterable<Session> group) {
@@ -166,7 +165,8 @@ final class ListingPages {
 		};
 		String headers = List.of((prefix + "Date Season Subtype Name Language Attachments").split(" "))
 				.stream()
-				.map(title -> "                    <th class=\"px-4 py-3\">" + title + "</th>")
+				.map(title -> "                    <th class=\"px-4 py-3\" data-i18n=\"" + title.toLowerCase(Locale.ROOT) + "\">" + title
+						+ "</th>")
 				.collect(Collectors.joining("\n"));
 		StringBuilder rows = new StringBuilder();
 		for (Session s : group) {
@@ -182,7 +182,7 @@ final class ListingPages {
 				subtype = "<a class=\"underline\" href=\"" + url + "\">" + subtype + "</a>";
 			}
 			StringBuilder buttons = new StringBuilder();
-			exams.get(s).forEach((type, urls) -> urls.forEach(url -> buttons.append(type.button(url, level == Scope.ALL, false))));
+			exams.get(s).forEach((type, urls) -> urls.forEach(url -> buttons.append(type.button(url))));
 			String dates = calendar.dates(s);
 			rows.append("\n                <tr");
 			if (level == Scope.YEARS && !dates.isEmpty()) {

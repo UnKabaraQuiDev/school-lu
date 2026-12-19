@@ -42,39 +42,19 @@ final class PageHtml {
 			"🇵🇹");
 
 	enum Document {
-		STATEMENT("Mission", "blue"),
-		SOLUTION("Solution", "green"),
-		DATA("Data", "purple"),
-		ORAL("Oral", "cyan");
+		STATEMENT,
+		SOLUTION,
+		DATA,
+		ORAL;
 
-		private final String label;
-		private final String color;
-
-		Document(String label, String color) {
-			this.label = label;
-			this.color = color;
+		String key() {
+			return name().toLowerCase(Locale.ROOT);
 		}
 
-		String button(String url, boolean compact, boolean showLabel) {
-			String format = compact ? """
-
-					<a href="/data/%1$s"
-					   target="_blank"
-					   rel="noopener"
-					   data-i18n="%2$s"
-					   class="inline-block px-3 py-1.5 rounded-md bg-%3$s-100 text-%3$s-700 hover:bg-%3$s-200 transition">
-					</a>
-					""" : """
-
-					<a
-					    href="/data/%1$s"
-					    target="_blank"
-					    rel="noopener"
-					    data-i18n="%2$s"
-					    class="inline-block px-3 py-1.5 rounded-md bg-%3$s-100 text-%3$s-700 hover:bg-%3$s-200 transition"
-					>%4$s</a>
-					""";
-			return format.formatted(escape(url), label.toLowerCase(Locale.ROOT), color, showLabel ? label : "");
+		String button(String url) {
+			return """
+					<a href="/data/%s" target="_blank" rel="noopener" data-i18n="%s" class="document-link">%s</a>
+					""".formatted(escape(url), key(), name().charAt(0) + key().substring(1));
 		}
 	}
 

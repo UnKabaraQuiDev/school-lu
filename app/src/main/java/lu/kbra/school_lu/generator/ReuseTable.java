@@ -83,7 +83,7 @@ final class ReuseTable {
 				<table class="min-w-full text-sm border-collapse">
 				    <thead>
 				        <tr class="border-b">
-				            <th class="text-left px-3 py-2">Exam</th>
+				            <th class="text-left px-3 py-2" data-i18n="exam">Exam</th>
 				""");
 		for (Document column : columns) {
 			html.append("\n            <th class=\"text-center px-3 py-2\">\n                ")

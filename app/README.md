@@ -110,6 +110,18 @@ From the Pages checkout with the main worktree at `data/`, run `bash .github/scr
 mvn -B -f data/app/pom.xml -Pfill-exams,tests test exec:java -Dexec.args="--pages-root . --repo-root data"
 ```
 
+### Style and translate the site
+
+The Pages checkout contains the HTML templates, the shared header and theme in `js/css.js`, and the English, French and German dictionaries in `i18n/` and `exam-db/i18n/`. Keep exam codes unchanged. The calendar template lives in `app/src/main/resources/` on main.
+
+After changing styles or utility classes, run this command from the Pages checkout and include both the source and compiled stylesheet in the change.
+
+```bash
+npx --yes tailwindcss@3.4.17 -i css/site.css -o css/tailwind.css --minify
+```
+
+Tailwind scans the hand-written HTML, templates and JavaScript. Add utility classes emitted only by Java to the safelist in `tailwind.config.cjs`. The Pages workflow uses the generator on main, so publish generator changes before the matching Pages templates.
+
 ### Configure exam coverage
 
 Edit `exam-db/requirements.properties` in the Pages checkout. Each override replaces the default for one section and subject. The order of the file types sets the row order.

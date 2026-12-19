@@ -80,6 +80,10 @@ class FillExamsMainTest {
 		assertEquals(3, calendar.split("<li>", -1).length - 1);
 		assertTrue(calendar.indexOf("2024-06-07") < calendar.indexOf("2024-06-11"));
 		assertTrue(calendar.contains("Friday"));
+		assertTrue(calendar.contains("data-rel=\"../\""));
+		assertTrue(page("CA/calendar").contains("data-rel=\"../../\""));
+		assertTrue(page("CA/calendar").contains("data-suffix=\" · CA\""));
+		assertTrue(calendar.contains("data-i18n=\"allSections\""));
 		assertTrue(calendar.contains("CB · FRANC"));
 		assertTrue(calendar.contains("/exam-db/CA/MATH/2024/#CA-MATH-2024-SUMMER_NORMAL_VNONE"));
 		assertTrue(page("CA/MATH/2024").contains("id=\"CA-MATH-2024-SUMMER_NORMAL_VNONE\""));
@@ -189,7 +193,7 @@ class FillExamsMainTest {
 				CA,MATH,2024,SUMMER,AJOU,VNONE,STATEMENT,exams/ajou.pdf,
 				""");
 		FillExamsMain.generate(pages, data, Scope.COVERAGE);
-		String missing = "<td aria-label=\"Missing\">✗</td>";
+		String missing = "<td data-i18n-aria-label=\"missing\" aria-label=\"Missing\">✗</td>";
 		for (String dir : new String[] { "coverage", "CA/all" }) {
 			String html = page(dir);
 			assertTrue(html.contains("rowspan=\"4\"><a"));
@@ -234,7 +238,7 @@ class FillExamsMainTest {
 		assertTrue(cb.contains("href=\"/data/exams/a&amp;b.pdf\""));
 		assertTrue(cb.contains("target=\"_blank\" rel=\"noopener\" href=\"/exam-db/CB/MATH-1/2024/\""));
 		assertTrue(cb.contains(
-				">DATA</th><td aria-label=\"Missing\">✗</td><td class=\"found\"><a target=\"_blank\" rel=\"noopener\" href=\"/data/exams/files.zip\""));
+				">DATA</th><td data-i18n-aria-label=\"missing\" aria-label=\"Missing\">✗</td><td class=\"found\"><a target=\"_blank\" rel=\"noopener\" href=\"/data/exams/files.zip\""));
 		assertEquals(4, cb.split("<td></td>", -1).length - 1);
 		assertEquals(4, cb.split("class=\"found\"", -1).length - 1);
 		assertFalse(cb.contains("/CA/MATH/"));
@@ -267,6 +271,8 @@ class FillExamsMainTest {
 		assertTrue(all.contains("a,b&amp;c.pdf"));
 		assertTrue(all.indexOf("second.pdf") < all.indexOf("files.zip"));
 		assertTrue(all.contains("data-i18n=\"oral\""));
+		assertTrue(all.contains("data-i18n=\"date\">Date</th>"));
+		assertTrue(all.contains("data-i18n=\"statement\" class=\"document-link\">Statement</a>"));
 	}
 
 	@Test

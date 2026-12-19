@@ -77,13 +77,13 @@ final class CalendarPages {
 					.append("calendar/\"")
 					.append(section.equals(code) ? " aria-current=\"page\"" : "")
 					.append(">")
-					.append(code.isEmpty() ? "All sections" : code)
+					.append(code.isEmpty() ? "<span data-i18n=\"allSections\">All sections</span>" : code)
 					.append("</a>");
 		}
 		var years = new StringBuilder();
 		var content = new StringBuilder();
 		if (days.isEmpty())
-			content.append("<p>No exam dates have been recorded yet.</p>");
+			content.append("<p data-i18n=\"calendar.empty\">No exam dates have been recorded yet.</p>");
 		int previousYear = -1;
 		for (YearMonth month : days.keySet().stream().map(YearMonth::from).distinct().sorted().toList()) {
 			content.append("<section");
@@ -98,6 +98,8 @@ final class CalendarPages {
 		}
 		return template.replace("{{TITLE}}", section.isEmpty() ? "Exam calendar" : "Exam calendar · " + section)
 				.replace("{{COVERAGE}}", "/exam-db/" + (section.isEmpty() ? "coverage/" : section + "/all/"))
+				.replace("{{REL}}", section.isEmpty() ? "../" : "../../")
+				.replace("{{SUFFIX}}", section.isEmpty() ? "" : " · " + section)
 				.replace("{{SECTIONS}}", menu)
 				.replace("{{YEARS}}", years)
 				.replace("{{MONTHS}}", content);

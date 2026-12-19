@@ -72,7 +72,7 @@ final class ExercisePages {
 		exams.forEach((s, exam) -> reuse.markSources(s, exam.documents));
 		exams.forEach((s, exam) -> {
 			StringBuilder links = new StringBuilder();
-			exam.links.forEach(link -> links.append(link.type.button(link.path, false, true)));
+			exam.links.forEach(link -> links.append(link.type.button(link.path)));
 			StringBuilder content = new StringBuilder();
 			exam.exercises.forEach((index, rows) -> content.append(renderExercise(index, rows)));
 			String dates = calendar.dates(s);
@@ -105,11 +105,10 @@ final class ExercisePages {
 						|| (!mission && standard && row.type != Document.SOLUTION)) {
 					continue;
 				}
-				String label = mission ? "mission statement" : "solution" + suffix(row.alternative);
-				String color = mission ? "blue" : "green";
-				content.append(image.replace("{{IMG_ALT}}", "Exercise " + index + " " + label)
-						.replace("{{BORDER_COLOR}}", color + "-200")
-						.replace("{{BG_COLOR}}", color + "-100")
+				String number = index + suffix(row.alternative);
+				content.append(image.replace("{{IMG_ALT}}", "Exercise " + number + " " + row.type.key())
+						.replace("{{NUMBER}}", number)
+						.replace("{{DOCUMENT}}", row.type.key())
 						.replace("{{IMG_SRC}}", "/data/" + escape(row.path.replaceFirst("^/+", ""))));
 			}
 		}

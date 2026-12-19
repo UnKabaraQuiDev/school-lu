@@ -186,13 +186,15 @@ final class CoveragePages {
 		});
 		StringBuilder table = new StringBuilder("""
 				<thead><tr>
-				<th class="section" rowspan="3" scope="col">Section</th>
-				<th class="subject" rowspan="3" scope="col">Subject</th>
-				<th class="file" rowspan="3" scope="col">File</th>
+				<th class="section" rowspan="3" scope="col" data-i18n="section">Section</th>
+				<th class="subject" rowspan="3" scope="col" data-i18n="subject">Subject</th>
+				<th class="file" rowspan="3" scope="col" data-i18n="file">File</th>
 				""");
 		table.append(years).append("</tr>\n<tr>").append(seasons).append("</tr>\n<tr>").append(subtypes).append("</tr></thead>\n");
 		rows.forEach((section, subjects) -> appendSection(table, section, subjects, slots));
 		return template.replace("{{TITLE}}", selected.isEmpty() ? "Exam coverage" : "Exam coverage · " + selected)
+				.replace("{{REL}}", selected.isEmpty() ? "../" : "../../")
+				.replace("{{SUFFIX}}", selected.isEmpty() ? "" : " · " + selected)
 				.replace("{{SECTIONS}}", sectionsMenu)
 				.replace("{{YEARS}}", yearMenu)
 				.replace("{{TABLE}}", table)
@@ -234,10 +236,14 @@ final class CoveragePages {
 				for (Slot slot : slots) {
 					var files = subject.files.getOrDefault(slot, Map.of()).get(type);
 					if (files == null || files.isEmpty()) {
-						table.append(subject.required.get(slot.subtype).contains(type) ? "<td aria-label=\"Missing\">✗</td>" : "<td></td>");
+						table.append(subject.required.get(slot.subtype).contains(type)
+								? "<td data-i18n-aria-label=\"missing\" aria-label=\"Missing\">✗</td>"
+								: "<td></td>");
 					} else {
 						String url = files.size() == 1 ? "/data/" + escape(files.get(0)) : base + slot.year + "/";
-						table.append("<td class=\"found\"><a href=\"").append(url).append("\" aria-label=\"Available\">✓</a></td>");
+						table.append("<td class=\"found\"><a href=\"")
+								.append(url)
+								.append("\" data-i18n-aria-label=\"available\" aria-label=\"Available\">✓</a></td>");
 					}
 				}
 				table.append("</tr>\n");
