@@ -58,6 +58,27 @@ class FillExamsMainTest {
 	}
 
 	@Test
+	void splitsSectionIndexIntoSortedColumnsWithOneCalendarLink() throws IOException {
+		Files.writeString(exams.resolve("db.csv"), """
+				Section,Subject,Year,Season,Subtype,Name,Qualifier,Attachement,Source
+				GSO,MATH,2024,SUMMER,NORMAL,VNONE,STATEMENT,exams/a.pdf,
+				CB,MATH,2024,SUMMER,NORMAL,VNONE,STATEMENT,exams/b.pdf,
+				GA3D,MATH,2024,SUMMER,NORMAL,VNONE,STATEMENT,exams/c.pdf,
+				CB,PHYSI,2024,SUMMER,NORMAL,VNONE,STATEMENT,exams/d.pdf,
+				CA,MATH,2024,SUMMER,NORMAL,VNONE,STATEMENT,exams/e.pdf,
+				""");
+		FillExamsMain.generate(pages, data, Scope.INDEX);
+		String html = page("");
+		assertEquals(1, html.split("href=\"calendar/\"", -1).length - 1);
+		assertEquals(1, html.split("href=\"CB/\"", -1).length - 1);
+		int previous = -1;
+		for (String token : new String[] { "C*</th>", "CA/", "CB/", "G*</th>", "GA3D/", "GSO/" }) {
+			assertTrue(html.indexOf(token) > previous, token);
+			previous = html.indexOf(token);
+		}
+	}
+
+	@Test
 	void generatesDatedHeadersAndDailyCalendarsWithoutDuplicateAttachments() throws IOException {
 		Files.writeString(exams.resolve("db.csv"), """
 				Section,Subject,Year,Season,Subtype,Name,Language,Qualifier,Attachement,Source,Date

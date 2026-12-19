@@ -68,13 +68,13 @@ final class ListingPages {
 			new CoveragePages(root).render(exams, output);
 		}
 		if (includes(Scope.INDEX)) {
-			output.put(root.resolve("index.html"),
-					template(root, "index", "TABLE").replace("{{TABLE}}", navigation("Section", sections.keySet())));
+			output.put(root.resolve("index.html"), template(root, "index", "TABLE").replace("{{TABLE}}", sectionIndex(sections.keySet())));
 		}
 		if (includes(Scope.SECTIONS)) {
 			String page = template(root, "section", "TABLE");
 			sections.forEach((section, subjects) -> output.put(root.resolve(section).resolve("index.html"),
-					page.replace("{{SECTION}}", section).replace("{{TABLE}}", navigation("Subject", subjects))));
+					page.replace("{{SECTION}}", section)
+							.replace("{{TABLE}}", CALENDAR_LINK + navigation("subject.code", "Subject", subjects))));
 		}
 		if (includes(Scope.ALL)) {
 			output.put(root.resolve("all/index.html"),
@@ -136,15 +136,39 @@ final class ListingPages {
 				""".formatted(headers, rows);
 	}
 
-	private static String navigation(String title, Set<String> codes) {
+	private static final String CALENDAR_LINK = """
+			<a class="document-link" data-i18n="calendar" href="calendar/">Exam calendar</a>
+			""";
+
+	private static String sectionIndex(Set<String> sections) {
+		List<String> classic = new ArrayList<>();
+		List<String> general = new ArrayList<>();
+		List<String> other = new ArrayList<>();
+		for (String section : sections) {
+			switch (Character.toUpperCase(section.charAt(0))) {
+			case 'C' -> classic.add(section);
+			case 'G' -> general.add(section);
+			default -> other.add(section);
+			}
+		}
+
+		String columns = """
+				<div class="flex items-start gap-3">
+				    <div class="flex-1 min-w-0">%s</div>
+				    <div class="flex-1 min-w-0">%s</div>
+				</div>
+				""".formatted(navigation("index.title", "Sections", classic, "C*"), navigation("index.title", "Sections", general, "G*"));
+		return CALENDAR_LINK + columns + (other.isEmpty() ? "" : navigation("section.code", "Section", other));
+	}
+
+	private static String navigation(String key, String title, Iterable<String> codes) {
+		return navigation(key, title, codes, "");
+	}
+
+	private static String navigation(String key, String title, Iterable<String> codes, String prefix) {
 		String header = """
-				                    <th
-				                        class="px-4 py-3"
-				                        data-i18n="%s.code"
-				                    >
-				                        %s
-				                    </th>\
-				""".formatted(title.toLowerCase(Locale.ROOT), title);
+				<th class="px-4 py-3" scope="col"><span data-i18n="%s">%s</span> %s</th>
+				""".formatted(key, title, prefix);
 		StringBuilder rows = new StringBuilder();
 		for (String code : codes) {
 			rows.append("""
@@ -158,7 +182,7 @@ final class ListingPages {
 					                </tr>
 					""".formatted(code)).append(" ".repeat(12));
 		}
-		return "<a class=\"document-link\" data-i18n=\"calendar\" href=\"calendar/\">Exam calendar</a>\n" + table(header, rows.toString());
+		return table(header, rows.toString());
 	}
 
 	private String listing(Scope level, Iterable<Session> group) {
