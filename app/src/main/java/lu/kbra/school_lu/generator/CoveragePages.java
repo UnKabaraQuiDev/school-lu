@@ -41,15 +41,31 @@ final class CoveragePages {
 		}
 	}
 
-	private static final class Subject {
+	private final class Subject {
 		final Map<Slot, Map<Document, List<String>>> files = new HashMap<>();
-		final List<Document> required;
+		final Map<String, List<Document>> required = new HashMap<>();
+		final List<Document> rows = new ArrayList<>();
 
-		Subject(List<Document> required) {
-			this.required = required;
+		Subject(String key) {
+			var base = rules.getOrDefault(key, rules.get("DEFAULT"));
+			for (String subtype : List.of("NORMAL", "REP", "AJOU")) {
+				var defaults = rules.getOrDefault("DEFAULT." + subtype, base);
+				var types = rules.getOrDefault(key + "." + subtype, defaults);
+				required.put(subtype, types);
+				addRows(types);
+			}
+		}
+
+		private void addRows(Iterable<Document> types) {
+			for (Document type : types) {
+				if (!rows.contains(type))
+					rows.add(type);
+			}
 		}
 
 		void add(Slot slot, Map<Document, List<String>> attachments) {
+			// Optional attachments still get a row when at least one exists.
+			addRows(attachments.keySet());
 			var byType = files.computeIfAbsent(slot, k -> new EnumMap<>(Document.class));
 			attachments.forEach((type, paths) -> byType.computeIfAbsent(type, k -> new ArrayList<>()).addAll(paths));
 		}
@@ -73,16 +89,17 @@ final class CoveragePages {
 			}
 		}
 		rules.putIfAbsent("DEFAULT", List.of(Document.STATEMENT, Document.SOLUTION));
+		rules.putIfAbsent("DEFAULT.AJOU", List.of());
 	}
 
 	private void parseRule(String rule) {
 		String[] pair = rule.split("=", 2);
 		String key = pair[0].strip();
-		if (pair.length != 2 || !key.matches("DEFAULT|[A-Z0-9]+_[A-Z0-9_-]+")) {
+		if (pair.length != 2 || !key.matches("(?:DEFAULT|[A-Z0-9]+_[A-Z0-9_-]+)(?:[.](?:NORMAL|REP|AJOU))?")) {
 			throw new IllegalArgumentException("Invalid exam requirement: " + rule);
 		}
 		Set<Document> types = new LinkedHashSet<>();
-		for (String token : pair[1].split(",", -1)) {
+		for (String token : pair[1].isBlank() ? new String[0] : pair[1].split(",", -1)) {
 			types.add(switch (token.strip()) {
 			case "ENONCE", "STATEMENT" -> Document.STATEMENT;
 			case "CORRIGE", "SOLUTION" -> Document.SOLUTION;
@@ -97,8 +114,7 @@ final class CoveragePages {
 	}
 
 	private Subject subject(String section, String subject) {
-		return sections.computeIfAbsent(section, k -> new TreeMap<>())
-				.computeIfAbsent(subject, k -> new Subject(rules.getOrDefault(section + "_" + subject, rules.get("DEFAULT"))));
+		return sections.computeIfAbsent(section, k -> new TreeMap<>()).computeIfAbsent(subject, k -> new Subject(section + "_" + subject));
 	}
 
 	void render(Map<Session, Map<Document, List<String>>> exams, Map<Path, String> output) {
@@ -109,12 +125,14 @@ final class CoveragePages {
 			}
 		});
 		// Configured subjects with no files should still appear as missing.
-		for (String key : rules.keySet()) {
+		for (String rule : rules.keySet()) {
+			String key = rule.split("[.]", 2)[0];
 			if (!key.equals("DEFAULT")) {
 				String[] codes = key.split("_", 2);
 				subject(codes[0], codes[1]);
 			}
 		}
+		sections.values().forEach(subjects -> subjects.values().removeIf(subject -> subject.rows.isEmpty()));
 		output.put(root.resolve("coverage/index.html"), page("", sections));
 		sections.forEach((section, subjects) -> output.put(root.resolve(section).resolve("all/index.html"),
 				page(section, Map.of(section, subjects))));
@@ -177,11 +195,15 @@ final class CoveragePages {
 		return template.replace("{{TITLE}}", selected.isEmpty() ? "Exam coverage" : "Exam coverage · " + selected)
 				.replace("{{SECTIONS}}", sectionsMenu)
 				.replace("{{YEARS}}", yearMenu)
-				.replace("{{TABLE}}", table);
+				.replace("{{TABLE}}", table)
+				// Include the navigation links supplied by the coverage template.
+				.replace("<a href=", "<a target=\"_blank\" rel=\"noopener\" href=");
 	}
 
 	private static void appendSection(StringBuilder table, String section, Map<String, Subject> subjects, List<Slot> slots) {
-		int height = subjects.values().stream().mapToInt(s -> s.required.size()).sum();
+		int height = subjects.values().stream().mapToInt(s -> s.rows.size()).sum();
+		if (height == 0)
+			return;
 		table.append("<tbody>\n<tr><th class=\"section\" scope=\"rowgroup\" rowspan=\"")
 				.append(height)
 				.append("\"><a href=\"/exam-db/")
@@ -199,22 +221,20 @@ final class CoveragePages {
 			}
 			first = false;
 			table.append("<th class=\"subject\" rowspan=\"")
-					.append(subject.required.size())
+					.append(subject.rows.size())
 					.append("\">")
 					.append(subject.files.isEmpty() ? code : "<a href=\"" + base + "\">" + code + "</a>")
 					.append("</th>");
-			for (int i = 0; i < subject.required.size(); i++) {
-				Document type = subject.required.get(i);
+			for (int i = 0; i < subject.rows.size(); i++) {
+				Document type = subject.rows.get(i);
 				if (i > 0) {
 					table.append("<tr>");
 				}
-				table.append("<th class=\"file\" scope=\"row\">")
-						.append(type == Document.STATEMENT ? "ENONCE" : type.name())
-						.append("</th>");
+				table.append("<th class=\"file\" scope=\"row\">").append(type.name()).append("</th>");
 				for (Slot slot : slots) {
 					var files = subject.files.getOrDefault(slot, Map.of()).get(type);
 					if (files == null || files.isEmpty()) {
-						table.append("<td aria-label=\"Missing\">✗</td>");
+						table.append(subject.required.get(slot.subtype).contains(type) ? "<td aria-label=\"Missing\">✗</td>" : "<td></td>");
 					} else {
 						String url = files.size() == 1 ? "/data/" + escape(files.get(0)) : base + slot.year + "/";
 						table.append("<td class=\"found\"><a href=\"").append(url).append("\" aria-label=\"Available\">✓</a></td>");

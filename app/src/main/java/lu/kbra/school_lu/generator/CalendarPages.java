@@ -3,10 +3,12 @@ package lu.kbra.school_lu.generator;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,7 +23,6 @@ import lu.kbra.school_lu.common.ExamName.Session;
 
 final class CalendarPages {
 	private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM uuuu", Locale.ENGLISH);
-	private static final DateTimeFormatter WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH);
 	// The date describes an attachment, but should not change an exam's URL or reuse key.
 	private final Map<Session, Set<LocalDate>> dates = new HashMap<>();
 
@@ -83,28 +84,68 @@ final class CalendarPages {
 		var content = new StringBuilder();
 		if (days.isEmpty())
 			content.append("<p>No exam dates have been recorded yet.</p>");
-		YearMonth previous = null;
-		for (var entry : days.entrySet()) {
-			LocalDate day = entry.getKey();
-			YearMonth month = YearMonth.from(day);
-			if (!month.equals(previous)) {
-				content.append("<h2");
-				if (previous == null || previous.getYear() != day.getYear()) {
-					years.append("<a href=\"#year-").append(day.getYear()).append("\">").append(day.getYear()).append("</a>");
-					content.append(" id=\"year-").append(day.getYear()).append("\"");
-				}
-				content.append(">").append(MONTH.format(day)).append("</h2>\n");
-				previous = month;
+		int previousYear = -1;
+		for (YearMonth month : days.keySet().stream().map(YearMonth::from).distinct().sorted().toList()) {
+			content.append("<section");
+			if (previousYear != month.getYear()) {
+				previousYear = month.getYear();
+				years.append("<a href=\"#year-").append(previousYear).append("\">").append(previousYear).append("</a>");
+				content.append(" id=\"year-").append(previousYear).append("\"");
 			}
-			content.append("<article><h3><time datetime=\"")
-					.append(day)
-					.append("\">")
-					.append(day)
-					.append("</time>")
-					.append(WEEKDAY.format(day))
-					.append("</h3><ul>\n");
-			entry.getValue().sort(Session.ORDER.thenComparing(Session::subtype));
-			for (Session exam : entry.getValue()) {
+			content.append(">\n");
+			appendMonth(content, month, days);
+			content.append("</section>\n");
+		}
+		return template.replace("{{TITLE}}", section.isEmpty() ? "Exam calendar" : "Exam calendar · " + section)
+				.replace("{{COVERAGE}}", "/exam-db/" + (section.isEmpty() ? "coverage/" : section + "/all/"))
+				.replace("{{SECTIONS}}", menu)
+				.replace("{{YEARS}}", years)
+				.replace("{{MONTHS}}", content);
+	}
+
+	private static void appendMonth(StringBuilder content, YearMonth month, Map<LocalDate, List<Session>> days) {
+		String id = "month-" + month;
+		content.append("<h2 id=\"")
+				.append(id)
+				.append("\">")
+				.append(MONTH.format(month))
+				.append("</h2>\n")
+				.append("<div class=\"month\" role=\"region\" tabindex=\"0\" aria-labelledby=\"")
+				.append(id)
+				.append("\"><table aria-labelledby=\"")
+				.append(id)
+				.append("\"><thead><tr>");
+		for (DayOfWeek weekday : DayOfWeek.values()) {
+			content.append("<th scope=\"col\">").append(weekday.getDisplayName(TextStyle.FULL, Locale.ENGLISH)).append("</th>");
+		}
+		content.append("</tr></thead>\n<tbody>\n");
+		int firstColumn = month.atDay(1).getDayOfWeek().getValue() - 1;
+		for (int start = 1 - firstColumn; start <= month.lengthOfMonth(); start += 7) {
+			content.append("<tr>");
+			for (int day = start; day < start + 7; day++) {
+				if (!month.isValidDay(day)) {
+					content.append("<td class=\"outside\"></td>");
+				} else {
+					LocalDate date = month.atDay(day);
+					appendDay(content, date, days.get(date));
+				}
+			}
+			content.append("</tr>\n");
+		}
+		content.append("</tbody></table></div>\n");
+	}
+
+	private static void appendDay(StringBuilder content, LocalDate day, List<Session> exams) {
+		content.append(exams == null ? "<td>" : "<td class=\"scheduled\">")
+				.append("<time datetime=\"")
+				.append(day)
+				.append("\">")
+				.append(day.getDayOfMonth())
+				.append("</time>");
+		if (exams != null) {
+			content.append("<ul>\n");
+			exams.sort(Session.ORDER.thenComparing(Session::subtype));
+			for (Session exam : exams) {
 				content.append("<li><a href=\"/exam-db/")
 						.append(exam.section())
 						.append("/")
@@ -117,20 +158,16 @@ final class CalendarPages {
 						.append(exam.section())
 						.append(" · ")
 						.append(exam.subject())
-						.append("</a><span>")
+						.append("</a><span class=\"session\">")
 						.append(exam.season())
 						.append(" · ")
 						.append(exam.subtype());
 				if (!exam.name().isEmpty())
 					content.append(" · ").append(exam.name());
-				content.append("</span><span>").append(PageHtml.languageFlags(exam.language())).append("</span></li>\n");
+				content.append("</span> <span>").append(PageHtml.languageFlags(exam.language())).append("</span></li>\n");
 			}
-			content.append("</ul></article>\n");
+			content.append("</ul>");
 		}
-		return template.replace("{{TITLE}}", section.isEmpty() ? "Exam calendar" : "Exam calendar · " + section)
-				.replace("{{COVERAGE}}", "/exam-db/" + (section.isEmpty() ? "coverage/" : section + "/all/"))
-				.replace("{{SECTIONS}}", menu)
-				.replace("{{YEARS}}", years)
-				.replace("{{DAYS}}", content);
+		content.append("</td>");
 	}
 }

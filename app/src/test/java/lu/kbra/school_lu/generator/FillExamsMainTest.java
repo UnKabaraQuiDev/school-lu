@@ -70,7 +70,13 @@ class FillExamsMainTest {
 		Files.writeString(root.resolve("exam.template.html"), "<header><h1>Exam</h1></header>{{LINKS}}{{EXERCISES}}{{REUSE}}");
 		FillExamsMain.generate(pages, data, Scope.FULL);
 		String calendar = page("calendar");
-		assertEquals(2, calendar.split("<article>", -1).length - 1);
+		assertEquals(1, calendar.split("<table ", -1).length - 1);
+		assertEquals(2, calendar.split("<td class=\"scheduled\">", -1).length - 1);
+		String seventh = calendar.substring(calendar.indexOf("2024-06-07")).split("</td>", 2)[0];
+		assertEquals(2, seventh.split("<li>", -1).length - 1);
+		assertTrue(seventh.contains("CA · MATH"));
+		assertTrue(seventh.contains("CB · FRANC"));
+		assertFalse(seventh.contains("SUMMER · REP"));
 		assertEquals(3, calendar.split("<li>", -1).length - 1);
 		assertTrue(calendar.indexOf("2024-06-07") < calendar.indexOf("2024-06-11"));
 		assertTrue(calendar.contains("Friday"));
@@ -91,6 +97,37 @@ class FillExamsMainTest {
 		Files.delete(root.resolve("calendar/index.html"));
 		FillExamsMain.generate(pages, data, Scope.CALENDAR);
 		assertEquals(calendar, page("calendar"));
+	}
+
+	@Test
+	void calendarsAlignFourFiveAndSixWeekMonthsAndKeepYearsSeparate() throws IOException {
+		Files.writeString(exams.resolve("db.csv"), """
+				Section,Subject,Year,Season,Subtype,Name,Language,Qualifier,Attachement,Source,Date
+				CA,MATH,2024,SEPTEMBER,NORMAL,,VNONE,STATEMENT,exams/last.pdf,,2024-09-30
+				CA,MATH,2024,JANUARY,NORMAL,,VNONE,STATEMENT,exams/leap.pdf,,2024-02-29
+				CA,MATH,2021,JANUARY,NORMAL,,VNONE,STATEMENT,exams/first.pdf,,2021-02-01
+				""");
+		FillExamsMain.generate(pages, data, Scope.CALENDAR);
+		for (String dir : new String[] { "calendar", "CA/calendar" }) {
+			String html = page(dir);
+			assertEquals(1, html.split("id=\"year-2024\"", -1).length - 1);
+			assertTrue(html.contains("href=\"#year-2021\""));
+			assertTrue(html.contains(">Monday</th><th scope=\"col\">Tuesday</th>"));
+			String[] months = html.split("<tbody>");
+			assertEquals(4, months.length);
+			for (int i = 1; i <= 3; i++) {
+				String table = months[i].split("</tbody>", 2)[0];
+				assertEquals(i + 3, table.split("<tr>", -1).length - 1);
+				for (String row : table.strip().split("</tr>")) {
+					assertEquals(7, row.split("<td", -1).length - 1);
+				}
+			}
+			assertTrue(months[1].strip().startsWith("<tr><td class=\"scheduled\"><time datetime=\"2021-02-01\">1</time>"));
+			assertTrue(months[2].contains("datetime=\"2024-02-29\">29</time><ul>"));
+			assertTrue(
+					months[3].strip().startsWith("<tr>" + "<td class=\"outside\"></td>".repeat(6) + "<td><time datetime=\"2024-09-01\""));
+			assertTrue(months[3].contains("<tr><td class=\"scheduled\"><time datetime=\"2024-09-30\""));
+		}
 	}
 
 	@Test
@@ -133,6 +170,36 @@ class FillExamsMainTest {
 		assertTrue(ca.contains("colspan=\"3\">SUMMER</th><th scope=\"colgroup\" colspan=\"2\">SEPTEMBER</th>"));
 		assertTrue(ca.contains("scope=\"col\">AJOU</th><th scope=\"col\">NORMAL</th>"));
 		assertTrue(ca.contains("href=\"/data/exams/ajou.pdf\""));
+		assertEquals(1, ca.split("<td></td>", -1).length - 1);
+	}
+
+	@Test
+	void distinguishesOptionalAttachmentsFromMissingRequirements() throws IOException {
+		Files.writeString(root.resolve("requirements.properties"), """
+				DEFAULT=STATEMENT,SOLUTION
+				DEFAULT.REP=
+				CA_MATH=STATEMENT,DATA
+				CA_MATH.REP=DATA
+				CA_MATH.AJOU=SOLUTION
+				""");
+		Files.writeString(exams.resolve("db.csv"), """
+				Section,Subject,Year,Season,Subtype,Name,Qualifier,Attachement,Source
+				CA,MATH,2024,SUMMER,NORMAL,VNONE,STATEMENT,exams/source.pdf,
+				CA,MATH,2024,SUMMER,REP,VNONE,ORAL,exams/oral.pdf,
+				CA,MATH,2024,SUMMER,AJOU,VNONE,STATEMENT,exams/ajou.pdf,
+				""");
+		FillExamsMain.generate(pages, data, Scope.COVERAGE);
+		String missing = "<td aria-label=\"Missing\">✗</td>";
+		for (String dir : new String[] { "coverage", "CA/all" }) {
+			String html = page(dir);
+			assertTrue(html.contains("rowspan=\"4\"><a"));
+			assertTrue(html.contains(">DATA</th>" + missing + missing + "<td></td>" + missing + missing));
+			assertTrue(html.contains(">SOLUTION</th><td></td><td></td>" + missing + "<td></td><td></td>"));
+			assertTrue(html.contains(">ORAL</th><td></td><td class=\"found\">"));
+			assertTrue(html.contains("href=\"/data/exams/oral.pdf\""));
+			assertTrue(html.contains("href=\"/data/exams/ajou.pdf\""));
+			assertEquals(6, html.split("aria-label=\"Missing\"", -1).length - 1);
+		}
 	}
 
 	@Test
@@ -148,6 +215,9 @@ class FillExamsMainTest {
 				""", java.nio.file.StandardOpenOption.APPEND);
 		FillExamsMain.generate(pages, data, Scope.COVERAGE);
 		String all = page("coverage");
+		assertTrue(all.contains(">STATEMENT</th>"));
+		assertFalse(all.contains(">ENONCE</th>"));
+		assertFalse(all.contains("<a href="));
 		assertTrue(all.contains("id=\"year-2024\" colspan=\"7\""));
 		assertTrue(all.contains("colspan=\"2\">JANUARY</th>"));
 		assertTrue(all.contains("colspan=\"2\">SUMMER</th>"));
@@ -155,13 +225,17 @@ class FillExamsMainTest {
 		assertTrue(all.contains("id=\"year-2025\" colspan=\"4\""));
 		assertEquals(1, all.split(">AJOU</th>", -1).length - 1);
 		String cb = page("CB/all");
-		assertTrue(cb.contains("rowspan=\"5\"><a href=\"/exam-db/CB/all/\">CB</a>"));
-		assertTrue(cb.contains("rowspan=\"3\"><a href=\"/exam-db/CB/MATH-1/\">MATH-1</a>"));
+		assertTrue(cb.contains(">STATEMENT</th>"));
+		assertFalse(cb.contains(">ENONCE</th>"));
+		assertTrue(cb.contains("rowspan=\"5\"><a target=\"_blank\" rel=\"noopener\" href=\"/exam-db/CB/all/\">CB</a>"));
+		assertTrue(cb.contains("rowspan=\"3\"><a target=\"_blank\" rel=\"noopener\" href=\"/exam-db/CB/MATH-1/\">MATH-1</a>"));
 		assertTrue(cb.contains("rowspan=\"2\">OTHER</th>"));
 		assertTrue(cb.contains(">ORAL</th>"));
 		assertTrue(cb.contains("href=\"/data/exams/a&amp;b.pdf\""));
-		assertTrue(cb.contains("href=\"/exam-db/CB/MATH-1/2024/\""));
-		assertTrue(cb.contains(">DATA</th><td aria-label=\"Missing\">✗</td><td class=\"found\"><a href=\"/data/exams/files.zip\""));
+		assertTrue(cb.contains("target=\"_blank\" rel=\"noopener\" href=\"/exam-db/CB/MATH-1/2024/\""));
+		assertTrue(cb.contains(
+				">DATA</th><td aria-label=\"Missing\">✗</td><td class=\"found\"><a target=\"_blank\" rel=\"noopener\" href=\"/data/exams/files.zip\""));
+		assertEquals(4, cb.split("<td></td>", -1).length - 1);
 		assertEquals(4, cb.split("class=\"found\"", -1).length - 1);
 		assertFalse(cb.contains("/CA/MATH/"));
 		String ca = page("CA/all");

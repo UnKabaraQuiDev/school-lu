@@ -8,7 +8,7 @@
     * {box-sizing:border-box}
     body {margin:0;background:#f3f4f6;color:#172135;font:1rem/1.5 system-ui,sans-serif}
     header {background:white;border-bottom:1px solid #dce1ea}
-    .wrap,main {max-width:68rem;margin:auto;padding:1.5rem}
+    .wrap,main {max-width:92rem;margin:auto;padding:1.5rem}
     a {color:#194caf;text-underline-offset:.2em}
     nav {display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
     h1 {margin:.75rem 0;font-size:1.7rem}
@@ -17,17 +17,25 @@
     .sections,.years {gap:.4rem}
     .sections [aria-current],.sections a:hover,.years a:hover {background:#1646aa;color:white}
     .years a {background:white;border:1px solid #dce1ea}
-    article {background:white;border:1px solid #dce1ea;border-radius:.8rem;margin:.75rem 0;display:grid;grid-template-columns:10rem 1fr;overflow:hidden}
-    h3 {margin:0;padding:1rem 1.25rem;font-size:1rem;background:#f8faff;color:#455777}
-    time {display:block;color:#182f60;font-size:1.15rem;font-variant-numeric:tabular-nums}
-    ul {margin:0;padding:0;list-style:none}
-    li {display:flex;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap;padding:1rem 1.25rem}
-    li+li {border-top:1px solid #e6e9ef}
-    li a {font-weight:600}
-    li span {color:#4b5670;font-size:.9rem}
+    .month {background:white;border:1px solid #dce1ea;border-radius:.8rem;overflow-x:auto}
+    table {width:100%;min-width:67rem;table-layout:fixed;border-spacing:0;text-align:left}
+    th {padding:.65rem .75rem;background:#e8eef8;color:#354c70;font-size:.88rem}
+    td {height:5rem;vertical-align:top;padding:.45rem;border-top:1px solid #dce1ea}
+    td+td,th+th {border-left:1px solid #dce1ea}
+    td:nth-child(n+6) {background:#f8fafc}
+    td.outside {background:#eff2f7}
+    time {display:inline-block;text-align:center;min-width:1.75rem;line-height:1.75rem;color:#526078;font-size:.9rem;font-weight:600}
+    .scheduled time {background:#1646aa;color:white;border-radius:50%}
+    ul {margin:.3rem 0 0;padding:0;list-style:none}
+    li {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.25rem;background:#edf3ff;border-left:3px solid #648bdc;border-radius:.25rem;padding:.3rem .45rem;overflow-wrap:anywhere;line-height:1.35;color:#455777;font-size:.75rem}
+    li+li {margin-top:.3rem}
+    li a {display:block;font-weight:650;font-size:.87rem}
+    li:focus-within,li:hover {background:#dce9ff}
+    .session {grid-column:1/-1;grid-row:2;margin-top:.15rem}
+    li>span:last-child {grid-column:2;grid-row:1;max-width:4rem}
     :target {scroll-margin-top:1rem}
-    a:focus-visible {outline:3px solid #e79817}
-    @media(max-width:38rem){article{display:block}time{display:inline;margin-right:.75rem}.wrap,main{padding:1rem}}
+    :focus-visible {outline:3px solid #e79817}
+    @media(max-width:38rem){.wrap,main{padding:1rem}}
   </style>
 </head>
 <body>
@@ -40,7 +48,7 @@
 </header>
 <main>
   <nav aria-label="Jump to year" class="years">{{YEARS}}</nav>
-  {{DAYS}}
+  {{MONTHS}}
 </main>
 </body>
 </html>

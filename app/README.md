@@ -102,7 +102,7 @@ The generator reads `exams/db.csv` and `exams/exercises.csv` from the main check
 
 All generator profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. In `exams/db.csv`, `Name` holds the optional part (for example `PART-A`) and `Language` holds the full code (for example `VFRENCH-VGERMAN`). An unnamed exam has an empty `Name`. Page paths, source keys and `exercises.csv` keep the combined part, such as `PART-A_VFRENCH-VGERMAN`.
 
-After renaming files, rebuild both indexes with `mvn -Pindex-exams compile exec:java` and `mvn -Pindex-exercises compile exec:java` before generating pages locally. The `Date` column in `db.csv` is blank for undated files. Older indexes without this column still work. Dates appear in listings and exam headers. An exam template can position the date with `{{DATE}}`. The calendar groups attachments for the same exam and day and links to the matching year listing. Undated exams remain in the listings.
+After renaming files, rebuild both indexes with `mvn -Pindex-exams compile exec:java` and `mvn -Pindex-exercises compile exec:java` before generating pages locally. The `Date` column in `db.csv` is blank for undated files. Older indexes without this column still work. Dates appear in listings and exam headers. An exam template can position the date with `{{DATE}}`. The global and per-section calendars show a Monday-to-Sunday table for each month with dated exams. Each day lists its exams with links to the matching year listing. Attachments for the same exam and day share one entry. Undated exams remain in the listings.
 
 From the Pages checkout with the main worktree at `data/`, run `bash .github/scripts/fill-exams.sh`. CI runs the equivalent command with tests enabled.
 
@@ -115,14 +115,20 @@ mvn -B -f data/app/pom.xml -Pfill-exams,tests test exec:java -Dexec.args="--page
 Edit `exam-db/requirements.properties` in the Pages checkout. Each override replaces the default for one section and subject. The order of the file types sets the row order.
 
 ```properties
-DEFAULT=ENONCE,SOLUTION
-CI_FRANC=ORAL,ENONCE,SOLUTION
-CI_AMINF=DATA,ENONCE,SOLUTION
+DEFAULT=STATEMENT,SOLUTION
+DEFAULT.AJOU=
+CI_FRANC=ORAL,STATEMENT,SOLUTION
+CI_AMINF=DATA,STATEMENT,SOLUTION
+CI_AMINF.REP=STATEMENT,SOLUTION
 ```
+
+A check means the file is available, a cross means a required file is missing, and a blank cell means an optional file is absent. Optional types with at least one file still appear in the table.
+
+Use `.NORMAL`, `.REP` or `.AJOU` to override the required types for a subtype. An empty list makes all files optional. The generator checks the subject and subtype first, then the default for that subtype, then the subject, then `DEFAULT`. By default, AJOU is optional. In the example, DATA is required for normal CI_AMINF exams and optional for REP.
 
 Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator counts any indexed part or language for the same section, subject, year, season and subtype. ENONCE corresponds to STATEMENT in the CSV. A check links to the attachment or, for multiple versions, to the year listing.
 
-Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. JANUARY appears only when that year has at least one January exam in the matrix. Each season has NORMAL and REP columns, plus AJOU only when present for that year and season. Other seasons are ignored. A cross means the file is absent from the index, even if the exam was never offered. A configured subject with no indexed attachments still gets rows.
+Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. JANUARY appears only when that year has at least one January exam in the matrix. Each season has NORMAL and REP columns, plus AJOU only when present for that year and season. Other seasons are ignored. A configured subject with no indexed attachments still gets rows.
 
 ## Build profiles
 
