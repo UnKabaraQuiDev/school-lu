@@ -27,7 +27,7 @@ pclib:
   db:
     enabled: true
     auto-create: true
-    auto-migrate: false
+    auto-migrate: true
     auto-add-columns: true
     auto-remove-columns: true
 
