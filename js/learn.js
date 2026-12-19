@@ -161,7 +161,7 @@
     if (groups.length === 0) {
       const message = document.createElement('p')
       message.className = 'text-sm text-slate-500'
-      message.textContent = 'No subjects available.'
+      setLabel(message, 'learn.noSubjects', 'No subjects available.')
       subjectsList.appendChild(message)
       return
     }
@@ -296,7 +296,7 @@
     if (filtered.length === 0) {
       const message = document.createElement('p')
       message.className = 'text-sm text-slate-500'
-      message.textContent = 'No matching tags.'
+      setLabel(message, 'learn.noTags', 'No matching tags.')
       tagsList.appendChild(message)
       return
     }
@@ -508,7 +508,8 @@
       const anchor = document.createElement('a')
       anchor.className = 'underline hover:no-underline'
       anchor.href = link.href
-      anchor.textContent = link.label
+      if (index === 0) setLabel(anchor, 'index.title', link.label)
+      else anchor.textContent = link.label
 
       examBreadcrumb.appendChild(anchor)
     })
@@ -524,38 +525,6 @@
     return attachment.location.startsWith('/')
       ? attachment.location
       : `/data/${attachment.location}`
-  }
-
-  function getAttachmentBackground (attachment) {
-    const qualifier = String(attachment?.qualifier ?? '').toUpperCase()
-
-    if (qualifier === 'CORRIGE' || qualifier === 'SOLUTION') {
-      return {
-        border: 'border-green-200',
-        background: 'bg-green-100'
-      }
-    }
-
-    return {
-      border: 'border-blue-200',
-      background: 'bg-blue-100'
-    }
-  }
-
-  function getAttachmentAlt (attachment, exercise) {
-    const number = exercise.exerciseIndex ?? exercise.exerciseNumber ?? ''
-
-    const qualifier = String(attachment?.qualifier ?? '').toLowerCase()
-
-    if (qualifier === 'corrige' || qualifier === 'solution') {
-      return `Exercise ${number} solution`
-    }
-
-    if (qualifier) {
-      return `Exercise ${number} ${qualifier}`
-    }
-
-    return `Exercise ${number}`
   }
 
   function createExerciseElement (exercise, exerciseIndex) {
@@ -578,17 +547,15 @@
       const imageButton = document.createElement('button')
       imageButton.type = 'button'
       imageButton.className =
-        'exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500'
-
-      const colors = getAttachmentBackground(attachment)
-
-      imageButton.classList.add(colors.border, colors.background)
+        'exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500'
 
       const image = document.createElement('img')
       image.src = getAttachmentURL(attachment)
-      image.alt = getAttachmentAlt(attachment, exercise)
+      const qualifier = String(attachment.qualifier || '').toLowerCase()
+      image.dataset.number = number.textContent
+      image.dataset.document = ({corrige: 'solution', enonce: 'statement', mission: 'statement'})[qualifier] || qualifier
       image.className =
-        'h-full w-full select-none object-contain transition-transform group-hover:scale-[1.02]'
+        'h-full w-full select-none object-contain'
       image.draggable = false
 
       imageButton.appendChild(image)
@@ -619,6 +586,7 @@
 
   function showExercise (exercise, replace = true) {
     if (!exercise) {
+      setLabel(emptyState.querySelector('p'), 'learn.no_exercises')
       emptyState.classList.remove('hidden')
       return
     }
@@ -639,6 +607,7 @@
 
     const inserted = exercisesContainer.lastElementChild
 
+    reloadLanguage(inserted)
     state.currentExercise = exercise
 
     renderExam(exercise.exam)
@@ -686,7 +655,7 @@
 
       const message = document.createElement('p')
       message.className = 'text-sm text-red-600'
-      message.textContent = 'Could not load subjects.'
+      setLabel(message, 'learn.subjectsError', 'Could not load subjects.')
       subjectsList.appendChild(message)
     }
   }
@@ -709,7 +678,7 @@
 
       const message = document.createElement('p')
       message.className = 'text-sm text-red-600'
-      message.textContent = 'Could not load tags.'
+      setLabel(message, 'learn.tagsError', 'Could not load tags.')
       tagsList.appendChild(message)
     }
   }
@@ -759,7 +728,7 @@
       settingsPanel.open = false
     } catch (error) {
       console.error('Could not start learning:', error)
-      showError('Could not start the learning session.')
+      showError('learn.startError')
     } finally {
       setBusy(false)
     }
@@ -798,7 +767,7 @@
       showExercise(data[0], true)
     } catch (error) {
       console.error('Could not load next exercise:', error)
-      showError('Could not load the next exercise.')
+      showError('learn.nextError')
     } finally {
       setBusy(false)
     }
@@ -826,7 +795,7 @@
     const text = emptyState.querySelector('p')
 
     if (text) {
-      text.textContent = message
+      setLabel(text, message)
     }
   }
 

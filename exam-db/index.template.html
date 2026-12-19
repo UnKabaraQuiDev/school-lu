@@ -1,52 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title data-i18n="index.pageTitle">Sections</title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="index.title" data-suffix="">Sections</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js"></script>
 </head>
-
-<body class="min-h-screen bg-gray-100 text-gray-900">
-
-    <!-- Header -->
-    <header class="bg-white border-b">
-        <div class="max-w-6xl mx-auto px-6 py-5">
-            <h1 class="text-2xl font-bold" data-i18n="index.title">
-                Exam Sections
-            </h1>
-
-            <p>
-                <a class="underline" href=".">Sections</a>
-            </p>
-        </div>
-
-        <select
-            onchange="setLanguage(this.value)"
-            class="border rounded-lg px-3 py-2"
-            aria-label="Language"
-            data-i18n-aria-label="language"
-        >
-            <option value="en" data-i18n="languages.english">English</option>
-            <option value="fr" data-i18n="languages.french">Français</option>
-            <option value="de" data-i18n="languages.german">Deutsch</option>
-        </select>
-    </header>
-
-    <!-- Main -->
-    <main class="max-w-6xl mx-auto px-6 py-10 space-y-6">
-
-        <a class="inline-block text-blue-700 underline" href="coverage/">Exam coverage</a>
-
+<body>
+    <main class="page">
+        <h1 data-i18n="index.title">Sections</h1>
+        <a class="document-link" href="all/" data-i18n="all.title">All exams</a>
         {{TABLE}}
-
     </main>
-
 </body>
-
 </html>

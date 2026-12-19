@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!response.ok) {
             throw new Error(
                 await response.text() ||
-                `Request failed (${response.status})`
+                `${translate("requestError")} (${response.status})`
             );
         }
 
@@ -118,9 +118,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.className =
-            "font-medium text-indigo-600 hover:text-indigo-700";
+            "font-medium text-blue-600 hover:text-blue-700";
         editButton.dataset.i18n = "tags.edit";
-        editButton.textContent = "Edit";
+        setLabel(editButton, "tags.edit", "Edit");
 
         editButton.addEventListener("click", function () {
             openEditModal(tag);
@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         deleteButton.className =
             "font-medium text-red-600 hover:text-red-700";
         deleteButton.dataset.i18n = "tags.delete";
-        deleteButton.textContent = "Delete";
+        setLabel(deleteButton, "tags.delete", "Delete");
 
         deleteButton.addEventListener("click", function () {
             deleteTag(tag);
@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     function openEditModal(tag) {
         editingTagId = tag.id;
 
-        modalTitle.textContent = "Edit tag";
+        setLabel(modalTitle, "tags.editTitle", "Edit tag");
 
         tagName.value = tag.name;
         tagColor.value = colorToHex(tag.color);
@@ -190,7 +190,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     function openCreateModal() {
         editingTagId = null;
 
-        modalTitle.textContent = "Add tag";
+        setLabel(modalTitle, "tags.add", "Add tag");
 
         tagName.value = "";
         tagColor.value = "#6366F1";
@@ -221,7 +221,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const color = hexToColor(tagColor.value);
 
         if (!name) {
-            showModalError("Tag name is required.");
+            showModalError(translate("tags.required"));
             return;
         }
 
@@ -266,7 +266,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     async function deleteTag(tag) {
         const confirmed = confirm(
-            `Delete tag "${tag.name}"?`
+            translate("tags.confirm").replace("{name}", () => tag.name)
         );
 
         if (!confirmed) {
@@ -292,8 +292,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         saveTagButton.disabled = saving;
         cancelTagButton.disabled = saving;
 
-        saveTagButton.textContent =
-            saving ? "Saving..." : "Save";
+        setLabel(saveTagButton, saving ? "common.saving" : "common.save");
     }
 
 

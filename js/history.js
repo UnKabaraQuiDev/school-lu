@@ -49,34 +49,34 @@ function renderExam(exam) {
 
     return `
         <p class="mb-3 flex flex-wrap items-center gap-1 text-sm text-gray-600">
-            <a class="underline hover:text-black" href="/exam-db/">
+            <a class="underline hover:text-gray-900" href="/exam-db/" data-i18n="index.title">
                 Sections
             </a>
 
             <span>/</span>
 
-            <a class="underline hover:text-black"
+            <a class="underline hover:text-gray-900"
                 href="/exam-db/${encodeURIComponent(exam.section)}/">
                 ${escapeHtml(exam.section)}
             </a>
 
             <span>/</span>
 
-            <a class="underline hover:text-black"
+            <a class="underline hover:text-gray-900"
                 href="/exam-db/${encodeURIComponent(exam.section)}/${encodeURIComponent(exam.subject)}/">
                 ${escapeHtml(exam.subject)}
             </a>
 
             <span>/</span>
 
-            <a class="underline hover:text-black"
+            <a class="underline hover:text-gray-900"
                 href="/exam-db/${encodeURIComponent(exam.section)}/${encodeURIComponent(exam.subject)}/${encodeURIComponent(exam.year)}/">
                 ${escapeHtml(exam.year)}
             </a>
 
             <span>/</span>
 
-            <a class="underline hover:text-black"
+            <a class="underline hover:text-gray-900"
                 href="${path}">
                 ${escapeHtml(exam.season)}_${escapeHtml(exam.subtype)}_${escapeHtml(exam.name || 'VNONE')}
             </a>
@@ -117,13 +117,13 @@ function renderExercise(exercise) {
 
     const exerciseName = exercise.exerciseName
         ? escapeHtml(exercise.exerciseName)
-        : `<span data-i18n="exercise">Exercise</span> ${escapeHtml(exercise.exerciseIndex)}`
+        : `<span data-i18n="exercises.exercise">Exercise</span> ${escapeHtml(exercise.exerciseIndex)}`
 
-    const timestamp = new Date(exercise.timestamp).toLocaleString()
+    const timestamp = new Date(exercise.timestamp).getTime()
 
     return `
         <article
-            class="grid grid-cols-[40px_minmax(0,1fr)_auto_40px] items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm"
+            class="grid grid-cols-[40px_minmax(0,1fr)_auto_40px] items-center gap-3 rounded-xl bg-surface px-4 py-3 shadow-sm"
             data-exercise-id="${id}">
 
             <!-- Selection -->
@@ -161,7 +161,7 @@ function renderExercise(exercise) {
                     ${renderStatus(exercise.status)}
                 </div>
 
-                <div class="mt-3 text-xs text-gray-500">
+                <div class="mt-3 text-xs text-gray-500" data-timestamp="${timestamp}">
                     ${escapeHtml(timestamp)}
                 </div>
             </div>
@@ -211,8 +211,8 @@ function renderPagination() {
         button.textContent = page
 
         button.className = page === currentPage
-            ? 'rounded-lg bg-black px-4 py-2 font-semibold text-white'
-            : 'rounded-lg bg-white px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-100'
+            ? 'rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white'
+            : 'rounded-lg bg-surface px-4 py-2 font-semibold text-gray-700 shadow-sm hover:bg-gray-100'
 
         button.addEventListener('click', () => {
             if (page === currentPage) {

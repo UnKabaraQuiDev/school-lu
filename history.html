@@ -4,7 +4,7 @@
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title data-i18n="history.title">Exercise History</title>
-		<script src="https://cdn.tailwindcss.com"></script>
+		<link rel="stylesheet" href="/css/tailwind.css">
 		<script src="/js/css.js"></script>
 		<script src="/js/i18n.js"></script>
 		<script src="/js/api.js"></script>
@@ -52,7 +52,7 @@
 						<label for="page-size" class="text-sm font-medium" data-i18n="history.pageSize">
 							Exercises per page
 						</label>
-						<select id="page-size" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+						<select id="page-size" class="rounded-lg border border-gray-300 bg-surface px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
 							<option value="25">25</option>
 							<option value="50">50</option>
 							<option value="75">75</option>
@@ -64,7 +64,7 @@
 					</div>
 				</div>
 			</div>
-			<div id="selection-bar" class="mb-4 hidden items-center justify-between rounded-xl bg-white p-4 shadow-sm">
+			<div id="selection-bar" class="mb-4 hidden items-center justify-between rounded-xl bg-surface p-4 shadow-sm">
 				<span class="text-sm font-medium">
 					<span id="selected-count">0</span>
 					<span data-i18n="history.selected">selected</span>
@@ -73,7 +73,7 @@
 					Delete selected
 				</button>
 			</div>
-			<div id="loading" class="rounded-xl bg-white p-8 text-center shadow-sm">
+			<div id="loading" class="rounded-xl bg-surface p-8 text-center shadow-sm">
 				<span data-i18n="history.loading">Loading...</span>
 			</div>
 			<div id="error" class="hidden rounded-xl bg-red-50 p-6 text-center text-red-700">
@@ -84,13 +84,13 @@
 					Retry
 				</button>
 			</div>
-			<div id="empty" class="hidden rounded-xl bg-white p-10 text-center shadow-sm">
+			<div id="empty" class="hidden rounded-xl bg-surface p-10 text-center shadow-sm">
 				<p class="text-gray-500" data-i18n="history.empty">
 					You have no past exercises.
 				</p>
 			</div>
 			<div id="exercise-list" class="hidden space-y-4"></div>
-			<nav id="pagination" class="mt-8 hidden flex flex-wrap justify-center gap-2" aria-label="Pagination">
+			<nav id="pagination" class="mt-8 hidden flex flex-wrap justify-center gap-2" aria-label="Pagination" data-i18n-aria-label="pagination">
 			</nav>
 		</main>
 		<script src="/js/history.js"></script>

@@ -41,12 +41,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         const file = fileInput.files[0];
 
         if (!file) {
-            showError("Please select a CSV file.");
+            showError(translate("updateIndex.select"));
             return;
         }
 
         if (!file.name.toLowerCase().endsWith(".csv")) {
-            showError("Only CSV files are allowed.");
+            showError(translate("updateIndex.only"));
             return;
         }
 
@@ -80,12 +80,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             if (!response.ok) {
                 throw new Error(
-                    await response.text() || "Failed to update index."
+                    await response.text() || translate("updateIndex.error")
                 );
             }
 
             if (!response.body) {
-                throw new Error("The server did not return a stream.");
+                throw new Error(translate("updateIndex.stream"));
             }
 
             await readSseStream(response.body);
@@ -189,7 +189,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     function handleComplete(data) {
         updateProgress(100);
 
-        progressStatus.textContent = "Complete";
+        setLabel(progressStatus, "updateIndex.complete");
         progressMessage.textContent = data;
 
         successMessage.textContent = data;
@@ -247,9 +247,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         allowSubjectCreation.disabled = loading;
 
         if (loading) {
-            submitButton.textContent = "Updating...";
+            setLabel(progressStatus, "updateIndex.processing");
+            setLabel(submitButton, "updateIndex.updating");
         } else {
-            submitButton.textContent = "Update index";
+            setLabel(submitButton, "updateIndex.submit");
         }
     }
 });

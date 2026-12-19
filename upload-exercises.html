@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title data-i18n="examTools.title">Exam Tools</title>
+    <title data-i18n="upload.title">Update exercise database</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js"></script>
     <script src="/js/api.js"></script>
@@ -15,11 +15,11 @@
 </head>
 
 <body>
-    <div class="min-h-screen bg-gray-50 px-4 py-10">
+    <main class="px-4 py-10">
         <div class="mx-auto max-w-2xl">
-            <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+            <div class="rounded-xl bg-surface p-6 shadow-sm ring-1 ring-gray-200">
                 <div class="mb-6">
-                    <h1 class="text-2xl font-semibold text-gray-900" data-i18n="updateIndex.title">
+                    <h1 class="text-2xl font-semibold text-gray-900" data-i18n="upload.title">
                         Update exercises database
                     </h1>
                 </div>
@@ -34,14 +34,14 @@
                         </label>
 
                         <div class="mt-2">
-                            <input id="csv-file" name="file" type="file" accept=".csv,text/csv" required class="block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-900
+                            <input id="csv-file" name="file" type="file" accept=".csv,text/csv" required class="block w-full rounded-lg border border-gray-300 bg-surface text-sm text-gray-900
                                    file:mr-4 file:border-0 file:bg-gray-100 file:px-4 file:py-2
                                    file:text-sm file:font-medium
                                    hover:file:bg-gray-200
-                                   focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                                   focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                         </div>
 
-                        <p class="mt-1 text-xs text-gray-500" data-i18n="updateIndex.csvHint">
+                        <p class="mt-1 text-xs text-gray-500" data-i18n="upload.csvHint">
                             Select a CSV file containing the exercise data.
                         </p>
                     </div>
@@ -53,8 +53,8 @@
                         </h2>
 
                         <label class="flex cursor-pointer items-start gap-3">
-                            <input id="allow-section-creation" name="allowSectionCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600
-                                   focus:ring-2 focus:ring-indigo-500">
+                            <input id="allow-section-creation" name="allowSectionCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600
+                                   focus:ring-2 focus:ring-blue-500">
 
                             <span class="text-sm font-medium text-gray-700"
                                 data-i18n="updateIndex.allowSectionCreation">
@@ -63,8 +63,8 @@
                         </label>
 
                         <label class="flex cursor-pointer items-start gap-3">
-                            <input id="allow-subject-creation" name="allowSubjectCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600
-                                   focus:ring-2 focus:ring-indigo-500">
+                            <input id="allow-subject-creation" name="allowSubjectCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600
+                                   focus:ring-2 focus:ring-blue-500">
 
                             <span class="text-sm font-medium text-gray-700"
                                 data-i18n="updateIndex.allowSubjectCreation">
@@ -73,8 +73,8 @@
                         </label>
 
                         <label class="flex cursor-pointer items-start gap-3">
-                            <input id="allow-exam-creation" name="allowExamCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600
-                                   focus:ring-2 focus:ring-indigo-500">
+                            <input id="allow-exam-creation" name="allowExamCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600
+                                   focus:ring-2 focus:ring-blue-500">
 
                             <span class="text-sm font-medium text-gray-700"
                                 data-i18n="updateIndex.allowExamCreation">
@@ -83,8 +83,8 @@
                         </label>
 
                         <label class="flex cursor-pointer items-start gap-3">
-                            <input id="allow-exam-attachment-creation" name="allowExamAttachementCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600
-                                   focus:ring-2 focus:ring-indigo-500">
+                            <input id="allow-exam-attachment-creation" name="allowExamAttachementCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600
+                                   focus:ring-2 focus:ring-blue-500">
 
                             <span class="text-sm font-medium text-gray-700"
                                 data-i18n="updateIndex.allowExamAttachementCreation">
@@ -93,8 +93,8 @@
                         </label>
 
                         <label class="flex cursor-pointer items-start gap-3">
-                            <input id="allow-tag-creation" name="allowTagCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600
-                                   focus:ring-2 focus:ring-indigo-500">
+                            <input id="allow-tag-creation" name="allowTagCreation" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600
+                                   focus:ring-2 focus:ring-blue-500">
 
                             <span class="text-sm font-medium text-gray-700"
                                 data-i18n="updateIndex.allowTagCreation">
@@ -117,7 +117,7 @@
                         </div>
 
                         <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
-                            <div id="progress-bar" class="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                            <div id="progress-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300"
                                 style="width: 0%"></div>
                         </div>
 
@@ -136,10 +136,10 @@
 
                     <!-- Submit -->
                     <div class="flex justify-end">
-                        <button id="submit-button" type="submit" class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2.5
+                        <button id="submit-button" type="submit" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2.5
                                text-sm font-medium text-white shadow-sm
-                               hover:bg-indigo-700
-                               focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
+                               hover:bg-blue-700
+                               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
                                disabled:cursor-not-allowed disabled:opacity-50" data-i18n="updateIndex.submit">
                             Update index
                         </button>
@@ -147,7 +147,7 @@
                 </form>
             </div>
         </div>
-    </div>
+    </main>
 </body>
 
 </html>

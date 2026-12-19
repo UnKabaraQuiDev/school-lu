@@ -1,67 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        <span data-i18n="index.pageTitle">Sections</span>
-        <span>/</span>
-        <span>{{SECTION}}</span>
-        <span>/</span>
-        <span>{{SUBJECT}}</span>
-        <span>/</span>
-        <span>{{YEAR}}</span>
-        <span>/</span>
-        <span>{{SEASON}}_{{SUBTYPE}}_{{PART}}</span>
-    </title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="exercises.title" data-suffix=" · {{SECTION}} / {{SUBJECT}} / {{YEAR}} / {{SEASON}}_{{SUBTYPE}}_{{PART}}">Exercises · {{SECTION}} / {{SUBJECT}} / {{YEAR}} / {{SEASON}}_{{SUBTYPE}}_{{PART}}</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js" data-rel="../../../../"></script>
     <script src="/js/api.js"></script>
 </head>
+<body>
+    <main class="page">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a>
+            / <a href="../../../">{{SECTION}}</a>
+            / <a href="../../">{{SUBJECT}}</a>
+            / <a href="../">{{YEAR}}</a>
+            / <a href="./">{{SEASON}}_{{SUBTYPE}}_{{PART}}</a>
+        </nav>
+        <h1 data-i18n="exercises.title">Exercises</h1>
+        <p class="text-gray-600">{{DATE}}</p>
 
-<body class="bg-gray-100 text-gray-900">
-    <!-- Header -->
-    <header class="bg-white border-b">
-        <div class="max-w-6xl mx-auto px-6 py-5">
-
-            <h1 class="text-2xl font-bold" data-i18n="exercises.title">
-                Exercises
-            </h1>
-
-            <p>
-                <a class="underline" href="../../../..">Sections</a>
-                <span>/</span>
-                <a class="underline" href="../../..">{{SECTION}}</a>
-                <span>/</span>
-                <a class="underline" href="../..">{{SUBJECT}}</a>
-                <span>/</span>
-                <a class="underline" href="..">{{YEAR}}</a>
-                <span>/</span>
-                <a class="underline" href=".">{{SEASON}}_{{SUBTYPE}}_{{PART}}</a>
-            </p>
-
-        </div>
-
-        <select
-            onchange="setLanguage(this.value)"
-            class="border rounded-lg px-3 py-2"
-            aria-label="Language"
-        >
-            <option value="en" data-i18n="languages.english">English</option>
-            <option value="fr" data-i18n="languages.french">Français</option>
-            <option value="de" data-i18n="languages.german">Deutsch</option>
-        </select>
-    </header>
-
-    <main class="mx-auto max-w-7xl px-4 py-8">
-
-        <!-- Exam documents -->
         <section
             id="exam-links"
-            class="mb-8 rounded-xl bg-white p-5 shadow-sm"
+            class="mb-8 rounded-xl bg-surface p-5 shadow-sm"
         >
             <h2 class="mb-4 text-xl font-bold">
                 <span data-i18n="exams.documents">
@@ -76,8 +38,8 @@
 
         <!-- Exam documents -->
         <section
-            id="exam-links"
-            class="mb-8 rounded-xl bg-white p-5 shadow-sm"
+            id="reuse-links"
+            class="mb-8 rounded-xl bg-surface p-5 shadow-sm"
         >
             <h2 class="mb-4 text-xl font-bold">
                 <span data-i18n="exams.linked-exams">
@@ -114,7 +76,7 @@
             type="button"
             class="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
             aria-label="Close"
-            data-i18n="common.close"
+            data-i18n-aria-label="common.close"
         >
             &times;
         </button>
@@ -125,7 +87,7 @@
             type="button"
             class="absolute left-1/2 top-4 z-20 flex h-10 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
             aria-label="Previous exercise"
-            data-i18n="exercises.previous_exercise"
+            data-i18n-aria-label="exercises.previous_exercise"
         >
             ↑
         </button>
@@ -136,7 +98,7 @@
             type="button"
             class="absolute bottom-4 left-1/2 z-20 flex h-10 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
             aria-label="Next exercise"
-            data-i18n="exercises.next_exercise"
+            data-i18n-aria-label="exercises.next_exercise"
         >
             ↓
         </button>
@@ -147,7 +109,7 @@
             type="button"
             class="absolute left-4 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-3xl text-white hover:bg-white/20"
             aria-label="Previous image"
-            data-i18n="exercises.previous_image"
+            data-i18n-aria-label="exercises.previous_image"
         >
             ‹
         </button>
@@ -158,7 +120,7 @@
             type="button"
             class="absolute right-4 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-3xl text-white hover:bg-white/20"
             aria-label="Next image"
-            data-i18n="exercises.next_image"
+            data-i18n-aria-label="exercises.next_image"
         >
             ›
         </button>

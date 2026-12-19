@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        color-scheme: light;
+        --surface: 255 255 255;
+        --neutral-50: 248 250 252;
+        --neutral-100: 244 246 249;
+        --neutral-200: 222 228 236;
+        --neutral-300: 190 201 215;
+        --neutral-400: 136 151 172;
+        --neutral-500: 87 104 126;
+        --neutral-600: 71 85 105;
+        --neutral-700: 51 65 85;
+        --neutral-800: 30 41 59;
+        --neutral-900: 17 26 44;
+        --accent: #1857ba;
+        --tint: #eaf2ff;
+        --error: #b42332;
+    }
+    .dark {
+        color-scheme: dark;
+        --surface: 26 34 48;
+        --neutral-50: 33 44 61;
+        --neutral-100: 15 21 32;
+        --neutral-200: 53 66 84;
+        --neutral-300: 76 94 118;
+        --neutral-400: 130 147 171;
+        --neutral-500: 164 180 201;
+        --neutral-600: 181 195 215;
+        --neutral-700: 202 213 226;
+        --neutral-800: 222 231 242;
+        --neutral-900: 243 246 251;
+        --accent: #94beff;
+        --tint: #23395a;
+        --error: #ffa4ab;
+    }
+    body { @apply min-h-screen bg-gray-100 text-gray-900 antialiased; }
+    h1 { @apply text-3xl font-bold tracking-tight; }
+    h2 { @apply text-xl font-semibold tracking-tight; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    input, select { @apply bg-surface border-gray-300; accent-color: var(--accent); }
+    select { @apply rounded-lg border px-3 py-2 text-sm; }
+    thead { @apply bg-gray-50 text-gray-600 text-sm; }
+    tr:target { background: var(--tint); }
+}
+.site-header { @apply border-b bg-surface text-sm font-medium; }
+.site-bar { @apply mx-auto max-w-7xl flex items-center flex-wrap px-4 sm:px-6 py-3 gap-x-6 gap-y-3; }
+.brand { @apply inline-flex gap-2 items-center text-lg font-bold tracking-tight text-gray-900; }
+.site-bar nav { @apply flex flex-wrap gap-y-1 gap-x-3 sm:gap-x-6 text-xs sm:text-sm order-last w-full md:order-none md:w-auto; }
+.site-bar nav a { @apply text-gray-600 whitespace-nowrap py-1; }
+.site-bar nav a[aria-current], .site-bar nav a:hover { color: var(--accent); }
+.preferences { @apply flex items-center gap-2 ml-auto; }
+.preferences select, .preferences button { @apply h-9 border border-gray-200 rounded-lg px-2 py-1; }
+.dark .moon, html:not(.dark) .sun { display:none; }
+.page { @apply max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6; }
+.panel, .matrix, .month { @apply bg-surface border rounded-xl; }
+.crumbs, .toolbar, .filters { @apply flex gap-3 items-center flex-wrap text-sm text-gray-600; }
+.filters a, .document-link { @apply rounded-md px-3 py-1.5 font-medium text-sm inline-block; background:var(--tint); }
+.filters a[aria-current], .filters a:hover, .document-link:hover { @apply bg-blue-700 text-white no-underline; }
+.home-link { @apply block bg-surface border rounded-xl p-6 space-y-2 hover:no-underline; }
+.home-link:hover { border-color: var(--accent); }
+.home-link h2 { @apply flex items-center justify-between gap-2; }
+.home-link h2::after { content: '→'; }
+.home-link p, #hint { @apply text-sm leading-6 text-gray-600; }
+.toolbar label, .legend, .legend span { @apply inline-flex items-center gap-2; }
+.available, .found a { color:var(--accent); }
+.missing, .matrix td { color:var(--error); }
+.matrix { overflow:auto; max-height:72vh; --section:6rem; --subject:8rem; }
+.matrix table { @apply text-sm; border-collapse:separate; border-spacing:0; }
+.matrix :is(th,td) { @apply border-b border-r text-center; min-width:5rem; height:2rem; }
+.matrix th { @apply sticky bg-gray-50 font-medium whitespace-nowrap; }
+.matrix thead { @apply sticky top-0 z-10; }
+.matrix thead th { @apply bg-gray-100; }
+.matrix .section { left:0; min-width:var(--section); }
+.matrix .subject { left:var(--section); min-width:var(--subject); }
+.matrix .file { left:calc(var(--section) + var(--subject)); min-width:7rem; }
+.matrix :is(.section,.subject,.file) { z-index:1; }
+.matrix tbody .section { vertical-align:top; }
+.matrix tbody .section a { position:sticky; top:6.5rem; }
+.matrix td a { @apply block font-bold leading-7; }
+.matrix tbody tr:hover td { background:var(--tint); }
+@media(max-width:640px) {
+    .matrix :is(.section,.subject,.file) { position:static; min-width:0; padding:0 .4rem; }
+    .matrix table { font-size:.75rem; }
+}
+.month { @apply overflow-x-auto mt-3; }
+.month table { @apply w-full table-fixed text-sm; min-width:60rem; }
+.month :is(th,td) { @apply border p-2; }
+.month td { @apply align-top h-20; }
+.month .outside { @apply bg-gray-100; }
+.month time { @apply text-gray-500 tabular-nums; }
+.month .scheduled time { @apply font-bold text-gray-900; }
+.month li { @apply mt-2 rounded-md p-2 text-xs; overflow-wrap:anywhere; background:var(--tint); }
+.month li a { @apply block text-sm font-semibold; }
+.month .session { @apply text-gray-600; }
+.calendar section { @apply scroll-mt-4; }
+.dark :is(.text-blue-600,.text-blue-700,.text-green-600,.text-green-700) { color:var(--accent); }
+.dark :is(.text-red-600,.text-red-700) { color:var(--error); }
+.dark :is(.bg-red-50,.bg-red-100) { background:#472932; }
+.dark :is(.bg-blue-100,.bg-green-50,.bg-green-100) { background:var(--tint); }
+
+.crumbs, #exam-breadcrumb, #exercise-list article { overflow-wrap:anywhere; }
+@media (max-width:639px) {
+    #exercise-list article { grid-template-columns: 2rem minmax(0,1fr) 2rem; }
+    #exercise-list article > :nth-child(3) { grid-row:2; grid-column:2; padding:0; }
+}
+.year-range {
+    pointer-events: none;
+    appearance: none;
+    background: transparent;
+}
+
+.year-range::-webkit-slider-thumb {
+    pointer-events: auto;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: white;
+    border: 2px solid #2563eb;
+    cursor: pointer;
+}
+
+.year-range::-moz-range-thumb {
+    pointer-events: auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: white;
+    border: 2px solid #2563eb;
+    cursor: pointer;
+}
