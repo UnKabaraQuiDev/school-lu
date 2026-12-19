@@ -1,82 +1,61 @@
 name: Deploy Backend
 
 on:
-  push:
-    branches:
-      - backend
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: school-lu-backend-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to server
+      - name: Build and verify backend image
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.BACKEND_HOST }}
           port: ${{ secrets.BACKEND_PORT }}
           username: ${{ secrets.BACKEND_USER }}
           key: ${{ secrets.BACKEND_SSH_KEY }}
-
           proxy_host: ${{ secrets.PROXY_HOST }}
           proxy_port: ${{ secrets.PROXY_PORT }}
           proxy_username: ${{ secrets.PROXY_USER }}
           proxy_key: ${{ secrets.PROXY_SSH_KEY }}
-          
           script: |
-            set -e
-
+            set -eu
             REPO_DIR="/opt/school-lu"
-            REPO_URL="https://x-access-token:${{ secrets.WORKFLOW_PAT }}@github.com/UnKabaraQuiDev/school-lu.git"
+            REPO_URL="https://github.com/UnKabaraQuiDev/school-lu.git"
             BRANCH="backend"
-
             git config --global --add safe.directory "$REPO_DIR"
             export GIT_LFS_SKIP_SMUDGE=1
-
             if [ ! -d "$REPO_DIR/.git" ]; then
               mkdir -p "$(dirname "$REPO_DIR")"
-
-              git clone \
-                --branch "$BRANCH" \
-                --single-branch \
-                --no-tags \
-                --depth 1 \
-                "$REPO_URL" \
-                "$REPO_DIR"
+              git clone --branch "$BRANCH" --single-branch --no-tags --depth 1 "$REPO_URL" "$REPO_DIR"
             else
               cd "$REPO_DIR"
-
-              git fetch \
-                --depth 1 \
-                --no-tags \
-                --no-write-fetch-head \
-                origin \
-                "$BRANCH"
-
+              git remote set-url origin "$REPO_URL"
+              git fetch --depth 1 --no-tags origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
               git checkout "$BRANCH"
               git reset --hard "origin/$BRANCH"
             fi
-
             cd "$REPO_DIR"
-
             if [ ! -d "pclib/.git" ]; then
-                rm -rf pclib
-
-                git clone \
-                    --branch dev \
-                    --single-branch \
-                    --depth 1 \
-                    "https://x-access-token:${{ secrets.WORKFLOW_PAT }}@github.com/UnKabaraQuiDev/PCLib.git" \
-                    pclib
-
-                if ! grep -qxF "pclib/" .git/info/exclude 2>/dev/null; then
-                    echo "pclib/" >> .git/info/exclude
-                fi
+              rm -rf pclib
+              git clone --branch dev --single-branch --depth 1 "https://github.com/UnKabaraQuiDev/PCLib.git" pclib
+              grep -qxF "pclib/" .git/info/exclude 2>/dev/null || echo "pclib/" >> .git/info/exclude
             else
-                git -C pclib fetch --depth 1 origin dev
-                git -C pclib checkout dev
-                git -C pclib reset --hard origin/dev
+              git -C pclib remote set-url origin https://github.com/UnKabaraQuiDev/PCLib.git
+              git -C pclib fetch --depth 1 origin "+refs/heads/dev:refs/remotes/origin/dev"
+              git -C pclib checkout dev
+              git -C pclib reset --hard origin/dev
             fi
-
-            docker compose build
+            export APP_GIT_REVISION="$(git rev-parse HEAD)"
+            echo "Building revision $APP_GIT_REVISION"
+            docker compose build app
+            IMAGE="school-lu:local"
+            test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")" = "$APP_GIT_REVISION"
