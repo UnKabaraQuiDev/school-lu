@@ -2,13 +2,11 @@ name: Sync backend indexes
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Generate Exam & Exercises Index"]
-    branches: [main]
-    types: [completed]
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: sync-backend-indexes
@@ -16,19 +14,37 @@ concurrency:
 
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-          persist-credentials: false
+          fetch-tags: false
           sparse-checkout: |
             exams/db.csv
             exams/exercises.csv
           sparse-checkout-cone-mode: false
 
+      - name: Compare indexes with the last completed import
+        id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker=refs/tags/backend-indexes-synced
+          previous=$(git ls-remote --refs origin "$marker")
+          changed=true
+          if [[ -n "$previous" ]]; then
+            git fetch --no-tags --depth=1 origin "$marker"
+            paths=(exams/db.csv exams/exercises.csv)
+            if [[ "$(git ls-tree FETCH_HEAD -- "${paths[@]}")" == "$(git ls-tree HEAD -- "${paths[@]}")" ]]; then
+              changed=false
+            fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
       - name: Import exam attachments then exercises
+        if: steps.compare.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         env:
           INDEX_SYNC_KEY: ${{ secrets.BACKEND_INDEX_SYNC_KEY }}
         shell: bash
@@ -53,3 +69,7 @@ jobs:
             warnings=$(grep -Ec '^event: *warning' "$result" || true)
             echo "$kind import complete ($warnings warnings)"
           done
+
+      - name: Record successfully imported revision
+        if: steps.compare.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: git push --force origin HEAD:refs/tags/backend-indexes-synced
