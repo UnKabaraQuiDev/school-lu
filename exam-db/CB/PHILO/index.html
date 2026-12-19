@@ -1,57 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        <span data-i18n="index.pageTitle">Sections</span>
-        <span>/</span>
-        <span>CB</span>
-        <span>/</span>
-        <span>PHILO</span>
-    </title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="subject.title" data-suffix=" · CB / PHILO">Exams · CB / PHILO</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js" data-rel="../../"></script>
 </head>
-
-<body class="min-h-screen bg-gray-100 text-gray-900">
-
-    <!-- Header -->
-    <header class="bg-white border-b">
-        <div class="max-w-6xl mx-auto px-6 py-5">
-            <h1 class="text-2xl font-bold" data-i18n="subject.title">
-                Subject exams
-            </h1>
-
-            <p>
-                <a class="underline" href="../..">Sections</a>
-                <span>/</span>
-                <a class="underline" href="..">CB</a>
-                <span>/</span>
-                <a class="underline" href=".">PHILO</a>
-            </p>
-        </div>
-
-        <select
-            onchange="setLanguage(this.value)"
-            class="border rounded-lg px-3 py-2"
-            aria-label="Language"
-        >
-            <option value="en" data-i18n="languages.english">English</option>
-            <option value="fr" data-i18n="languages.french">Français</option>
-            <option value="de" data-i18n="languages.german">Deutsch</option>
-        </select>
-    </header>
-
-    <!-- Main -->
-    <main class="max-w-6xl mx-auto px-6 py-10 space-y-6">
-
+<body>
+    <main class="page">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a>
+            / <a href="../">CB</a>
+            / <a href="./">PHILO</a>
+        </nav>
+        <h1 data-i18n="subject.title">Exams</h1>
         
-<div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+<div class="panel overflow-hidden">
 
     <div class="overflow-x-auto">
 
@@ -60,13 +26,13 @@
             <thead>
                 <tr class="border-b bg-gray-50">
 
-                    <th class="px-4 py-3">Year</th>
-                    <th class="px-4 py-3">Date</th>
-                    <th class="px-4 py-3">Season</th>
-                    <th class="px-4 py-3">Subtype</th>
-                    <th class="px-4 py-3">Name</th>
-                    <th class="px-4 py-3">Language</th>
-                    <th class="px-4 py-3">Attachments</th>
+                    <th class="px-4 py-3" data-i18n="year">Year</th>
+                    <th class="px-4 py-3" data-i18n="date">Date</th>
+                    <th class="px-4 py-3" data-i18n="season">Season</th>
+                    <th class="px-4 py-3" data-i18n="subtype">Subtype</th>
+                    <th class="px-4 py-3" data-i18n="name">Name</th>
+                    <th class="px-4 py-3" data-i18n="language">Language</th>
+                    <th class="px-4 py-3" data-i18n="attachments">Attachments</th>
 
                 </tr>
             </thead>
@@ -97,14 +63,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2005_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2005_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -135,14 +94,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2007_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2007_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -173,14 +125,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2007_SUMMER_REP_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2007_SUMMER_REP_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -211,14 +156,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2008_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2008_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -249,14 +187,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2009_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2009_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -287,14 +218,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2010_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2010_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -325,14 +249,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2011_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2011_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -363,14 +280,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2012_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2012_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -401,14 +311,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2013_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2013_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -439,14 +342,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2013_SUMMER_REP_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2013_SUMMER_REP_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -477,14 +373,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2014_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2014_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -515,14 +404,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2015_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2015_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -553,14 +435,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2015_SUMMER_REP_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2015_SUMMER_REP_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -591,14 +466,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2016_SUMMER_2016-05-26_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2016_SUMMER_2016-05-26_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -629,14 +497,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2016_SUMMER_REP_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2016_SUMMER_REP_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -667,14 +528,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2016_SEPTEMBER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2016_SEPTEMBER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -705,14 +559,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2017_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2017_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -743,14 +590,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2017_SUMMER_REP_2047-06-03_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2017_SUMMER_REP_2047-06-03_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -781,14 +621,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2018_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2018_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -819,14 +652,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2018_SUMMER_REP_2018-06-11_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2018_SUMMER_REP_2018-06-11_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -857,14 +683,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2019_SUMMER_2019-06-04_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2019_SUMMER_2019-06-04_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -895,14 +714,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2019_SUMMER_REP_2019-06-07_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2019_SUMMER_REP_2019-06-07_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -933,14 +745,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2019_SEPTEMBER_2019-09-17_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2019_SEPTEMBER_2019-09-17_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -971,14 +776,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2020_SUMMER_2020-06-09_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2020_SUMMER_2020-06-09_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1009,14 +807,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CB/CB_PHILO/CB_PHILO_2021_SUMMER_2021-06-01_VFRENCH-VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CB/CB_PHILO/CB_PHILO_2021_SUMMER_2021-06-01_VFRENCH-VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1031,9 +822,6 @@
 
 </div>
 
-
     </main>
-
 </body>
-
 </html>

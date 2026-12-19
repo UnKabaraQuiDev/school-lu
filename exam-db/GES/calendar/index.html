@@ -1,50 +1,37 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Exam calendar · GES</title>
-  <style>
-    * {box-sizing:border-box}
-    body {margin:0;background:#f3f4f6;color:#172135;font:1rem/1.5 system-ui,sans-serif}
-    header {background:white;border-bottom:1px solid #dce1ea}
-    .wrap,main {max-width:68rem;margin:auto;padding:1.5rem}
-    a {color:#194caf;text-underline-offset:.2em}
-    nav {display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
-    h1 {margin:.75rem 0;font-size:1.7rem}
-    h2 {margin-top:2rem;font-size:1.3rem}
-    .sections a,.years a {display:inline-block;padding:.28rem .6rem;border-radius:.45rem;background:#edf3ff;text-decoration:none}
-    .sections,.years {gap:.4rem}
-    .sections [aria-current],.sections a:hover,.years a:hover {background:#1646aa;color:white}
-    .years a {background:white;border:1px solid #dce1ea}
-    article {background:white;border:1px solid #dce1ea;border-radius:.8rem;margin:.75rem 0;display:grid;grid-template-columns:10rem 1fr;overflow:hidden}
-    h3 {margin:0;padding:1rem 1.25rem;font-size:1rem;background:#f8faff;color:#455777}
-    time {display:block;color:#182f60;font-size:1.15rem;font-variant-numeric:tabular-nums}
-    ul {margin:0;padding:0;list-style:none}
-    li {display:flex;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap;padding:1rem 1.25rem}
-    li+li {border-top:1px solid #e6e9ef}
-    li a {font-weight:600}
-    li span {color:#4b5670;font-size:.9rem}
-    :target {scroll-margin-top:1rem}
-    a:focus-visible {outline:3px solid #e79817}
-    @media(max-width:38rem){article{display:block}time{display:inline;margin-right:.75rem}.wrap,main{padding:1rem}}
-  </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="calendar" data-suffix=" · GES">Exam calendar · GES</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <script src="/js/css.js"></script>
+    <script src="/js/i18n.js" data-rel="../../"></script>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <nav aria-label="Exam database"><a href="/exam-db/">Sections</a><a href="/exam-db/GES/all/">Exam coverage</a></nav>
-    <h1>Exam calendar · GES</h1>
-    <nav aria-label="Filter by section" class="sections"><a href="/exam-db/calendar/">All sections</a><a href="/exam-db/CA/calendar/">CA</a><a href="/exam-db/CB/calendar/">CB</a><a href="/exam-db/CC/calendar/">CC</a><a href="/exam-db/CD/calendar/">CD</a><a href="/exam-db/CE/calendar/">CE</a><a href="/exam-db/CF/calendar/">CF</a><a href="/exam-db/CG/calendar/">CG</a><a href="/exam-db/CI/calendar/">CI</a><a href="/exam-db/GA3D/calendar/">GA3D</a><a href="/exam-db/GACV/calendar/">GACV</a><a href="/exam-db/GCC/calendar/">GCC</a><a href="/exam-db/GCF/calendar/">GCF</a><a href="/exam-db/GCG/calendar/">GCG</a><a href="/exam-db/GCGSL/calendar/">GCGSL</a><a href="/exam-db/GCSL/calendar/">GCSL</a><a href="/exam-db/GEA/calendar/">GEA</a><a href="/exam-db/GED/calendar/">GED</a><a href="/exam-db/GES/calendar/" aria-current="page">GES</a><a href="/exam-db/GGH/calendar/">GGH</a><a href="/exam-db/GIG/calendar/">GIG</a><a href="/exam-db/GIN/calendar/">GIN</a><a href="/exam-db/GMM/calendar/">GMM</a><a href="/exam-db/GSE/calendar/">GSE</a><a href="/exam-db/GSF/calendar/">GSF</a><a href="/exam-db/GSH/calendar/">GSH</a><a href="/exam-db/GSI/calendar/">GSI</a><a href="/exam-db/GSIF/calendar/">GSIF</a><a href="/exam-db/GSN/calendar/">GSN</a><a href="/exam-db/GSO/calendar/">GSO</a></nav>
-  </div>
-</header>
-<main>
-  <nav aria-label="Jump to year" class="years"><a href="#year-2023">2023</a></nav>
-  <h2 id="year-2023">May 2023</h2>
-<article><h3><time datetime="2023-05-17">2023-05-17</time>Wednesday</h3><ul>
-<li><a href="/exam-db/GES/FRANC/2023/#GES-FRANC-2023-SUMMER_NORMAL_VFRENCH">GES · FRANC</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
+    <main class="page calendar">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a> /
+            <a href="/exam-db/all/" data-i18n="all.title">All exams</a> /
+            <a href="/exam-db/GES/all/" data-i18n="coverage">Coverage</a>
+        </nav>
+        <h1 data-i18n="calendar" data-suffix=" · GES">Exam calendar · GES</h1>
+        <nav class="filters" aria-label="Sections" data-i18n-aria-label="index.title"><a href="/exam-db/calendar/"><span data-i18n="allSections">All sections</span></a><a href="/exam-db/CA/calendar/">CA</a><a href="/exam-db/CB/calendar/">CB</a><a href="/exam-db/CC/calendar/">CC</a><a href="/exam-db/CD/calendar/">CD</a><a href="/exam-db/CE/calendar/">CE</a><a href="/exam-db/CF/calendar/">CF</a><a href="/exam-db/CG/calendar/">CG</a><a href="/exam-db/CI/calendar/">CI</a><a href="/exam-db/GA3D/calendar/">GA3D</a><a href="/exam-db/GACV/calendar/">GACV</a><a href="/exam-db/GCC/calendar/">GCC</a><a href="/exam-db/GCF/calendar/">GCF</a><a href="/exam-db/GCG/calendar/">GCG</a><a href="/exam-db/GCGSL/calendar/">GCGSL</a><a href="/exam-db/GCSL/calendar/">GCSL</a><a href="/exam-db/GEA/calendar/">GEA</a><a href="/exam-db/GED/calendar/">GED</a><a href="/exam-db/GES/calendar/" aria-current="page">GES</a><a href="/exam-db/GGH/calendar/">GGH</a><a href="/exam-db/GIG/calendar/">GIG</a><a href="/exam-db/GIN/calendar/">GIN</a><a href="/exam-db/GMM/calendar/">GMM</a><a href="/exam-db/GSE/calendar/">GSE</a><a href="/exam-db/GSF/calendar/">GSF</a><a href="/exam-db/GSH/calendar/">GSH</a><a href="/exam-db/GSI/calendar/">GSI</a><a href="/exam-db/GSIF/calendar/">GSIF</a><a href="/exam-db/GSN/calendar/">GSN</a><a href="/exam-db/GSO/calendar/">GSO</a></nav>
+        <nav class="filters" aria-label="Year" data-i18n-aria-label="year"><a href="#year-2023">2023</a></nav>
+        <section id="year-2023">
+<h2 id="month-2023-05">May 2023</h2>
+<div class="month" role="region" tabindex="0" aria-labelledby="month-2023-05"><table aria-labelledby="month-2023-05"><thead><tr><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+<tbody>
+<tr><td><time datetime="2023-05-01">1</time></td><td><time datetime="2023-05-02">2</time></td><td><time datetime="2023-05-03">3</time></td><td><time datetime="2023-05-04">4</time></td><td><time datetime="2023-05-05">5</time></td><td><time datetime="2023-05-06">6</time></td><td><time datetime="2023-05-07">7</time></td></tr>
+<tr><td><time datetime="2023-05-08">8</time></td><td><time datetime="2023-05-09">9</time></td><td><time datetime="2023-05-10">10</time></td><td><time datetime="2023-05-11">11</time></td><td><time datetime="2023-05-12">12</time></td><td><time datetime="2023-05-13">13</time></td><td><time datetime="2023-05-14">14</time></td></tr>
+<tr><td><time datetime="2023-05-15">15</time></td><td><time datetime="2023-05-16">16</time></td><td class="scheduled"><time datetime="2023-05-17">17</time><ul>
+<li><a href="/exam-db/GES/FRANC/2023/#GES-FRANC-2023-SUMMER_NORMAL_VFRENCH">GES · FRANC</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2023-05-18">18</time></td><td><time datetime="2023-05-19">19</time></td><td><time datetime="2023-05-20">20</time></td><td><time datetime="2023-05-21">21</time></td></tr>
+<tr><td><time datetime="2023-05-22">22</time></td><td><time datetime="2023-05-23">23</time></td><td><time datetime="2023-05-24">24</time></td><td><time datetime="2023-05-25">25</time></td><td><time datetime="2023-05-26">26</time></td><td><time datetime="2023-05-27">27</time></td><td><time datetime="2023-05-28">28</time></td></tr>
+<tr><td><time datetime="2023-05-29">29</time></td><td><time datetime="2023-05-30">30</time></td><td><time datetime="2023-05-31">31</time></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td></tr>
+</tbody></table></div>
+</section>
 
-</main>
+    </main>
 </body>
 </html>

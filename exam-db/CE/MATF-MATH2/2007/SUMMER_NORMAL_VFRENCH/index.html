@@ -1,67 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        <span data-i18n="index.pageTitle">Sections</span>
-        <span>/</span>
-        <span>CE</span>
-        <span>/</span>
-        <span>MATF-MATH2</span>
-        <span>/</span>
-        <span>2007</span>
-        <span>/</span>
-        <span>SUMMER_NORMAL_VFRENCH</span>
-    </title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="exercises.title" data-suffix=" · CE / MATF-MATH2 / 2007 / SUMMER_NORMAL_VFRENCH">Exercises · CE / MATF-MATH2 / 2007 / SUMMER_NORMAL_VFRENCH</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js" data-rel="../../../../"></script>
     <script src="/js/api.js"></script>
 </head>
+<body>
+    <main class="page">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a>
+            / <a href="../../../">CE</a>
+            / <a href="../../">MATF-MATH2</a>
+            / <a href="../">2007</a>
+            / <a href="./">SUMMER_NORMAL_VFRENCH</a>
+        </nav>
+        <h1 data-i18n="exercises.title">Exercises</h1>
+        <p class="text-gray-600"></p>
 
-<body class="bg-gray-100 text-gray-900">
-    <!-- Header -->
-    <header class="bg-white border-b">
-        <div class="max-w-6xl mx-auto px-6 py-5">
-
-            <h1 class="text-2xl font-bold" data-i18n="exercises.title">
-                Exercises
-            </h1>
-
-            <p>
-                <a class="underline" href="../../../..">Sections</a>
-                <span>/</span>
-                <a class="underline" href="../../..">CE</a>
-                <span>/</span>
-                <a class="underline" href="../..">MATF-MATH2</a>
-                <span>/</span>
-                <a class="underline" href="..">2007</a>
-                <span>/</span>
-                <a class="underline" href=".">SUMMER_NORMAL_VFRENCH</a>
-            </p>
-
-        </div>
-
-        <select
-            onchange="setLanguage(this.value)"
-            class="border rounded-lg px-3 py-2"
-            aria-label="Language"
-        >
-            <option value="en" data-i18n="languages.english">English</option>
-            <option value="fr" data-i18n="languages.french">Français</option>
-            <option value="de" data-i18n="languages.german">Deutsch</option>
-        </select>
-    </header>
-
-    <main class="mx-auto max-w-7xl px-4 py-8">
-
-        <!-- Exam documents -->
         <section
             id="exam-links"
-            class="mb-8 rounded-xl bg-white p-5 shadow-sm"
+            class="mb-8 rounded-xl bg-surface p-5 shadow-sm"
         >
             <h2 class="mb-4 text-xl font-bold">
                 <span data-i18n="exams.documents">
@@ -70,30 +32,16 @@
             </h2>
 
             <div class="flex flex-wrap gap-3">
-                
-<a
-    href="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
->Solution</a>
-
-<a
-    href="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
->Mission</a>
+                <a href="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
+<a href="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
             </div>
         </section>
 
         <!-- Exam documents -->
         <section
-            id="exam-links"
-            class="mb-8 rounded-xl bg-white p-5 shadow-sm"
+            id="reuse-links"
+            class="mb-8 rounded-xl bg-surface p-5 shadow-sm"
         >
             <h2 class="mb-4 text-xl font-bold">
                 <span data-i18n="exams.linked-exams">
@@ -107,7 +55,7 @@
 <table class="min-w-full text-sm border-collapse">
     <thead>
         <tr class="border-b">
-            <th class="text-left px-3 py-2">Exam</th>
+            <th class="text-left px-3 py-2" data-i18n="exam">Exam</th>
 
             <th class="text-center px-3 py-2">
                 STATEMENT
@@ -209,26 +157,26 @@
     </h2>
 
     <div class="exercise-images relative">
-        <div class="flex gap-3 overflow-x-auto rounded-xl bg-white p-4 shadow-sm">
+        <div class="flex gap-3 overflow-x-auto rounded-xl bg-surface p-4 shadow-sm">
 
             <button
     type="button"
-    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-blue-200 bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
     <img
         src="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_ENONCE/1.webp"
-        alt="Exercise 1 mission statement"
-        class="h-full w-full select-none object-contain transition-transform group-hover:scale-[1.02]"
+        alt="Exercise 1 statement" data-number="1" data-document="statement"
+        class="h-full w-full select-none object-contain"
         draggable="false"
     >
 </button><button
     type="button"
-    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-green-200 bg-green-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
     <img
         src="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_CORRIGE/1.webp"
-        alt="Exercise 1 solution"
-        class="h-full w-full select-none object-contain transition-transform group-hover:scale-[1.02]"
+        alt="Exercise 1 solution" data-number="1" data-document="solution"
+        class="h-full w-full select-none object-contain"
         draggable="false"
     >
 </button>
@@ -239,7 +187,7 @@
             type="button"
             class="hidden previous-image absolute left-6 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white shadow hover:bg-black/80"
             aria-label="Previous image"
-            data-i18n="exercises.previous_image"
+            data-i18n-aria-label="exercises.previous_image"
         >
             ‹
         </button>
@@ -248,7 +196,7 @@
             type="button"
             class="hidden next-image absolute right-6 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white shadow hover:bg-black/80"
             aria-label="Next image"
-            data-i18n="exercises.next_image"
+            data-i18n-aria-label="exercises.next_image"
         >
             ›
         </button>
@@ -260,26 +208,26 @@
     </h2>
 
     <div class="exercise-images relative">
-        <div class="flex gap-3 overflow-x-auto rounded-xl bg-white p-4 shadow-sm">
+        <div class="flex gap-3 overflow-x-auto rounded-xl bg-surface p-4 shadow-sm">
 
             <button
     type="button"
-    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-blue-200 bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
     <img
         src="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_ENONCE/2.webp"
-        alt="Exercise 2 mission statement"
-        class="h-full w-full select-none object-contain transition-transform group-hover:scale-[1.02]"
+        alt="Exercise 2 statement" data-number="2" data-document="statement"
+        class="h-full w-full select-none object-contain"
         draggable="false"
     >
 </button><button
     type="button"
-    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-green-200 bg-green-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
     <img
         src="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_CORRIGE/2.webp"
-        alt="Exercise 2 solution"
-        class="h-full w-full select-none object-contain transition-transform group-hover:scale-[1.02]"
+        alt="Exercise 2 solution" data-number="2" data-document="solution"
+        class="h-full w-full select-none object-contain"
         draggable="false"
     >
 </button>
@@ -290,7 +238,7 @@
             type="button"
             class="hidden previous-image absolute left-6 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white shadow hover:bg-black/80"
             aria-label="Previous image"
-            data-i18n="exercises.previous_image"
+            data-i18n-aria-label="exercises.previous_image"
         >
             ‹
         </button>
@@ -299,7 +247,7 @@
             type="button"
             class="hidden next-image absolute right-6 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white shadow hover:bg-black/80"
             aria-label="Next image"
-            data-i18n="exercises.next_image"
+            data-i18n-aria-label="exercises.next_image"
         >
             ›
         </button>
@@ -311,26 +259,26 @@
     </h2>
 
     <div class="exercise-images relative">
-        <div class="flex gap-3 overflow-x-auto rounded-xl bg-white p-4 shadow-sm">
+        <div class="flex gap-3 overflow-x-auto rounded-xl bg-surface p-4 shadow-sm">
 
             <button
     type="button"
-    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-blue-200 bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
     <img
         src="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_ENONCE/3.webp"
-        alt="Exercise 3 mission statement"
-        class="h-full w-full select-none object-contain transition-transform group-hover:scale-[1.02]"
+        alt="Exercise 3 statement" data-number="3" data-document="statement"
+        class="h-full w-full select-none object-contain"
         draggable="false"
     >
 </button><button
     type="button"
-    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-green-200 bg-green-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    class="exercise-image group aspect-square w-[25vh] max-h-[25vh] max-w-[25vh] shrink-0 overflow-hidden rounded-lg border-2 border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 >
     <img
         src="/data/exams/CE/CE_MATF-MATH2/CE_MATF-MATH2_2007_SUMMER_VFRENCH_CORRIGE/3.webp"
-        alt="Exercise 3 solution"
-        class="h-full w-full select-none object-contain transition-transform group-hover:scale-[1.02]"
+        alt="Exercise 3 solution" data-number="3" data-document="solution"
+        class="h-full w-full select-none object-contain"
         draggable="false"
     >
 </button>
@@ -341,7 +289,7 @@
             type="button"
             class="hidden previous-image absolute left-6 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white shadow hover:bg-black/80"
             aria-label="Previous image"
-            data-i18n="exercises.previous_image"
+            data-i18n-aria-label="exercises.previous_image"
         >
             ‹
         </button>
@@ -350,7 +298,7 @@
             type="button"
             class="hidden next-image absolute right-6 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white shadow hover:bg-black/80"
             aria-label="Next image"
-            data-i18n="exercises.next_image"
+            data-i18n-aria-label="exercises.next_image"
         >
             ›
         </button>
@@ -374,7 +322,7 @@
             type="button"
             class="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
             aria-label="Close"
-            data-i18n="common.close"
+            data-i18n-aria-label="common.close"
         >
             &times;
         </button>
@@ -385,7 +333,7 @@
             type="button"
             class="absolute left-1/2 top-4 z-20 flex h-10 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
             aria-label="Previous exercise"
-            data-i18n="exercises.previous_exercise"
+            data-i18n-aria-label="exercises.previous_exercise"
         >
             ↑
         </button>
@@ -396,7 +344,7 @@
             type="button"
             class="absolute bottom-4 left-1/2 z-20 flex h-10 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
             aria-label="Next exercise"
-            data-i18n="exercises.next_exercise"
+            data-i18n-aria-label="exercises.next_exercise"
         >
             ↓
         </button>
@@ -407,7 +355,7 @@
             type="button"
             class="absolute left-4 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-3xl text-white hover:bg-white/20"
             aria-label="Previous image"
-            data-i18n="exercises.previous_image"
+            data-i18n-aria-label="exercises.previous_image"
         >
             ‹
         </button>
@@ -418,7 +366,7 @@
             type="button"
             class="absolute right-4 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-3xl text-white hover:bg-white/20"
             aria-label="Next image"
-            data-i18n="exercises.next_image"
+            data-i18n-aria-label="exercises.next_image"
         >
             ›
         </button>

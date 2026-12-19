@@ -1,57 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        <span data-i18n="index.pageTitle">Sections</span>
-        <span>/</span>
-        <span>CD</span>
-        <span>/</span>
-        <span>MATH2</span>
-    </title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="subject.title" data-suffix=" · CD / MATH2">Exams · CD / MATH2</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js" data-rel="../../"></script>
 </head>
-
-<body class="min-h-screen bg-gray-100 text-gray-900">
-
-    <!-- Header -->
-    <header class="bg-white border-b">
-        <div class="max-w-6xl mx-auto px-6 py-5">
-            <h1 class="text-2xl font-bold" data-i18n="subject.title">
-                Subject exams
-            </h1>
-
-            <p>
-                <a class="underline" href="../..">Sections</a>
-                <span>/</span>
-                <a class="underline" href="..">CD</a>
-                <span>/</span>
-                <a class="underline" href=".">MATH2</a>
-            </p>
-        </div>
-
-        <select
-            onchange="setLanguage(this.value)"
-            class="border rounded-lg px-3 py-2"
-            aria-label="Language"
-        >
-            <option value="en" data-i18n="languages.english">English</option>
-            <option value="fr" data-i18n="languages.french">Français</option>
-            <option value="de" data-i18n="languages.german">Deutsch</option>
-        </select>
-    </header>
-
-    <!-- Main -->
-    <main class="max-w-6xl mx-auto px-6 py-10 space-y-6">
-
+<body>
+    <main class="page">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a>
+            / <a href="../">CD</a>
+            / <a href="./">MATH2</a>
+        </nav>
+        <h1 data-i18n="subject.title">Exams</h1>
         
-<div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+<div class="panel overflow-hidden">
 
     <div class="overflow-x-auto">
 
@@ -60,13 +26,13 @@
             <thead>
                 <tr class="border-b bg-gray-50">
 
-                    <th class="px-4 py-3">Year</th>
-                    <th class="px-4 py-3">Date</th>
-                    <th class="px-4 py-3">Season</th>
-                    <th class="px-4 py-3">Subtype</th>
-                    <th class="px-4 py-3">Name</th>
-                    <th class="px-4 py-3">Language</th>
-                    <th class="px-4 py-3">Attachments</th>
+                    <th class="px-4 py-3" data-i18n="year">Year</th>
+                    <th class="px-4 py-3" data-i18n="date">Date</th>
+                    <th class="px-4 py-3" data-i18n="season">Season</th>
+                    <th class="px-4 py-3" data-i18n="subtype">Subtype</th>
+                    <th class="px-4 py-3" data-i18n="name">Name</th>
+                    <th class="px-4 py-3" data-i18n="language">Language</th>
+                    <th class="px-4 py-3" data-i18n="attachments">Attachments</th>
 
                 </tr>
             </thead>
@@ -97,22 +63,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2005_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2005_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2005_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2005_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -143,22 +95,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2006_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2006_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2006_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2006_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -189,22 +127,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2006_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2006_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2006_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2006_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -235,22 +159,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -281,22 +191,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SUMMER_REP_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SUMMER_REP_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SUMMER_REP_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SUMMER_REP_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -327,22 +223,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2007_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -373,22 +255,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -419,22 +287,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SUMMER_REP_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SUMMER_REP_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SUMMER_REP_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SUMMER_REP_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -465,22 +319,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2008_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -511,22 +351,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -557,22 +383,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SUMMER_REP_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SUMMER_REP_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SUMMER_REP_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SUMMER_REP_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -603,22 +415,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2009_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -649,22 +447,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -695,22 +479,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SUMMER_REP_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SUMMER_REP_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SUMMER_REP_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SUMMER_REP_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -741,22 +511,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2010_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -787,22 +543,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2011_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2011_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2011_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2011_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -833,22 +575,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2011_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2011_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2011_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2011_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -879,22 +607,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2012_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2012_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2012_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2012_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -925,22 +639,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2012_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2012_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2012_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2012_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -971,22 +671,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1017,22 +703,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SUMMER_REP_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SUMMER_REP_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SUMMER_REP_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SUMMER_REP_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1063,22 +735,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2013_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1109,22 +767,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2014_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2014_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2014_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2014_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1155,22 +799,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2014_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2014_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2014_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2014_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1201,22 +831,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1247,22 +863,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SUMMER_REP_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SUMMER_REP_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SUMMER_REP_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SUMMER_REP_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1293,22 +895,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2015_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1339,22 +927,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SUMMER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SUMMER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1385,22 +959,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SUMMER_REP_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SUMMER_REP_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SUMMER_REP_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SUMMER_REP_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1431,22 +991,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2016_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1477,22 +1023,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SUMMER_2017-05-26_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SUMMER_2017-05-26_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1523,22 +1055,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SUMMER_REP_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SUMMER_REP_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SUMMER_REP_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SUMMER_REP_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1569,22 +1087,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SEPTEMBER_2017-09-20_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SEPTEMBER_2017-09-20_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2017_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1615,22 +1119,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2018_SUMMER_2018-06-04_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2018_SUMMER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2018_SUMMER_2018-06-04_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2018_SUMMER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1661,22 +1151,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2018_SEPTEMBER_2018-09-20_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2018_SEPTEMBER_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2018_SEPTEMBER_2018-09-20_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2018_SEPTEMBER_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1707,22 +1183,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SUMMER_2019-05-24_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SUMMER_2019-05-24_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SUMMER_2019-05-24_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SUMMER_2019-05-24_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1753,22 +1215,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SEPTEMBER_2019-09-19_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SEPTEMBER_2019-09-19_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SEPTEMBER_2019-09-19_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SEPTEMBER_2019-09-19_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1799,14 +1247,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SEPTEMBER_REP_AJOU_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SEPTEMBER_REP_AJOU_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1837,14 +1278,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SEPTEMBER_AJOU_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2019_SEPTEMBER_AJOU_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1875,22 +1309,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2020_SUMMER_2020-05-29_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2020_SUMMER_2020-05-29_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2020_SUMMER_2020-05-29_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2020_SUMMER_2020-05-29_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1921,22 +1341,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2020_SEPTEMBER_2020-09-18_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2020_SEPTEMBER_2020-09-18_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2020_SEPTEMBER_2020-09-18_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2020_SEPTEMBER_2020-09-18_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -1967,22 +1373,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SUMMER_2021-05-21_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SUMMER_2021-05-21_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SUMMER_2021-05-21_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SUMMER_2021-05-21_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -2013,22 +1405,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SUMMER_REP_2021-06-08_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SUMMER_REP_2021-06-08_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SUMMER_REP_2021-06-08_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SUMMER_REP_2021-06-08_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -2059,22 +1437,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SEPTEMBER_2021-09-20_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SEPTEMBER_2021-09-20_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SEPTEMBER_2021-09-20_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2021_SEPTEMBER_2021-09-20_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -2105,22 +1469,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2023_SUMMER_2023-05-19_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2023_SUMMER_2023-05-19_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2023_SUMMER_2023-05-19_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2023_SUMMER_2023-05-19_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -2151,22 +1501,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2023_SEPTEMBER_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2023_SEPTEMBER_2023-05-19_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2023_SEPTEMBER_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2023_SEPTEMBER_2023-05-19_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -2197,22 +1533,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2024_SUMMER_2024-06-03_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2024_SUMMER_2024-06-03_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2024_SUMMER_2024-06-03_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2024_SUMMER_2024-06-03_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -2243,22 +1565,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2025_SUMMER_2025-05-23_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2025_SUMMER_2025-05-23_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2025_SUMMER_2025-05-23_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2025_SUMMER_2025-05-23_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -2289,22 +1597,8 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2025_SEPTEMBER_2025-09-18_VFRENCH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
-
-<a
-    href="/data/exams/CD/CD_MATH2/CD_MATH2_2025_SEPTEMBER_2025-09-18_VFRENCH_CORRIGE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="solution"
-    class="inline-block px-3 py-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200 transition"
-></a>
+                            <a href="/data/exams/CD/CD_MATH2/CD_MATH2_2025_SEPTEMBER_2025-09-18_VFRENCH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+<a href="/data/exams/CD/CD_MATH2/CD_MATH2_2025_SEPTEMBER_2025-09-18_VFRENCH_CORRIGE.pdf" target="_blank" rel="noopener" data-i18n="solution" class="document-link">Solution</a>
 
                         </div>
                     </td>
@@ -2319,9 +1613,6 @@
 
 </div>
 
-
     </main>
-
 </body>
-
 </html>

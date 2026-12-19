@@ -1,126 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Exam coverage · GES</title>
-    <style>
-        * { box-sizing: border-box }
-        body {
-            margin: 0; color: #17243c; background: #f5f7fb;
-            font: 14px/1.45 system-ui, sans-serif;
-            --section: 6rem; --subject: 10rem; --file: 6.25rem;
-        }
-        a { color: #1d4ed8; text-underline-offset: 3px }
-        a:hover { color: #1e3a8a }
-        header { padding: 1.15rem 2vw; background: white; border-bottom: 1px solid #dce3ed }
-        nav, .toolbar, .legend, label { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem }
-        nav { font-size: .85rem; color: #64748b }
-        h1 { font-size: clamp(1.35rem, 3vw, 1.85rem); margin: .55rem 0 0; letter-spacing: -.03em }
-        main { padding: 0 2vw 1rem }
-        .toolbar { padding: 1rem 0 }
-        label { gap: .45rem; font-weight: 600 }
-        select { border: 1px solid #bdcadc; background: white; border-radius: .45rem; padding: .48rem; font: inherit; color: inherit }
-        .legend { margin-left: auto; font-size: .875rem }
-        .legend b { padding-right: .25rem; font-size: 1rem }
-        .matrix {
-            max-height: calc(100dvh - 14rem); min-height: 16rem; overflow: auto;
-            background: white; border: 1px solid #cbd5e1; border-radius: .75rem;
-            box-shadow: 0 2px 6px #1e3a8a08;
-        }
-        table { border-collapse: separate; border-spacing: 0; font-size: .8rem; font-variant-numeric: tabular-nums }
-        th, td { padding: .32rem .5rem; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0 }
-        thead { position: sticky; top: 0; z-index: 3 }
-        thead th { background: #eef3fb; white-space: nowrap; padding-block: .45rem }
-        thead tr:first-child th { background: #203659; color: white; font-size: .95rem; border-color: #425675 }
-        thead tr:first-child th[id] { text-align: left; padding-inline: .8rem }
-        thead tr:first-child span {
-            position: sticky; left: calc(var(--section) + var(--subject) + var(--file) + .8rem);
-        }
-        thead tr:nth-child(2) th { background: #dae6f7; border-right-color: #b7c8e1; font-size: .73rem }
-        thead tr:last-child th { min-width: 3.8rem; font-size: .68rem; letter-spacing: .03em }
-        .section, .subject, .file {
-            position: sticky; z-index: 1; background: white; text-align: left;
-            width: var(--width); min-width: var(--width); max-width: var(--width); overflow-wrap: anywhere;
-        }
-        .section { left: 0; --width: var(--section) }
-        .subject { left: var(--section); --width: var(--subject) }
-        .file { left: calc(var(--section) + var(--subject)); --width: var(--file); box-shadow: 3px 0 5px #1e293b0d }
-        tbody .section { vertical-align: top; background: #f0f5ff; padding-top: .8rem; font-size: .92rem }
-        tbody .section a { position: sticky; top: 7rem }
-        tbody .file { font-size: .72rem; color: #475569 }
-        tbody + tbody tr:first-child > * { border-top: 3px solid #7894bb }
-        tbody tr:has(.subject):not(:first-child) > * { border-top: 1px solid #bccbdf }
-        td { text-align: center; padding: 0; font-weight: bold; font-size: 1rem }
-        td, .missing { color: #bd4752 }
-        td.found { background: #e1f6ee }
-        .found a, .available { color: #047455 }
-        .found a { display: block; padding: .22rem; text-decoration: none }
-        tbody tr:hover > * { background: #eaf1ff }
-        td.found a:hover, td.found a:focus-visible { background: #b3ebd8 }
-        footer { padding: .65rem 0; color: #475569; font-size: .82rem }
-        @media (max-width: 720px) {
-            body { --section: 3.65rem; --subject: 6.25rem; --file: 4.65rem }
-            .legend { margin-left: 0 }
-            .matrix { max-height: calc(100dvh - 15.5rem) }
-            .section, .subject, .file { padding-inline: .25rem }
-            tbody .file, thead tr:last-child th { font-size: .65rem }
-            thead tr:first-child th { font-size: .77rem }
-            tbody .section, tbody .subject { font-size: .73rem }
-            thead tr:last-child th { min-width: 2.85rem }
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="coverage" data-suffix=" · GES">Exam coverage · GES</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <script src="/js/css.js"></script>
+    <script src="/js/i18n.js" data-rel="../../"></script>
 </head>
 <body>
-    <header>
-        <nav aria-label="Exam navigation">
-            <a href="/exam-db/">Sections</a> / <a href="/exam-db/all/">All exams</a> / <a href="/exam-db/coverage/">Coverage</a>
+    <main class="page">
+        <nav class="crumbs">
+            <a target="_blank" rel="noopener" href="/exam-db/" data-i18n="index.title">Sections</a> /
+            <a target="_blank" rel="noopener" href="/exam-db/all/" data-i18n="all.title">All exams</a> /
+            <a target="_blank" rel="noopener" href="/exam-db/coverage/" data-i18n="coverage">Coverage</a>
         </nav>
-        <h1 id="heading">Exam coverage · GES</h1>
-    </header>
-    <main>
+        <h1 id="heading" data-i18n="coverage" data-suffix=" · GES">Exam coverage · GES</h1>
         <div class="toolbar">
-            <label>Section
+            <label><span data-i18n="section">Section</span>
                 <select onchange="location.href = this.value">
-                    <option value="/exam-db/coverage/">All sections</option>
+                    <option value="/exam-db/coverage/" data-i18n="allSections">All sections</option>
                     <option value="/exam-db/CA/all/">CA</option><option value="/exam-db/CB/all/">CB</option><option value="/exam-db/CC/all/">CC</option><option value="/exam-db/CD/all/">CD</option><option value="/exam-db/CE/all/">CE</option><option value="/exam-db/CF/all/">CF</option><option value="/exam-db/CG/all/">CG</option><option value="/exam-db/CI/all/">CI</option><option value="/exam-db/GA3D/all/">GA3D</option><option value="/exam-db/GACV/all/">GACV</option><option value="/exam-db/GCC/all/">GCC</option><option value="/exam-db/GCF/all/">GCF</option><option value="/exam-db/GCG/all/">GCG</option><option value="/exam-db/GCGSL/all/">GCGSL</option><option value="/exam-db/GCSL/all/">GCSL</option><option value="/exam-db/GEA/all/">GEA</option><option value="/exam-db/GED/all/">GED</option><option value="/exam-db/GES/all/" selected>GES</option><option value="/exam-db/GGH/all/">GGH</option><option value="/exam-db/GIG/all/">GIG</option><option value="/exam-db/GIN/all/">GIN</option><option value="/exam-db/GMM/all/">GMM</option><option value="/exam-db/GSE/all/">GSE</option><option value="/exam-db/GSF/all/">GSF</option><option value="/exam-db/GSH/all/">GSH</option><option value="/exam-db/GSI/all/">GSI</option><option value="/exam-db/GSIF/all/">GSIF</option><option value="/exam-db/GSN/all/">GSN</option><option value="/exam-db/GSO/all/">GSO</option>
                 </select>
             </label>
-            <label>Jump to year
+            <label><span data-i18n="jump">Jump to year</span>
                 <select id="year">
-                    <option value="">Year</option>
+                    <option value="" data-i18n="year">Year</option>
                     <option>2023</option>
                 </select>
             </label>
             <div class="legend">
-                <span><b class="available">✓</b>Available</span>
-                <span><b class="missing">✗</b>Missing</span>
+                <span><b class="available">✓</b><span data-i18n="available">Available</span></span>
+                <span><b class="missing">✗</b><span data-i18n="missing">Missing</span></span>
             </div>
         </div>
         <div class="matrix" role="region" aria-labelledby="heading" tabindex="0">
             <table aria-labelledby="heading" aria-describedby="hint">
                 <thead><tr>
-<th class="section" rowspan="3" scope="col">Section</th>
-<th class="subject" rowspan="3" scope="col">Subject</th>
-<th class="file" rowspan="3" scope="col">File</th>
+<th class="section" rowspan="3" scope="col" data-i18n="section">Section</th>
+<th class="subject" rowspan="3" scope="col" data-i18n="subject">Subject</th>
+<th class="file" rowspan="3" scope="col" data-i18n="file">File</th>
 <th scope="colgroup" id="year-2023" colspan="4"><span>2023</span></th></tr>
 <tr><th scope="colgroup" colspan="2">SUMMER</th><th scope="colgroup" colspan="2">SEPTEMBER</th></tr>
 <tr><th scope="col">NORMAL</th><th scope="col">REP</th><th scope="col">NORMAL</th><th scope="col">REP</th></tr></thead>
 <tbody>
-<tr><th class="section" scope="rowgroup" rowspan="2"><a href="/exam-db/GES/all/">GES</a></th><th class="subject" rowspan="2"><a href="/exam-db/GES/FRANC/">FRANC</a></th><th class="file" scope="row">ENONCE</th><td class="found"><a href="/data/exams/GES/GES_FRANC/GES_FRANC_2023_SUMMER_2023-05-17_VFRENCH_ENONCE.pdf" aria-label="Available">✓</a></td><td aria-label="Missing">✗</td><td aria-label="Missing">✗</td><td aria-label="Missing">✗</td></tr>
-<tr><th class="file" scope="row">SOLUTION</th><td aria-label="Missing">✗</td><td aria-label="Missing">✗</td><td aria-label="Missing">✗</td><td aria-label="Missing">✗</td></tr>
+<tr><th class="section" scope="rowgroup" rowspan="2"><a target="_blank" rel="noopener" href="/exam-db/GES/all/">GES</a></th><th class="subject" rowspan="2"><a target="_blank" rel="noopener" href="/exam-db/GES/FRANC/">FRANC</a></th><th class="file" scope="row">STATEMENT</th><td class="found"><a target="_blank" rel="noopener" href="/data/exams/GES/GES_FRANC/GES_FRANC_2023_SUMMER_2023-05-17_VFRENCH_ENONCE.pdf" data-i18n-aria-label="available" aria-label="Available">✓</a></td><td data-i18n-aria-label="missing" aria-label="Missing">✗</td><td data-i18n-aria-label="missing" aria-label="Missing">✗</td><td data-i18n-aria-label="missing" aria-label="Missing">✗</td></tr>
+<tr><th class="file" scope="row">SOLUTION</th><td data-i18n-aria-label="missing" aria-label="Missing">✗</td><td data-i18n-aria-label="missing" aria-label="Missing">✗</td><td data-i18n-aria-label="missing" aria-label="Missing">✗</td><td data-i18n-aria-label="missing" aria-label="Missing">✗</td></tr>
 </tbody>
 
             </table>
         </div>
-        <footer id="hint">A check opens the file or the year listing for multiple versions. A cross means no file is indexed for that slot.</footer>
+        <footer id="hint" data-i18n="coverage.help">A check opens the file or year listing. A cross marks a missing required file. Blank cells are optional.</footer>
     </main>
     <script>
         const matrix = document.querySelector(".matrix");
         document.getElementById("year").addEventListener("change", event => {
             const year = document.getElementById("year-" + event.target.value);
             if (year) {
-                const edge = matrix.querySelector("thead .file").getBoundingClientRect().right;
+                const file = matrix.querySelector("thead .file");
+                const edge = getComputedStyle(file).position === "sticky"
+                    ? file.getBoundingClientRect().right : matrix.getBoundingClientRect().left;
                 matrix.scrollLeft += year.getBoundingClientRect().left - edge;
             }
         });

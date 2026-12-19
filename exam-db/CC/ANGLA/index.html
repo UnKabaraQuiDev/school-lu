@@ -1,57 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        <span data-i18n="index.pageTitle">Sections</span>
-        <span>/</span>
-        <span>CC</span>
-        <span>/</span>
-        <span>ANGLA</span>
-    </title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="subject.title" data-suffix=" · CC / ANGLA">Exams · CC / ANGLA</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js" data-rel="../../"></script>
 </head>
-
-<body class="min-h-screen bg-gray-100 text-gray-900">
-
-    <!-- Header -->
-    <header class="bg-white border-b">
-        <div class="max-w-6xl mx-auto px-6 py-5">
-            <h1 class="text-2xl font-bold" data-i18n="subject.title">
-                Subject exams
-            </h1>
-
-            <p>
-                <a class="underline" href="../..">Sections</a>
-                <span>/</span>
-                <a class="underline" href="..">CC</a>
-                <span>/</span>
-                <a class="underline" href=".">ANGLA</a>
-            </p>
-        </div>
-
-        <select
-            onchange="setLanguage(this.value)"
-            class="border rounded-lg px-3 py-2"
-            aria-label="Language"
-        >
-            <option value="en" data-i18n="languages.english">English</option>
-            <option value="fr" data-i18n="languages.french">Français</option>
-            <option value="de" data-i18n="languages.german">Deutsch</option>
-        </select>
-    </header>
-
-    <!-- Main -->
-    <main class="max-w-6xl mx-auto px-6 py-10 space-y-6">
-
+<body>
+    <main class="page">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a>
+            / <a href="../">CC</a>
+            / <a href="./">ANGLA</a>
+        </nav>
+        <h1 data-i18n="subject.title">Exams</h1>
         
-<div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+<div class="panel overflow-hidden">
 
     <div class="overflow-x-auto">
 
@@ -60,13 +26,13 @@
             <thead>
                 <tr class="border-b bg-gray-50">
 
-                    <th class="px-4 py-3">Year</th>
-                    <th class="px-4 py-3">Date</th>
-                    <th class="px-4 py-3">Season</th>
-                    <th class="px-4 py-3">Subtype</th>
-                    <th class="px-4 py-3">Name</th>
-                    <th class="px-4 py-3">Language</th>
-                    <th class="px-4 py-3">Attachments</th>
+                    <th class="px-4 py-3" data-i18n="year">Year</th>
+                    <th class="px-4 py-3" data-i18n="date">Date</th>
+                    <th class="px-4 py-3" data-i18n="season">Season</th>
+                    <th class="px-4 py-3" data-i18n="subtype">Subtype</th>
+                    <th class="px-4 py-3" data-i18n="name">Name</th>
+                    <th class="px-4 py-3" data-i18n="language">Language</th>
+                    <th class="px-4 py-3" data-i18n="attachments">Attachments</th>
 
                 </tr>
             </thead>
@@ -97,14 +63,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2005_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2005_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -135,14 +94,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2007_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2007_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -173,14 +125,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2007_SEPTEMBER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2007_SEPTEMBER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -211,14 +156,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2008_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2008_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -249,14 +187,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2009_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2009_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -287,14 +218,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2010_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2010_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -325,14 +249,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2011_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2011_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -363,14 +280,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2012_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2012_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -401,14 +311,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2012_SUMMER_REP_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2012_SUMMER_REP_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -439,14 +342,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2013_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2013_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -477,14 +373,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2013_SUMMER_REP_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2013_SUMMER_REP_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -515,14 +404,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2014_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2014_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -553,14 +435,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2015_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2015_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -591,14 +466,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2015_SUMMER_REP_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2015_SUMMER_REP_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -629,14 +497,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2016_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2016_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -667,14 +528,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2016_SUMMER_REP_2016-01-10_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2016_SUMMER_REP_2016-01-10_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -705,14 +559,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2016_SEPTEMBER_2016-09-19_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2016_SEPTEMBER_2016-09-19_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -743,14 +590,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2017_SUMMER_2017-06-02_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2017_SUMMER_2017-06-02_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -781,14 +621,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2018_SUMMER_2018-05-30_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2018_SUMMER_2018-05-30_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -819,14 +652,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2019_SUMMER_2019-05-21_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2019_SUMMER_2019-05-21_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -857,14 +683,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2019_SUMMER_REP_2019-06-07_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2019_SUMMER_REP_2019-06-07_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -895,14 +714,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2019_SEPTEMBER_2019-09-18_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2019_SEPTEMBER_2019-09-18_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -933,14 +745,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2019_SEPTEMBER_REP_2019-09-23_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2019_SEPTEMBER_REP_2019-09-23_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -971,14 +776,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2020_SUMMER_2020-05-26_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2020_SUMMER_2020-05-26_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1009,14 +807,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2020_SEPTEMBER_2020-09-16_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2020_SEPTEMBER_2020-09-16_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1047,14 +838,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2021_SUMMER_2021-05-18_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2021_SUMMER_2021-05-18_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1085,14 +869,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2022_SUMMER_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2022_SUMMER_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1123,14 +900,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2022_SUMMER_REP_2022-06-09_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2022_SUMMER_REP_2022-06-09_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1161,14 +931,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2022_SEPTEMBER_2022-09-16_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2022_SEPTEMBER_2022-09-16_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1199,14 +962,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2023_SUMMER_2023-05-16_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2023_SUMMER_2023-05-16_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1237,14 +993,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2023_SUMMER_REP_2023-06-08_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2023_SUMMER_REP_2023-06-08_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1275,14 +1024,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2023_SEPTEMBER_2023-09-18_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2023_SEPTEMBER_2023-09-18_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1313,14 +1055,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2023_SEPTEMBER_REP_2023-09-25_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2023_SEPTEMBER_REP_2023-09-25_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1351,14 +1086,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2024_SUMMER_2024-05-23_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2024_SUMMER_2024-05-23_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1389,14 +1117,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2024_SUMMER_REP_2024-06-07_VENGLISH_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/CC/CC_ANGLA/CC_ANGLA_2024_SUMMER_REP_2024-06-07_VENGLISH_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -1411,9 +1132,6 @@
 
 </div>
 
-
     </main>
-
 </body>
-
 </html>

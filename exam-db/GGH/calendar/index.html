@@ -1,134 +1,150 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Exam calendar · GGH</title>
-  <style>
-    * {box-sizing:border-box}
-    body {margin:0;background:#f3f4f6;color:#172135;font:1rem/1.5 system-ui,sans-serif}
-    header {background:white;border-bottom:1px solid #dce1ea}
-    .wrap,main {max-width:68rem;margin:auto;padding:1.5rem}
-    a {color:#194caf;text-underline-offset:.2em}
-    nav {display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
-    h1 {margin:.75rem 0;font-size:1.7rem}
-    h2 {margin-top:2rem;font-size:1.3rem}
-    .sections a,.years a {display:inline-block;padding:.28rem .6rem;border-radius:.45rem;background:#edf3ff;text-decoration:none}
-    .sections,.years {gap:.4rem}
-    .sections [aria-current],.sections a:hover,.years a:hover {background:#1646aa;color:white}
-    .years a {background:white;border:1px solid #dce1ea}
-    article {background:white;border:1px solid #dce1ea;border-radius:.8rem;margin:.75rem 0;display:grid;grid-template-columns:10rem 1fr;overflow:hidden}
-    h3 {margin:0;padding:1rem 1.25rem;font-size:1rem;background:#f8faff;color:#455777}
-    time {display:block;color:#182f60;font-size:1.15rem;font-variant-numeric:tabular-nums}
-    ul {margin:0;padding:0;list-style:none}
-    li {display:flex;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap;padding:1rem 1.25rem}
-    li+li {border-top:1px solid #e6e9ef}
-    li a {font-weight:600}
-    li span {color:#4b5670;font-size:.9rem}
-    :target {scroll-margin-top:1rem}
-    a:focus-visible {outline:3px solid #e79817}
-    @media(max-width:38rem){article{display:block}time{display:inline;margin-right:.75rem}.wrap,main{padding:1rem}}
-  </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="calendar" data-suffix=" · GGH">Exam calendar · GGH</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <script src="/js/css.js"></script>
+    <script src="/js/i18n.js" data-rel="../../"></script>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <nav aria-label="Exam database"><a href="/exam-db/">Sections</a><a href="/exam-db/GGH/all/">Exam coverage</a></nav>
-    <h1>Exam calendar · GGH</h1>
-    <nav aria-label="Filter by section" class="sections"><a href="/exam-db/calendar/">All sections</a><a href="/exam-db/CA/calendar/">CA</a><a href="/exam-db/CB/calendar/">CB</a><a href="/exam-db/CC/calendar/">CC</a><a href="/exam-db/CD/calendar/">CD</a><a href="/exam-db/CE/calendar/">CE</a><a href="/exam-db/CF/calendar/">CF</a><a href="/exam-db/CG/calendar/">CG</a><a href="/exam-db/CI/calendar/">CI</a><a href="/exam-db/GA3D/calendar/">GA3D</a><a href="/exam-db/GACV/calendar/">GACV</a><a href="/exam-db/GCC/calendar/">GCC</a><a href="/exam-db/GCF/calendar/">GCF</a><a href="/exam-db/GCG/calendar/">GCG</a><a href="/exam-db/GCGSL/calendar/">GCGSL</a><a href="/exam-db/GCSL/calendar/">GCSL</a><a href="/exam-db/GEA/calendar/">GEA</a><a href="/exam-db/GED/calendar/">GED</a><a href="/exam-db/GES/calendar/">GES</a><a href="/exam-db/GGH/calendar/" aria-current="page">GGH</a><a href="/exam-db/GIG/calendar/">GIG</a><a href="/exam-db/GIN/calendar/">GIN</a><a href="/exam-db/GMM/calendar/">GMM</a><a href="/exam-db/GSE/calendar/">GSE</a><a href="/exam-db/GSF/calendar/">GSF</a><a href="/exam-db/GSH/calendar/">GSH</a><a href="/exam-db/GSI/calendar/">GSI</a><a href="/exam-db/GSIF/calendar/">GSIF</a><a href="/exam-db/GSN/calendar/">GSN</a><a href="/exam-db/GSO/calendar/">GSO</a></nav>
-  </div>
-</header>
-<main>
-  <nav aria-label="Jump to year" class="years"><a href="#year-2023">2023</a><a href="#year-2024">2024</a></nav>
-  <h2 id="year-2023">May 2023</h2>
-<article><h3><time datetime="2023-05-15">2023-05-15</time>Monday</h3><ul>
-<li><a href="/exam-db/GGH/GESHO/2023/#GGH-GESHO-2023-SUMMER_NORMAL_VFRENCH">GGH · GESHO</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2023-05-16">2023-05-16</time>Tuesday</h3><ul>
-<li><a href="/exam-db/GGH/ANGLA/2023/#GGH-ANGLA-2023-SUMMER_NORMAL_VENGLISH">GGH · ANGLA</a><span>SUMMER · NORMAL</span><span><span role="img" title="English" aria-label="English">🇬🇧</span></span></li>
-</ul></article>
-<article><h3><time datetime="2023-05-17">2023-05-17</time>Wednesday</h3><ul>
-<li><a href="/exam-db/GGH/GEOTO/2023/#GGH-GEOTO-2023-SUMMER_NORMAL_VFRENCH">GGH · GEOTO</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2023-05-19">2023-05-19</time>Friday</h3><ul>
-<li><a href="/exam-db/GGH/FRANC/2023/#GGH-FRANC-2023-SUMMER_NORMAL_VFRENCH">GGH · FRANC</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/MAINF/2023/#GGH-MAINF-2023-SUMMER_NORMAL_VFRENCH">GGH · MAINF</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<h2>June 2023</h2>
-<article><h3><time datetime="2023-06-05">2023-06-05</time>Monday</h3><ul>
-<li><a href="/exam-db/GGH/GESOP/2023/#GGH-GESOP-2023-SUMMER_NORMAL_VFRENCH">GGH · GESOP</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2023-06-07">2023-06-07</time>Wednesday</h3><ul>
-<li><a href="/exam-db/GGH/ARTCU/2023/#GGH-ARTCU-2023-SUMMER_NORMAL_VFRENCH">GGH · ARTCU</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/CONMO/2023/#GGH-CONMO-2023-SUMMER_NORMAL_VFRENCH">GGH · CONMO</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/GESRE/2023/#GGH-GESRE-2023-SUMMER_NORMAL_VFRENCH">GGH · GESRE</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2023-06-08">2023-06-08</time>Thursday</h3><ul>
-<li><a href="/exam-db/GGH/CONMO/2023/#GGH-CONMO-2023-SUMMER_REP_VFRENCH">GGH · CONMO</a><span>SUMMER · REP</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/FRANC/2023/#GGH-FRANC-2023-SEPTEMBER_REP_VFRENCH">GGH · FRANC</a><span>SEPTEMBER · REP</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<h2>September 2023</h2>
-<article><h3><time datetime="2023-09-19">2023-09-19</time>Tuesday</h3><ul>
-<li><a href="/exam-db/GGH/FRANC/2023/#GGH-FRANC-2023-SEPTEMBER_NORMAL_VFRENCH">GGH · FRANC</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/GEOTO/2023/#GGH-GEOTO-2023-SUMMER_AJOU_VFRENCH">GGH · GEOTO</a><span>SUMMER · AJOU</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2023-09-20">2023-09-20</time>Wednesday</h3><ul>
-<li><a href="/exam-db/GGH/MAINF/2023/#GGH-MAINF-2023-SUMMER_AJOU_VFRENCH">GGH · MAINF</a><span>SUMMER · AJOU</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2023-09-21">2023-09-21</time>Thursday</h3><ul>
-<li><a href="/exam-db/GGH/CONMO/2023/#GGH-CONMO-2023-SUMMER_AJOU_VFRENCH">GGH · CONMO</a><span>SUMMER · AJOU</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<h2 id="year-2024">May 2024</h2>
-<article><h3><time datetime="2024-05-22">2024-05-22</time>Wednesday</h3><ul>
-<li><a href="/exam-db/GGH/GESHO/2024/#GGH-GESHO-2024-SUMMER_NORMAL_VFRENCH">GGH · GESHO</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-05-23">2024-05-23</time>Thursday</h3><ul>
-<li><a href="/exam-db/GGH/ANGLA/2024/#GGH-ANGLA-2024-SUMMER_NORMAL_VENGLISH">GGH · ANGLA</a><span>SUMMER · NORMAL</span><span><span role="img" title="English" aria-label="English">🇬🇧</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-05-24">2024-05-24</time>Friday</h3><ul>
-<li><a href="/exam-db/GGH/GEOTO/2024/#GGH-GEOTO-2024-SUMMER_NORMAL_VFRENCH">GGH · GEOTO</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<h2>June 2024</h2>
-<article><h3><time datetime="2024-06-03">2024-06-03</time>Monday</h3><ul>
-<li><a href="/exam-db/GGH/FRANC/2024/#GGH-FRANC-2024-SUMMER_NORMAL_VFRENCH">GGH · FRANC</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/MAINF/2024/#GGH-MAINF-2024-SUMMER_NORMAL_VFRENCH">GGH · MAINF</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-06-04">2024-06-04</time>Tuesday</h3><ul>
-<li><a href="/exam-db/GGH/GESOP/2024/#GGH-GESOP-2024-SUMMER_NORMAL_VFRENCH">GGH · GESOP</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-06-06">2024-06-06</time>Thursday</h3><ul>
-<li><a href="/exam-db/GGH/ARTCU/2024/#GGH-ARTCU-2024-SUMMER_NORMAL_VFRENCH">GGH · ARTCU</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/CONMO/2024/#GGH-CONMO-2024-SUMMER_NORMAL_VFRENCH">GGH · CONMO</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/CONMO/2024/#GGH-CONMO-2024-SUMMER_NORMAL_VGERMAN">GGH · CONMO</a><span>SUMMER · NORMAL</span><span><span role="img" title="German" aria-label="German">🇩🇪</span></span></li>
-<li><a href="/exam-db/GGH/GESRE/2024/#GGH-GESRE-2024-SUMMER_NORMAL_VFRENCH">GGH · GESRE</a><span>SUMMER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-06-07">2024-06-07</time>Friday</h3><ul>
-<li><a href="/exam-db/GGH/CONMO/2024/#GGH-CONMO-2024-SUMMER_REP_VFRENCH">GGH · CONMO</a><span>SUMMER · REP</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/FRANC/2024/#GGH-FRANC-2024-SUMMER_REP_VFRENCH">GGH · FRANC</a><span>SUMMER · REP</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<h2>September 2024</h2>
-<article><h3><time datetime="2024-09-16">2024-09-16</time>Monday</h3><ul>
-<li><a href="/exam-db/GGH/GESHO/2024/#GGH-GESHO-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · GESHO</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-09-17">2024-09-17</time>Tuesday</h3><ul>
-<li><a href="/exam-db/GGH/ANGLA/2024/#GGH-ANGLA-2024-SEPTEMBER_NORMAL_VENGLISH">GGH · ANGLA</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="English" aria-label="English">🇬🇧</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-09-18">2024-09-18</time>Wednesday</h3><ul>
-<li><a href="/exam-db/GGH/APPTR/2024/#GGH-APPTR-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · APPTR</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/GEOTO/2024/#GGH-GEOTO-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · GEOTO</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-09-19">2024-09-19</time>Thursday</h3><ul>
-<li><a href="/exam-db/GGH/MAINF/2024/#GGH-MAINF-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · MAINF</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-09-20">2024-09-20</time>Friday</h3><ul>
-<li><a href="/exam-db/GGH/CONMO/2024/#GGH-CONMO-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · CONMO</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/GESOP/2024/#GGH-GESOP-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · GESOP</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-<li><a href="/exam-db/GGH/GESRE/2024/#GGH-GESRE-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · GESRE</a><span>SEPTEMBER · NORMAL</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
-<article><h3><time datetime="2024-09-23">2024-09-23</time>Monday</h3><ul>
-<li><a href="/exam-db/GGH/FRANC/2024/#GGH-FRANC-2024-SEPTEMBER_REP_VFRENCH">GGH · FRANC</a><span>SEPTEMBER · REP</span><span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
-</ul></article>
+    <main class="page calendar">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a> /
+            <a href="/exam-db/all/" data-i18n="all.title">All exams</a> /
+            <a href="/exam-db/GGH/all/" data-i18n="coverage">Coverage</a>
+        </nav>
+        <h1 data-i18n="calendar" data-suffix=" · GGH">Exam calendar · GGH</h1>
+        <nav class="filters" aria-label="Sections" data-i18n-aria-label="index.title"><a href="/exam-db/calendar/"><span data-i18n="allSections">All sections</span></a><a href="/exam-db/CA/calendar/">CA</a><a href="/exam-db/CB/calendar/">CB</a><a href="/exam-db/CC/calendar/">CC</a><a href="/exam-db/CD/calendar/">CD</a><a href="/exam-db/CE/calendar/">CE</a><a href="/exam-db/CF/calendar/">CF</a><a href="/exam-db/CG/calendar/">CG</a><a href="/exam-db/CI/calendar/">CI</a><a href="/exam-db/GA3D/calendar/">GA3D</a><a href="/exam-db/GACV/calendar/">GACV</a><a href="/exam-db/GCC/calendar/">GCC</a><a href="/exam-db/GCF/calendar/">GCF</a><a href="/exam-db/GCG/calendar/">GCG</a><a href="/exam-db/GCGSL/calendar/">GCGSL</a><a href="/exam-db/GCSL/calendar/">GCSL</a><a href="/exam-db/GEA/calendar/">GEA</a><a href="/exam-db/GED/calendar/">GED</a><a href="/exam-db/GES/calendar/">GES</a><a href="/exam-db/GGH/calendar/" aria-current="page">GGH</a><a href="/exam-db/GIG/calendar/">GIG</a><a href="/exam-db/GIN/calendar/">GIN</a><a href="/exam-db/GMM/calendar/">GMM</a><a href="/exam-db/GSE/calendar/">GSE</a><a href="/exam-db/GSF/calendar/">GSF</a><a href="/exam-db/GSH/calendar/">GSH</a><a href="/exam-db/GSI/calendar/">GSI</a><a href="/exam-db/GSIF/calendar/">GSIF</a><a href="/exam-db/GSN/calendar/">GSN</a><a href="/exam-db/GSO/calendar/">GSO</a></nav>
+        <nav class="filters" aria-label="Year" data-i18n-aria-label="year"><a href="#year-2023">2023</a><a href="#year-2024">2024</a></nav>
+        <section id="year-2023">
+<h2 id="month-2023-05">May 2023</h2>
+<div class="month" role="region" tabindex="0" aria-labelledby="month-2023-05"><table aria-labelledby="month-2023-05"><thead><tr><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+<tbody>
+<tr><td><time datetime="2023-05-01">1</time></td><td><time datetime="2023-05-02">2</time></td><td><time datetime="2023-05-03">3</time></td><td><time datetime="2023-05-04">4</time></td><td><time datetime="2023-05-05">5</time></td><td><time datetime="2023-05-06">6</time></td><td><time datetime="2023-05-07">7</time></td></tr>
+<tr><td><time datetime="2023-05-08">8</time></td><td><time datetime="2023-05-09">9</time></td><td><time datetime="2023-05-10">10</time></td><td><time datetime="2023-05-11">11</time></td><td><time datetime="2023-05-12">12</time></td><td><time datetime="2023-05-13">13</time></td><td><time datetime="2023-05-14">14</time></td></tr>
+<tr><td class="scheduled"><time datetime="2023-05-15">15</time><ul>
+<li><a href="/exam-db/GGH/GESHO/2023/#GGH-GESHO-2023-SUMMER_NORMAL_VFRENCH">GGH · GESHO</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2023-05-16">16</time><ul>
+<li><a href="/exam-db/GGH/ANGLA/2023/#GGH-ANGLA-2023-SUMMER_NORMAL_VENGLISH">GGH · ANGLA</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="English" aria-label="English">🇬🇧</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2023-05-17">17</time><ul>
+<li><a href="/exam-db/GGH/GEOTO/2023/#GGH-GEOTO-2023-SUMMER_NORMAL_VFRENCH">GGH · GEOTO</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2023-05-18">18</time></td><td class="scheduled"><time datetime="2023-05-19">19</time><ul>
+<li><a href="/exam-db/GGH/FRANC/2023/#GGH-FRANC-2023-SUMMER_NORMAL_VFRENCH">GGH · FRANC</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/MAINF/2023/#GGH-MAINF-2023-SUMMER_NORMAL_VFRENCH">GGH · MAINF</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2023-05-20">20</time></td><td><time datetime="2023-05-21">21</time></td></tr>
+<tr><td><time datetime="2023-05-22">22</time></td><td><time datetime="2023-05-23">23</time></td><td><time datetime="2023-05-24">24</time></td><td><time datetime="2023-05-25">25</time></td><td><time datetime="2023-05-26">26</time></td><td><time datetime="2023-05-27">27</time></td><td><time datetime="2023-05-28">28</time></td></tr>
+<tr><td><time datetime="2023-05-29">29</time></td><td><time datetime="2023-05-30">30</time></td><td><time datetime="2023-05-31">31</time></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2 id="month-2023-06">June 2023</h2>
+<div class="month" role="region" tabindex="0" aria-labelledby="month-2023-06"><table aria-labelledby="month-2023-06"><thead><tr><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+<tbody>
+<tr><td class="outside"></td><td class="outside"></td><td class="outside"></td><td><time datetime="2023-06-01">1</time></td><td><time datetime="2023-06-02">2</time></td><td><time datetime="2023-06-03">3</time></td><td><time datetime="2023-06-04">4</time></td></tr>
+<tr><td class="scheduled"><time datetime="2023-06-05">5</time><ul>
+<li><a href="/exam-db/GGH/GESOP/2023/#GGH-GESOP-2023-SUMMER_NORMAL_VFRENCH">GGH · GESOP</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2023-06-06">6</time></td><td class="scheduled"><time datetime="2023-06-07">7</time><ul>
+<li><a href="/exam-db/GGH/ARTCU/2023/#GGH-ARTCU-2023-SUMMER_NORMAL_VFRENCH">GGH · ARTCU</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/CONMO/2023/#GGH-CONMO-2023-SUMMER_NORMAL_VFRENCH">GGH · CONMO</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/GESRE/2023/#GGH-GESRE-2023-SUMMER_NORMAL_VFRENCH">GGH · GESRE</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2023-06-08">8</time><ul>
+<li><a href="/exam-db/GGH/CONMO/2023/#GGH-CONMO-2023-SUMMER_REP_VFRENCH">GGH · CONMO</a><span class="session">SUMMER · REP</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/FRANC/2023/#GGH-FRANC-2023-SEPTEMBER_REP_VFRENCH">GGH · FRANC</a><span class="session">SEPTEMBER · REP</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2023-06-09">9</time></td><td><time datetime="2023-06-10">10</time></td><td><time datetime="2023-06-11">11</time></td></tr>
+<tr><td><time datetime="2023-06-12">12</time></td><td><time datetime="2023-06-13">13</time></td><td><time datetime="2023-06-14">14</time></td><td><time datetime="2023-06-15">15</time></td><td><time datetime="2023-06-16">16</time></td><td><time datetime="2023-06-17">17</time></td><td><time datetime="2023-06-18">18</time></td></tr>
+<tr><td><time datetime="2023-06-19">19</time></td><td><time datetime="2023-06-20">20</time></td><td><time datetime="2023-06-21">21</time></td><td><time datetime="2023-06-22">22</time></td><td><time datetime="2023-06-23">23</time></td><td><time datetime="2023-06-24">24</time></td><td><time datetime="2023-06-25">25</time></td></tr>
+<tr><td><time datetime="2023-06-26">26</time></td><td><time datetime="2023-06-27">27</time></td><td><time datetime="2023-06-28">28</time></td><td><time datetime="2023-06-29">29</time></td><td><time datetime="2023-06-30">30</time></td><td class="outside"></td><td class="outside"></td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2 id="month-2023-09">September 2023</h2>
+<div class="month" role="region" tabindex="0" aria-labelledby="month-2023-09"><table aria-labelledby="month-2023-09"><thead><tr><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+<tbody>
+<tr><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td><time datetime="2023-09-01">1</time></td><td><time datetime="2023-09-02">2</time></td><td><time datetime="2023-09-03">3</time></td></tr>
+<tr><td><time datetime="2023-09-04">4</time></td><td><time datetime="2023-09-05">5</time></td><td><time datetime="2023-09-06">6</time></td><td><time datetime="2023-09-07">7</time></td><td><time datetime="2023-09-08">8</time></td><td><time datetime="2023-09-09">9</time></td><td><time datetime="2023-09-10">10</time></td></tr>
+<tr><td><time datetime="2023-09-11">11</time></td><td><time datetime="2023-09-12">12</time></td><td><time datetime="2023-09-13">13</time></td><td><time datetime="2023-09-14">14</time></td><td><time datetime="2023-09-15">15</time></td><td><time datetime="2023-09-16">16</time></td><td><time datetime="2023-09-17">17</time></td></tr>
+<tr><td><time datetime="2023-09-18">18</time></td><td class="scheduled"><time datetime="2023-09-19">19</time><ul>
+<li><a href="/exam-db/GGH/FRANC/2023/#GGH-FRANC-2023-SEPTEMBER_NORMAL_VFRENCH">GGH · FRANC</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/GEOTO/2023/#GGH-GEOTO-2023-SUMMER_AJOU_VFRENCH">GGH · GEOTO</a><span class="session">SUMMER · AJOU</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2023-09-20">20</time><ul>
+<li><a href="/exam-db/GGH/MAINF/2023/#GGH-MAINF-2023-SUMMER_AJOU_VFRENCH">GGH · MAINF</a><span class="session">SUMMER · AJOU</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2023-09-21">21</time><ul>
+<li><a href="/exam-db/GGH/CONMO/2023/#GGH-CONMO-2023-SUMMER_AJOU_VFRENCH">GGH · CONMO</a><span class="session">SUMMER · AJOU</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2023-09-22">22</time></td><td><time datetime="2023-09-23">23</time></td><td><time datetime="2023-09-24">24</time></td></tr>
+<tr><td><time datetime="2023-09-25">25</time></td><td><time datetime="2023-09-26">26</time></td><td><time datetime="2023-09-27">27</time></td><td><time datetime="2023-09-28">28</time></td><td><time datetime="2023-09-29">29</time></td><td><time datetime="2023-09-30">30</time></td><td class="outside"></td></tr>
+</tbody></table></div>
+</section>
+<section id="year-2024">
+<h2 id="month-2024-05">May 2024</h2>
+<div class="month" role="region" tabindex="0" aria-labelledby="month-2024-05"><table aria-labelledby="month-2024-05"><thead><tr><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+<tbody>
+<tr><td class="outside"></td><td class="outside"></td><td><time datetime="2024-05-01">1</time></td><td><time datetime="2024-05-02">2</time></td><td><time datetime="2024-05-03">3</time></td><td><time datetime="2024-05-04">4</time></td><td><time datetime="2024-05-05">5</time></td></tr>
+<tr><td><time datetime="2024-05-06">6</time></td><td><time datetime="2024-05-07">7</time></td><td><time datetime="2024-05-08">8</time></td><td><time datetime="2024-05-09">9</time></td><td><time datetime="2024-05-10">10</time></td><td><time datetime="2024-05-11">11</time></td><td><time datetime="2024-05-12">12</time></td></tr>
+<tr><td><time datetime="2024-05-13">13</time></td><td><time datetime="2024-05-14">14</time></td><td><time datetime="2024-05-15">15</time></td><td><time datetime="2024-05-16">16</time></td><td><time datetime="2024-05-17">17</time></td><td><time datetime="2024-05-18">18</time></td><td><time datetime="2024-05-19">19</time></td></tr>
+<tr><td><time datetime="2024-05-20">20</time></td><td><time datetime="2024-05-21">21</time></td><td class="scheduled"><time datetime="2024-05-22">22</time><ul>
+<li><a href="/exam-db/GGH/GESHO/2024/#GGH-GESHO-2024-SUMMER_NORMAL_VFRENCH">GGH · GESHO</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2024-05-23">23</time><ul>
+<li><a href="/exam-db/GGH/ANGLA/2024/#GGH-ANGLA-2024-SUMMER_NORMAL_VENGLISH">GGH · ANGLA</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="English" aria-label="English">🇬🇧</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2024-05-24">24</time><ul>
+<li><a href="/exam-db/GGH/GEOTO/2024/#GGH-GEOTO-2024-SUMMER_NORMAL_VFRENCH">GGH · GEOTO</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2024-05-25">25</time></td><td><time datetime="2024-05-26">26</time></td></tr>
+<tr><td><time datetime="2024-05-27">27</time></td><td><time datetime="2024-05-28">28</time></td><td><time datetime="2024-05-29">29</time></td><td><time datetime="2024-05-30">30</time></td><td><time datetime="2024-05-31">31</time></td><td class="outside"></td><td class="outside"></td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2 id="month-2024-06">June 2024</h2>
+<div class="month" role="region" tabindex="0" aria-labelledby="month-2024-06"><table aria-labelledby="month-2024-06"><thead><tr><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+<tbody>
+<tr><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td><time datetime="2024-06-01">1</time></td><td><time datetime="2024-06-02">2</time></td></tr>
+<tr><td class="scheduled"><time datetime="2024-06-03">3</time><ul>
+<li><a href="/exam-db/GGH/FRANC/2024/#GGH-FRANC-2024-SUMMER_NORMAL_VFRENCH">GGH · FRANC</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/MAINF/2024/#GGH-MAINF-2024-SUMMER_NORMAL_VFRENCH">GGH · MAINF</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2024-06-04">4</time><ul>
+<li><a href="/exam-db/GGH/GESOP/2024/#GGH-GESOP-2024-SUMMER_NORMAL_VFRENCH">GGH · GESOP</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2024-06-05">5</time></td><td class="scheduled"><time datetime="2024-06-06">6</time><ul>
+<li><a href="/exam-db/GGH/ARTCU/2024/#GGH-ARTCU-2024-SUMMER_NORMAL_VFRENCH">GGH · ARTCU</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/CONMO/2024/#GGH-CONMO-2024-SUMMER_NORMAL_VFRENCH">GGH · CONMO</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/CONMO/2024/#GGH-CONMO-2024-SUMMER_NORMAL_VGERMAN">GGH · CONMO</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="German" aria-label="German">🇩🇪</span></span></li>
+<li><a href="/exam-db/GGH/GESRE/2024/#GGH-GESRE-2024-SUMMER_NORMAL_VFRENCH">GGH · GESRE</a><span class="session">SUMMER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2024-06-07">7</time><ul>
+<li><a href="/exam-db/GGH/CONMO/2024/#GGH-CONMO-2024-SUMMER_REP_VFRENCH">GGH · CONMO</a><span class="session">SUMMER · REP</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/FRANC/2024/#GGH-FRANC-2024-SUMMER_REP_VFRENCH">GGH · FRANC</a><span class="session">SUMMER · REP</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2024-06-08">8</time></td><td><time datetime="2024-06-09">9</time></td></tr>
+<tr><td><time datetime="2024-06-10">10</time></td><td><time datetime="2024-06-11">11</time></td><td><time datetime="2024-06-12">12</time></td><td><time datetime="2024-06-13">13</time></td><td><time datetime="2024-06-14">14</time></td><td><time datetime="2024-06-15">15</time></td><td><time datetime="2024-06-16">16</time></td></tr>
+<tr><td><time datetime="2024-06-17">17</time></td><td><time datetime="2024-06-18">18</time></td><td><time datetime="2024-06-19">19</time></td><td><time datetime="2024-06-20">20</time></td><td><time datetime="2024-06-21">21</time></td><td><time datetime="2024-06-22">22</time></td><td><time datetime="2024-06-23">23</time></td></tr>
+<tr><td><time datetime="2024-06-24">24</time></td><td><time datetime="2024-06-25">25</time></td><td><time datetime="2024-06-26">26</time></td><td><time datetime="2024-06-27">27</time></td><td><time datetime="2024-06-28">28</time></td><td><time datetime="2024-06-29">29</time></td><td><time datetime="2024-06-30">30</time></td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2 id="month-2024-09">September 2024</h2>
+<div class="month" role="region" tabindex="0" aria-labelledby="month-2024-09"><table aria-labelledby="month-2024-09"><thead><tr><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
+<tbody>
+<tr><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td><time datetime="2024-09-01">1</time></td></tr>
+<tr><td><time datetime="2024-09-02">2</time></td><td><time datetime="2024-09-03">3</time></td><td><time datetime="2024-09-04">4</time></td><td><time datetime="2024-09-05">5</time></td><td><time datetime="2024-09-06">6</time></td><td><time datetime="2024-09-07">7</time></td><td><time datetime="2024-09-08">8</time></td></tr>
+<tr><td><time datetime="2024-09-09">9</time></td><td><time datetime="2024-09-10">10</time></td><td><time datetime="2024-09-11">11</time></td><td><time datetime="2024-09-12">12</time></td><td><time datetime="2024-09-13">13</time></td><td><time datetime="2024-09-14">14</time></td><td><time datetime="2024-09-15">15</time></td></tr>
+<tr><td class="scheduled"><time datetime="2024-09-16">16</time><ul>
+<li><a href="/exam-db/GGH/GESHO/2024/#GGH-GESHO-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · GESHO</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2024-09-17">17</time><ul>
+<li><a href="/exam-db/GGH/ANGLA/2024/#GGH-ANGLA-2024-SEPTEMBER_NORMAL_VENGLISH">GGH · ANGLA</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="English" aria-label="English">🇬🇧</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2024-09-18">18</time><ul>
+<li><a href="/exam-db/GGH/APPTR/2024/#GGH-APPTR-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · APPTR</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/GEOTO/2024/#GGH-GEOTO-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · GEOTO</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2024-09-19">19</time><ul>
+<li><a href="/exam-db/GGH/MAINF/2024/#GGH-MAINF-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · MAINF</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td class="scheduled"><time datetime="2024-09-20">20</time><ul>
+<li><a href="/exam-db/GGH/CONMO/2024/#GGH-CONMO-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · CONMO</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/GESOP/2024/#GGH-GESOP-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · GESOP</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+<li><a href="/exam-db/GGH/GESRE/2024/#GGH-GESRE-2024-SEPTEMBER_NORMAL_VFRENCH">GGH · GESRE</a><span class="session">SEPTEMBER · NORMAL</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2024-09-21">21</time></td><td><time datetime="2024-09-22">22</time></td></tr>
+<tr><td class="scheduled"><time datetime="2024-09-23">23</time><ul>
+<li><a href="/exam-db/GGH/FRANC/2024/#GGH-FRANC-2024-SEPTEMBER_REP_VFRENCH">GGH · FRANC</a><span class="session">SEPTEMBER · REP</span> <span><span role="img" title="French" aria-label="French">🇫🇷</span></span></li>
+</ul></td><td><time datetime="2024-09-24">24</time></td><td><time datetime="2024-09-25">25</time></td><td><time datetime="2024-09-26">26</time></td><td><time datetime="2024-09-27">27</time></td><td><time datetime="2024-09-28">28</time></td><td><time datetime="2024-09-29">29</time></td></tr>
+<tr><td><time datetime="2024-09-30">30</time></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td><td class="outside"></td></tr>
+</tbody></table></div>
+</section>
 
-</main>
+    </main>
 </body>
 </html>

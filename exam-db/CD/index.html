@@ -1,57 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        <span data-i18n="index.pageTitle">Sections</span>
-        <span>/</span>
-        <span>CD</span>
-    </title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="section.title" data-suffix=" · CD">Subjects · CD</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js" data-rel="../"></script>
 </head>
+<body>
+    <main class="page">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a>
+            / <a href="./">CD</a>
+        </nav>
+        <h1 data-i18n="section.title">Subjects</h1>
+        <a class="document-link" href="all/" data-i18n="coverage">Coverage</a>
+        <a class="document-link" data-i18n="calendar" href="calendar/">Exam calendar</a>
 
-<body class="min-h-screen bg-gray-100 text-gray-900">
-
-    <!-- Header -->
-    <header class="bg-white border-b">
-        <div class="max-w-6xl mx-auto px-6 py-5">
-            <h1 class="text-2xl font-bold" data-i18n="section.title">
-                Section Subjects
-            </h1>
-
-            <p>
-                <a class="underline" href="..">Sections</a>
-                <span>/</span>
-                <a class="underline" href=".">CD</a>
-            </p>
-        </div>
-
-        <select
-            onchange="setLanguage(this.value)"
-            class="border rounded-lg px-3 py-2"
-            aria-label="Language"
-            data-i18n-aria-label="language"
-        >
-            <option value="en" data-i18n="languages.english">English</option>
-            <option value="fr" data-i18n="languages.french">Français</option>
-            <option value="de" data-i18n="languages.german">Deutsch</option>
-        </select>
-    </header>
-
-    <!-- Main -->
-    <main class="max-w-6xl mx-auto px-6 py-10 space-y-6">
-
-        <a class="inline-block text-blue-700 underline" href="all/">Exam coverage</a>
-
-        <a class="inline-block text-blue-700 underline ml-4" href="calendar/">Exam calendar</a>
-
-<div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+<div class="panel overflow-hidden">
 
     <div class="overflow-x-auto">
 
@@ -192,9 +159,6 @@
 
 </div>
 
-
     </main>
-
 </body>
-
 </html>

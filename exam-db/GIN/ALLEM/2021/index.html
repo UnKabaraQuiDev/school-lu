@@ -1,61 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        <span data-i18n="index.pageTitle">Sections</span>
-        <span>/</span>
-        <span>GIN</span>
-        <span>/</span>
-        <span>ALLEM</span>
-        <span>/</span>
-        <span>2021</span>
-    </title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="subject.title" data-suffix=" · GIN / ALLEM / 2021">Exams · GIN / ALLEM / 2021</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
     <script src="/js/css.js"></script>
     <script src="/js/i18n.js" data-rel="../../../"></script>
 </head>
-
-<body class="min-h-screen bg-gray-100 text-gray-900">
-
-    <!-- Header -->
-    <header class="bg-white border-b">
-        <div class="max-w-6xl mx-auto px-6 py-5">
-            <h1 class="text-2xl font-bold" data-i18n="subject.title">
-                Subject exams
-            </h1>
-
-            <p>
-                <a class="underline" href="../../..">Sections</a>
-                <span>/</span>
-                <a class="underline" href="../..">GIN</a>
-                <span>/</span>
-                <a class="underline" href="..">ALLEM</a>
-                <span>/</span>
-                <a class="underline" href=".">2021</a>
-            </p>
-        </div>
-
-        <select
-            onchange="setLanguage(this.value)"
-            class="border rounded-lg px-3 py-2"
-            aria-label="Language"
-        >
-            <option value="en" data-i18n="languages.english">English</option>
-            <option value="fr" data-i18n="languages.french">Français</option>
-            <option value="de" data-i18n="languages.german">Deutsch</option>
-        </select>
-    </header>
-
-    <!-- Main -->
-    <main class="max-w-6xl mx-auto px-6 py-10 space-y-6">
-
+<body>
+    <main class="page">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a>
+            / <a href="../../">GIN</a>
+            / <a href="../">ALLEM</a>
+            / <a href="./">2021</a>
+        </nav>
+        <h1 data-i18n="subject.title">Exams</h1>
         
-<div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+<div class="panel overflow-hidden">
 
     <div class="overflow-x-auto">
 
@@ -64,12 +27,12 @@
             <thead>
                 <tr class="border-b bg-gray-50">
 
-                    <th class="px-4 py-3">Date</th>
-                    <th class="px-4 py-3">Season</th>
-                    <th class="px-4 py-3">Subtype</th>
-                    <th class="px-4 py-3">Name</th>
-                    <th class="px-4 py-3">Language</th>
-                    <th class="px-4 py-3">Attachments</th>
+                    <th class="px-4 py-3" data-i18n="date">Date</th>
+                    <th class="px-4 py-3" data-i18n="season">Season</th>
+                    <th class="px-4 py-3" data-i18n="subtype">Subtype</th>
+                    <th class="px-4 py-3" data-i18n="name">Name</th>
+                    <th class="px-4 py-3" data-i18n="language">Language</th>
+                    <th class="px-4 py-3" data-i18n="attachments">Attachments</th>
 
                 </tr>
             </thead>
@@ -94,14 +57,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/GIN/GIN_ALLEM/GIN_ALLEM_2021_SUMMER_2021-05-18_VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/GIN/GIN_ALLEM/GIN_ALLEM_2021_SUMMER_2021-05-18_VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -126,14 +82,7 @@
 
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap gap-2">
-                            
-<a
-    href="/data/exams/GIN/GIN_ALLEM/GIN_ALLEM_2021_SEPTEMBER_2021-09-16_VGERMAN_ENONCE.pdf"
-    target="_blank"
-    rel="noopener"
-    data-i18n="mission"
-    class="inline-block px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 transition"
-></a>
+                            <a href="/data/exams/GIN/GIN_ALLEM/GIN_ALLEM_2021_SEPTEMBER_2021-09-16_VGERMAN_ENONCE.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
 
                         </div>
                     </td>
@@ -148,9 +97,6 @@
 
 </div>
 
-
     </main>
-
 </body>
-
 </html>
