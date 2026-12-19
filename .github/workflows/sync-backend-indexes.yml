@@ -1,0 +1,55 @@
+name: Sync backend indexes
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Generate Exam & Exercises Index"]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-backend-indexes
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            exams/db.csv
+            exams/exercises.csv
+          sparse-checkout-cone-mode: false
+
+      - name: Import exam attachments then exercises
+        env:
+          INDEX_SYNC_KEY: ${{ secrets.BACKEND_INDEX_SYNC_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${INDEX_SYNC_KEY:?Set BACKEND_INDEX_SYNC_KEY in Actions secrets}"
+          api=https://api.school-lu.kbra.lu
+          cookies="$RUNNER_TEMP/sync-cookies"
+          csrf=$(curl --fail --silent --show-error --cookie-jar "$cookies" "$api/csrf" | jq -er .token)
+          for kind in exams exercises; do
+            csv=exams/db.csv
+            if [[ $kind == exercises ]]; then csv=exams/exercises.csv; fi
+            result="$RUNNER_TEMP/sync-$kind.sse"
+            curl --fail --silent --show-error --cookie "$cookies" \
+              --header "X-XSRF-TOKEN: $csrf" --header "X-Index-Sync-Key: $INDEX_SYNC_KEY" \
+              --header 'Accept: text/event-stream' --form "file=@$csv;type=text/csv" \
+              --output "$result" "$api/ci/index/$kind"
+            if grep -Eq '^event: *error' "$result" || ! grep -Eq '^event: *complete[[:space:]]*$' "$result"; then
+              echo "::error::The $kind import did not complete"
+              exit 1
+            fi
+            warnings=$(grep -Ec '^event: *warning' "$result" || true)
+            echo "$kind import complete ($warnings warnings)"
+          done

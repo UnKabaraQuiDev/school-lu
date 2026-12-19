@@ -6,35 +6,54 @@ on:
     workflows: ["Deploy Backend"]
     types: [completed]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: school-lu-backend-deploy
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  restart:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to server
+      - name: Restart verified backend image
+        env:
+          INDEX_SYNC_KEY: ${{ secrets.BACKEND_INDEX_SYNC_KEY }}
+          CORS_URLS: ${{ vars.BACKEND_CORS_URLS }}
+          DB_PWD: ${{ secrets.BACKEND_DB_PWD }}
+          CONTAINER_PORT: ${{ vars.BACKEND_CONTAINER_PORT }}
+          RM_SK: ${{ secrets.BACKEND_REMEMBER_ME_SK }}
+          NTFY_URL: ${{ vars.BACKEND_NTFY_URL }}
+          NTFY_TOKEN: ${{ secrets.BACKEND_NTFY_TOKEN }}
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.BACKEND_HOST }}
           port: ${{ secrets.BACKEND_PORT }}
           username: ${{ secrets.BACKEND_USER }}
           key: ${{ secrets.BACKEND_SSH_KEY }}
-
           proxy_host: ${{ secrets.PROXY_HOST }}
           proxy_port: ${{ secrets.PROXY_PORT }}
           proxy_username: ${{ secrets.PROXY_USER }}
           proxy_key: ${{ secrets.PROXY_SSH_KEY }}
-          
+          envs: INDEX_SYNC_KEY,CORS_URLS,DB_PWD,CONTAINER_PORT,RM_SK,NTFY_URL,NTFY_TOKEN
           script: |
-            set -e
-
+            set -eu
             REPO_DIR="/opt/school-lu"
             cd "$REPO_DIR"
-
-            export CORS_URLS="${{ vars.BACKEND_CORS_URLS }}"
-            export DB_PWD="${{ secrets.BACKEND_DB_PWD }}"
-            export CONTAINER_PORT="${{ vars.BACKEND_CONTAINER_PORT }}"
-            export RM_SK="${{ secrets.BACKEND_REMEMBER_ME_SK }}"
-
-            docker compose up -d --remove-orphans
-
+            export APP_GIT_REVISION="$(git rev-parse HEAD)"
+            IMAGE="school-lu:local"
+            BUILT_REVISION="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")"
+            if [ "$BUILT_REVISION" != "$APP_GIT_REVISION" ]; then
+              echo "Refusing stale image: built=$BUILT_REVISION expected=$APP_GIT_REVISION. Run Deploy Backend first." >&2
+              exit 1
+            fi
+            EXPECTED_IMAGE="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+            docker compose up -d --wait postgres
+            docker compose up -d --no-build --pull never --no-deps --force-recreate app
+            RUNNING_IMAGE="$(docker inspect --format '{{.Image}}' school-lu)"
+            test "$RUNNING_IMAGE" = "$EXPECTED_IMAGE"
+            echo "Started revision $APP_GIT_REVISION ($RUNNING_IMAGE)"
             docker image prune -f
