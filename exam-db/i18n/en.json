@@ -36,5 +36,11 @@
     "subject.code": "Subject code",
     "subject.title": "Exams",
     "subtype": "Type",
-    "year": "Year"
+    "year": "Year",
+    "all.pageTitle": "<translation missing>",
+    "index.pageTitle": "<translation missing>",
+    "languages.english": "<translation missing>",
+    "languages.french": "<translation missing>",
+    "languages.german": "<translation missing>",
+    "mission": "<translation missing>"
 }

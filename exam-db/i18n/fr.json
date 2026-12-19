@@ -36,5 +36,11 @@
     "subject.code": "Code de matière",
     "subject.title": "Examens",
     "subtype": "Type",
-    "year": "Année"
+    "year": "Année",
+    "all.pageTitle": "<translation missing>",
+    "index.pageTitle": "<translation missing>",
+    "languages.english": "<translation missing>",
+    "languages.french": "<translation missing>",
+    "languages.german": "<translation missing>",
+    "mission": "<translation missing>"
 }
