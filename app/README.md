@@ -124,21 +124,24 @@ Tailwind scans the hand-written HTML, templates and JavaScript. Add utility clas
 
 ### Configure exam coverage
 
-Edit `exam-db/requirements.properties` in the Pages checkout. Each override replaces the default for one section and subject. The order of the file types sets the row order.
+Edit `exam-db/requirements.properties` in the Pages checkout. `[SEASON]` lists the seasons where missing documents count as required. Subjects without a season entry keep the existing all-season behavior. `[DOCUMENT]` defines required document types; a key may include a document name after a period, which is matched against the optional name in exam filenames. The order of entries sets the row order.
 
 ```properties
-DEFAULT=STATEMENT,SOLUTION
-DEFAULT.AJOU=
-CI_FRANC=ORAL,STATEMENT,SOLUTION
-CI_AMINF=DATA,STATEMENT,SOLUTION
-CI_AMINF.REP=STATEMENT,SOLUTION
+[SEASON]
+CI_FRANC=SUMMER,SEPTEMBER
+
+[DOCUMENT]
+DEFAULT=STATEMENT,CORRECTION
+CI_FRANC.ANALYSE=STATEMENT,CORRECTION
+CI_FRANC.DISSERTATION=STATEMENT
+CI_FRANC=ORAL
 ```
 
-A check means the file is available, a cross means a required file is missing, and a blank cell means an optional file is absent. Optional types with at least one file still appear in the table.
+A check means the file is available, a cross means a required file is missing, and a blank cell means the season or document is optional there. `CORRECTION` is accepted as an alias for the existing solution file type. Optional types with at least one file still appear in the table.
 
-Use `.NORMAL`, `.REP` or `.AJOU` to override the required types for a subtype. An empty list makes all files optional. The generator checks the subject and subtype first, then the default for that subtype, then the subject, then `DEFAULT`. By default, AJOU is optional. In the example, DATA is required for normal CI_AMINF exams and optional for REP.
+Legacy unsectioned rules may use `.NORMAL`, `.REP` or `.AJOU` to override required types for a subtype. An empty list makes all files optional. The generator checks the subject and subtype first, then the default for that subtype, then the subject, then `DEFAULT`. By default, AJOU is optional. In the example, DATA is required for normal CI_AMINF exams and optional for REP.
 
-Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator counts any indexed part or language for the same section, subject, year, season and subtype. STATEMENT corresponds to STATEMENT in the CSV. A check links to the attachment or, for multiple versions, to the year listing.
+Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator matches named rows against the optional name in the CSV and counts any indexed language for the same section, subject, year, season and subtype. STATEMENT files use the STATEMENT qualifier in the CSV. A check links to the attachment or, for multiple versions, to the year listing.
 
 Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. JANUARY appears only when that year has at least one January exam in the matrix. Each season has NORMAL and REP columns, plus AJOU only when present for that year and season. Other seasons are ignored. A configured subject with no indexed attachments still gets rows.
 

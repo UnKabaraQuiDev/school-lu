@@ -41,33 +41,48 @@ final class CoveragePages {
 		}
 	}
 
+	private record Row(String name, Document type) {
+		String label() {
+			return name.isEmpty() ? type.name() : name + " " + type.name();
+		}
+	}
+
 	private final class Subject {
-		final Map<Slot, Map<Document, List<String>>> files = new HashMap<>();
-		final Map<String, List<Document>> required = new HashMap<>();
-		final List<Document> rows = new ArrayList<>();
+		final Map<Slot, Map<Row, List<String>>> files = new HashMap<>();
+		final Map<String, List<Row>> required = new HashMap<>();
+		final List<Row> rows = new ArrayList<>();
+		final Set<Season> requiredSeasons;
 
 		Subject(String key) {
+			requiredSeasons = seasons.getOrDefault(key, Set.of(Season.values()));
+			var configuredDocuments = documents.getOrDefault(key, documents.get("DEFAULT"));
 			var base = rules.getOrDefault(key, rules.get("DEFAULT"));
 			for (String subtype : List.of("NORMAL", "REP", "AJOU")) {
 				var defaults = rules.getOrDefault("DEFAULT." + subtype, base);
 				var types = rules.getOrDefault(key + "." + subtype, defaults);
-				required.put(subtype, types);
-				addRows(types);
+				List<Row> requiredRows = configuredDocuments == null ? types.stream().map(type -> new Row("", type)).toList()
+						: subtype.equals("AJOU") && types.isEmpty() ? List.of()
+						: configuredDocuments;
+				required.put(subtype, requiredRows);
+				addRows(requiredRows);
 			}
 		}
 
-		private void addRows(Iterable<Document> types) {
-			for (Document type : types) {
-				if (!rows.contains(type))
-					rows.add(type);
+		private void addRows(Iterable<Row> types) {
+			for (Row row : types) {
+				if (!rows.contains(row))
+					rows.add(row);
 			}
 		}
 
-		void add(Slot slot, Map<Document, List<String>> attachments) {
+		void add(Slot slot, String name, Map<Document, List<String>> attachments) {
 			// Optional attachments still get a row when at least one exists.
-			addRows(attachments.keySet());
-			var byType = files.computeIfAbsent(slot, k -> new EnumMap<>(Document.class));
-			attachments.forEach((type, paths) -> byType.computeIfAbsent(type, k -> new ArrayList<>()).addAll(paths));
+			var byType = files.computeIfAbsent(slot, k -> new HashMap<>());
+			attachments.forEach((type, paths) -> {
+				Row row = new Row(name, type);
+				addRows(List.of(row));
+				byType.computeIfAbsent(row, k -> new ArrayList<>()).addAll(paths);
+			});
 		}
 	}
 
@@ -75,16 +90,27 @@ final class CoveragePages {
 	private final String template;
 	private final Map<String, Map<String, Subject>> sections = new TreeMap<>();
 	private final Map<String, List<Document>> rules = new HashMap<>();
+	private final Map<String, List<Row>> documents = new HashMap<>();
+	private final Map<String, Set<Season>> seasons = new HashMap<>();
 
 	CoveragePages(Path root) throws IOException {
 		this.root = root;
 		template = PageHtml.template(root, "coverage", "TABLE", "TITLE", "SECTIONS", "YEARS");
 		Path config = root.resolve("requirements.properties");
 		if (Files.exists(config)) {
+			String section = "LEGACY";
 			for (String line : Files.readAllLines(config)) {
-				String rule = line.strip().toUpperCase(Locale.ROOT);
-				if (!rule.isEmpty() && !rule.startsWith("#")) {
-					parseRule(rule);
+				String rule = line.strip();
+				if (rule.isEmpty() || rule.startsWith("#")) {
+					continue;
+				}
+				if (rule.startsWith("[") && rule.endsWith("]")) {
+					section = rule.substring(1, rule.length() - 1).strip().toUpperCase(Locale.ROOT);
+					if (!Set.of("SEASON", "DOCUMENT").contains(section)) {
+						throw new IllegalArgumentException("Invalid requirements section: " + rule);
+					}
+				} else {
+					parseRule(rule.toUpperCase(Locale.ROOT), section);
 				}
 			}
 		}
@@ -92,10 +118,46 @@ final class CoveragePages {
 		rules.putIfAbsent("DEFAULT.AJOU", List.of());
 	}
 
-	private void parseRule(String rule) {
+	private void parseRule(String rule, String section) {
 		String[] pair = rule.split("=", 2);
 		String key = pair[0].strip();
-		if (pair.length != 2 || !key.matches("(?:DEFAULT|[A-Z0-9]+_[A-Z0-9_-]+)(?:[.](?:NORMAL|REP|AJOU))?")) {
+		if (pair.length != 2) {
+			throw new IllegalArgumentException("Invalid exam requirement: " + rule);
+		}
+		if (section.equals("SEASON")) {
+			if (!key.matches("[A-Z0-9]+_[A-Z0-9_-]+")) {
+				throw new IllegalArgumentException("Invalid season requirement: " + rule);
+			}
+			Set<Season> values = new LinkedHashSet<>();
+			for (String token : pair[1].isBlank() ? new String[0] : pair[1].split(",", -1)) {
+				values.add(switch (token.strip()) {
+				case "JANUARY" -> Season.JANUARY;
+				case "SUMMER", "ETE" -> Season.SUMMER;
+				case "SEPTEMBER", "SEPT" -> Season.SEPTEMBER;
+				default -> throw new IllegalArgumentException("Invalid season in requirement: " + rule);
+				});
+			}
+			if (seasons.putIfAbsent(key, Set.copyOf(values)) != null) {
+				throw new IllegalArgumentException("Duplicate season requirement: " + key);
+			}
+			return;
+		}
+		if (section.equals("DOCUMENT")) {
+			if (!key.matches("(?:DEFAULT|[A-Z0-9]+_[A-Z0-9_-]+)(?:[.][A-Z0-9_-]+)?")) {
+				throw new IllegalArgumentException("Invalid document requirement: " + rule);
+			}
+			int dot = key.indexOf('.');
+			String name = dot < 0 ? "" : key.substring(dot + 1);
+			String subjectKey = dot < 0 ? key : key.substring(0, dot);
+			List<Row> rows = parseDocuments(pair[1], rule, name);
+			String identity = subjectKey + (name.isEmpty() ? "" : "." + name);
+			if (!documentKeys.add(identity)) {
+				throw new IllegalArgumentException("Duplicate document requirement: " + identity);
+			}
+			documents.put(subjectKey, mergeRows(documents.get(subjectKey), rows));
+			return;
+		}
+		if (!key.matches("(?:DEFAULT|[A-Z0-9]+_[A-Z0-9_-]+)(?:[.](?:NORMAL|REP|AJOU))?")) {
 			throw new IllegalArgumentException("Invalid exam requirement: " + rule);
 		}
 		Set<Document> types = new LinkedHashSet<>();
@@ -113,6 +175,28 @@ final class CoveragePages {
 		}
 	}
 
+	private final Set<String> documentKeys = new LinkedHashSet<>();
+
+	private static List<Row> parseDocuments(String value, String rule, String name) {
+		List<Row> rows = new ArrayList<>();
+		for (String token : value.isBlank() ? new String[0] : value.split(",", -1)) {
+			rows.add(new Row(name, switch (token.strip()) {
+			case "STATEMENT" -> Document.STATEMENT;
+			case "CORRECTION", "CORRIGE", "SOLUTION" -> Document.SOLUTION;
+			case "ORAL" -> Document.ORAL;
+			case "DATA" -> Document.DATA;
+			default -> throw new IllegalArgumentException("Invalid file type in requirement: " + rule);
+			}));
+		}
+		return List.copyOf(rows);
+	}
+
+	private static List<Row> mergeRows(List<Row> existing, List<Row> added) {
+		List<Row> result = new ArrayList<>(existing == null ? List.of() : existing);
+		result.addAll(added);
+		return List.copyOf(result);
+	}
+
 	private Subject subject(String section, String subject) {
 		return sections.computeIfAbsent(section, k -> new TreeMap<>()).computeIfAbsent(subject, k -> new Subject(section + "_" + subject));
 	}
@@ -121,11 +205,15 @@ final class CoveragePages {
 		exams.forEach((s, attachments) -> {
 			Slot slot = Slot.of(s);
 			if (slot != null) {
-				subject(s.section(), s.subject()).add(slot, attachments);
+				subject(s.section(), s.subject()).add(slot, s.name(), attachments);
 			}
 		});
 		// Configured subjects with no files should still appear as missing.
-		for (String rule : rules.keySet()) {
+		Set<String> configured = new LinkedHashSet<>();
+		configured.addAll(rules.keySet());
+		configured.addAll(documents.keySet());
+		configured.addAll(seasons.keySet());
+		for (String rule : configured) {
 			String key = rule.split("[.]", 2)[0];
 			if (!key.equals("DEFAULT")) {
 				String[] codes = key.split("_", 2);
@@ -228,15 +316,15 @@ final class CoveragePages {
 					.append(subject.files.isEmpty() ? code : "<a href=\"" + base + "\">" + code + "</a>")
 					.append("</th>");
 			for (int i = 0; i < subject.rows.size(); i++) {
-				Document type = subject.rows.get(i);
+				Row row = subject.rows.get(i);
 				if (i > 0) {
 					table.append("<tr>");
 				}
-				table.append("<th class=\"file\" scope=\"row\">").append(type.name()).append("</th>");
+				table.append("<th class=\"file\" scope=\"row\">").append(escape(row.label())).append("</th>");
 				for (Slot slot : slots) {
-					var files = subject.files.getOrDefault(slot, Map.of()).get(type);
+					var files = subject.files.getOrDefault(slot, Map.of()).get(row);
 					if (files == null || files.isEmpty()) {
-						table.append(subject.required.get(slot.subtype).contains(type)
+						table.append(subject.requiredSeasons.contains(slot.season) && subject.required.get(slot.subtype).contains(row)
 								? "<td data-i18n-aria-label=\"missing\" aria-label=\"Missing\">✗</td>"
 								: "<td></td>");
 					} else {
