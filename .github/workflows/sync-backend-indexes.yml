@@ -1,0 +1,75 @@
+name: Sync backend indexes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-backend-indexes
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-tags: false
+          sparse-checkout: |
+            exams/db.csv
+            exams/exercises.csv
+          sparse-checkout-cone-mode: false
+
+      - name: Compare indexes with the last completed import
+        id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker=refs/tags/backend-indexes-synced
+          previous=$(git ls-remote --refs origin "$marker")
+          changed=true
+          if [[ -n "$previous" ]]; then
+            git fetch --no-tags --depth=1 origin "$marker"
+            paths=(exams/db.csv exams/exercises.csv)
+            if [[ "$(git ls-tree FETCH_HEAD -- "${paths[@]}")" == "$(git ls-tree HEAD -- "${paths[@]}")" ]]; then
+              changed=false
+            fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Import exam attachments then exercises
+        if: steps.compare.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          INDEX_SYNC_KEY: ${{ secrets.BACKEND_INDEX_SYNC_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${INDEX_SYNC_KEY:?Set BACKEND_INDEX_SYNC_KEY in Actions secrets}"
+          api=https://api.school-lu.kbra.lu
+          cookies="$RUNNER_TEMP/sync-cookies"
+          csrf=$(curl --fail --silent --show-error --cookie-jar "$cookies" "$api/csrf" | jq -er .token)
+          for kind in exams exercises; do
+            csv=exams/db.csv
+            if [[ $kind == exercises ]]; then csv=exams/exercises.csv; fi
+            result="$RUNNER_TEMP/sync-$kind.sse"
+            curl --fail --silent --show-error --cookie "$cookies" \
+              --header "X-XSRF-TOKEN: $csrf" --header "X-Index-Sync-Key: $INDEX_SYNC_KEY" \
+              --header 'Accept: text/event-stream' --form "file=@$csv;type=text/csv" \
+              --output "$result" "$api/ci/index/$kind"
+            if grep -Eq '^event: *error' "$result" || ! grep -Eq '^event: *complete[[:space:]]*$' "$result"; then
+              echo "::error::The $kind import did not complete"
+              exit 1
+            fi
+            warnings=$(grep -Ec '^event: *warning' "$result" || true)
+            echo "$kind import complete ($warnings warnings)"
+          done
+
+      - name: Record successfully imported revision
+        if: steps.compare.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: git push --force origin HEAD:refs/tags/backend-indexes-synced

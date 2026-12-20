@@ -20,7 +20,15 @@ jobs:
         with:
           lfs: false
           fetch-depth: 1
-          ref: main 
+          ref: main
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: app/pom.xml
 
       - name: Configure Git
         run: |
@@ -29,7 +37,7 @@ jobs:
 
       - name: Generate exam index
         run: |
-          python .github/scripts/index-exams.py
+          mvn -B -f app/pom.xml -Pindex-exams compile exec:java
 
       - name: Commit & Push changes
         run: |
@@ -45,13 +53,13 @@ jobs:
 
       - name: Generate exercise index
         run: |
-          python .github/scripts/sort-exercises.py
-          python .github/scripts/index-exercises.py
+          mvn -B -f app/pom.xml -Psort-exercises compile exec:java
+          mvn -B -f app/pom.xml -Pindex-exercises compile exec:java
 
       - name: Commit & Push changes
         run: |
           git add exams/exercises.csv
-          git add exams/**/index.csv
+          git add -- ':(glob)exams/**/index.csv'
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
