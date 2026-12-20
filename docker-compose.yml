@@ -53,6 +53,9 @@ services:
 
   grafana:
     image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USERNAME:?Set GRAFANA_USERNAME}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD}
     ports:
       - "${GRAFANA_PORT:?Set GRAFANA_PORT to CONTAINER_PORT + 1}:3000"
     volumes:
