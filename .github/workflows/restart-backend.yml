@@ -30,6 +30,9 @@ jobs:
           NTFY_TOKEN: ${{ secrets.BACKEND_NTFY_TOKEN }}
           GRAFANA_USERNAME: ${{ secrets.BACKEND_GRAFANA_USERNAME }}
           GRAFANA_PASSWORD: ${{ secrets.BACKEND_GRAFANA_PASSWORD }}
+          GRAFANA_ISSUE_KEY: ${{ secrets.BACKEND_GRAFANA_ISSUE_KEY }}
+          GRAFANA_HOST: ${{ vars.BACKEND_GRAFANA_HOST }}
+          GRAFANA_ROOT_URL: ${{ vars.BACKEND_GRAFANA_ROOT_URL }}
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.BACKEND_HOST }}
@@ -40,7 +43,7 @@ jobs:
           proxy_port: ${{ secrets.PROXY_PORT }}
           proxy_username: ${{ secrets.PROXY_USER }}
           proxy_key: ${{ secrets.PROXY_SSH_KEY }}
-          envs: INDEX_SYNC_KEY,CORS_URLS,DB_PWD,CONTAINER_PORT,RM_SK,NTFY_URL,NTFY_TOKEN,GRAFANA_USERNAME,GRAFANA_PASSWORD
+          envs: INDEX_SYNC_KEY,CORS_URLS,DB_PWD,CONTAINER_PORT,RM_SK,NTFY_URL,NTFY_TOKEN,GRAFANA_USERNAME,GRAFANA_PASSWORD,GRAFANA_ISSUE_KEY,GRAFANA_HOST,GRAFANA_ROOT_URL
           script: |
             set -eu
             REPO_DIR="/opt/school-lu"
