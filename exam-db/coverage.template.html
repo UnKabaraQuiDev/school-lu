@@ -12,14 +12,14 @@
 <body>
     <main class="page">
         <nav class="crumbs">
-            <a href="/exam-db/" data-i18n="index.title">Sections</a> /
-            <a href="/exam-db/all/" data-i18n="all.title">All exams</a> /
-            <a href="/exam-db/coverage/" data-i18n="coverage">Coverage</a>
+            <a target="_blank" rel="noopener" href="/exam-db/" data-i18n="index.title">Sections</a> /
+            <a target="_blank" rel="noopener" href="/exam-db/all/" data-i18n="all.title">All exams</a> /
+            <a target="_blank" rel="noopener" href="/exam-db/coverage/" data-i18n="coverage">Coverage</a>
         </nav>
         <h1 id="heading" data-i18n="coverage" data-suffix="{{SUFFIX}}">{{TITLE}}</h1>
         <div class="toolbar">
             <label><span data-i18n="section">Section</span>
-                <select onchange="location.href = this.value">
+                <select onchange="window.open(this.value, '_blank', 'noopener')">
                     <option value="/exam-db/coverage/" data-i18n="allSections">All sections</option>
                     {{SECTIONS}}
                 </select>
