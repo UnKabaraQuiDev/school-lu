@@ -3,6 +3,7 @@ package lu.kbra.school_lu.generator;
 import static lu.kbra.school_lu.generator.PageHtml.*;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -60,49 +61,43 @@ final class ExercisePages {
 			}
 		});
 		listings.sources.forEach((session, sources) -> sources.forEach(source -> reuse.connect(session, source)));
-		try (var csv = read(file, "Source", "Exercise Index", "Alternative Index", "Attachment", "SourceExam")) {
-			for (var row : csv) {
-				Session session = session(row);
-				Exam exam = exams.computeIfAbsent(session, k -> new Exam());
-				String qualifier = row.get("Qualifier").strip().toUpperCase(Locale.ROOT);
-				Document type = switch (qualifier) {
-				case "MISSION", "MISSION STATEMENT", "MISSION_STATEMENT" -> Document.STATEMENT;
-				default -> Document.valueOf(qualifier);
-				};
-				exam.documents.add(type);
-				String source = row.get("Source").strip();
-				if (!source.isEmpty()) {
-					exam.links.add(new Link(type, source));
-				}
-				int index = Integer.parseInt(row.get("Exercise Index").strip());
-				String alt = row.get("Alternative Index").strip();
-				exam.exercises.computeIfAbsent(index, k -> new ArrayList<>())
-						.add(new Image(alt.isEmpty() ? 0 : Integer.parseInt(alt), type, row.get("Attachment").strip()));
-				String parent = row.get("SourceExam").strip();
-				if (!parent.isEmpty()) {
-					reuse.connect(session, parent);
+		if (Files.isRegularFile(file)) {
+			try (var csv = read(file, "Source", "Exercise Index", "Alternative Index", "Attachment", "SourceExam")) {
+				for (var row : csv) {
+					Session session = session(row);
+					Exam exam = exams.computeIfAbsent(session, k -> new Exam());
+					String qualifier = row.get("Qualifier").strip().toUpperCase(Locale.ROOT);
+					Document type = switch (qualifier) {
+					case "MISSION", "MISSION STATEMENT", "MISSION_STATEMENT" -> Document.STATEMENT;
+					default -> Document.valueOf(qualifier);
+					};
+					exam.documents.add(type);
+					String source = row.get("Source").strip();
+					if (!source.isEmpty()) {
+						exam.links.add(new Link(type, source));
+					}
+					int index = Integer.parseInt(row.get("Exercise Index").strip());
+					String alt = row.get("Alternative Index").strip();
+					exam.exercises.computeIfAbsent(index, k -> new ArrayList<>())
+							.add(new Image(alt.isEmpty() ? 0 : Integer.parseInt(alt), type, row.get("Attachment").strip()));
+					String parent = row.get("SourceExam").strip();
+					if (!parent.isEmpty()) {
+						reuse.connect(session, parent);
+					}
 				}
 			}
 		}
 		Map<ExamKey, List<Session>> languages = new HashMap<>();
-		Set<Session> pages = new LinkedHashSet<>();
 		exams.forEach((s, exam) -> {
 			reuse.markSources(s, exam.documents);
-			if (!exam.exercises.isEmpty())
-				pages.add(s);
 			if (!s.language().equals("VNONE")) {
 				languages.computeIfAbsent(new ExamKey(s), k -> new ArrayList<>()).add(s);
 			}
 		});
-		for (var versions : languages.values()) {
-			if (versions.size() > 1) {
-				versions.sort(Comparator.comparing(Session::language));
-				pages.addAll(versions);
-			}
-		}
-		reuse.includeRelated(pages, exams.keySet());
-		for (Session s : pages) {
-			Exam exam = exams.get(s);
+		languages.values().forEach(versions -> versions.sort(Comparator.comparing(Session::language)));
+		for (final var entry : exams.entrySet()) {
+			final Session s = entry.getKey();
+			final Exam exam = entry.getValue();
 			StringBuilder links = new StringBuilder();
 			exam.links.forEach(link -> links.append(link.type.button(link.path)));
 			StringBuilder content = new StringBuilder();

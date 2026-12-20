@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -41,14 +41,28 @@ final class CoveragePages {
 		}
 	}
 
-	private record Row(String name, Document type) {
+	private record Row(String name, Document type, boolean ajou) {
+		Row {
+			if (name.equals("AJOU")) {
+				name = "";
+				ajou = true;
+			}
+		}
+
+		Row(String name, Document type) {
+			this(name, type, false);
+		}
+
 		String label() {
-			return name.isEmpty() ? type.name() : name + " " + type.name();
+			return ajou ? (name.isEmpty() ? "AJOU" : "AJOU " + name) : name;
 		}
 	}
 
+	private record Attachment(Session session, String path) {
+	}
+
 	private final class Subject {
-		final Map<Slot, Map<Row, List<String>>> files = new HashMap<>();
+		final Map<Slot, Map<Row, List<Attachment>>> files = new HashMap<>();
 		final Map<String, List<Row>> required = new HashMap<>();
 		final List<Row> rows = new ArrayList<>();
 		final Set<Season> requiredSeasons;
@@ -60,9 +74,10 @@ final class CoveragePages {
 			for (String subtype : List.of("NORMAL", "REP", "AJOU")) {
 				var defaults = rules.getOrDefault("DEFAULT." + subtype, base);
 				var types = rules.getOrDefault(key + "." + subtype, defaults);
-				List<Row> requiredRows = configuredDocuments == null ? types.stream().map(type -> new Row("", type)).toList()
+				List<Row> requiredRows = configuredDocuments == null
+						? types.stream().map(type -> new Row("", type, subtype.equals("AJOU"))).toList()
 						: subtype.equals("AJOU") && types.isEmpty() ? List.of()
-						: configuredDocuments;
+						: configuredDocuments.stream().map(row -> new Row(row.name, row.type, subtype.equals("AJOU"))).toList();
 				required.put(subtype, requiredRows);
 				addRows(requiredRows);
 			}
@@ -75,13 +90,13 @@ final class CoveragePages {
 			}
 		}
 
-		void add(Slot slot, String name, Map<Document, List<String>> attachments) {
+		void add(Slot slot, Session session, Map<Document, List<String>> attachments) {
 			// Optional attachments still get a row when at least one exists.
 			var byType = files.computeIfAbsent(slot, k -> new HashMap<>());
 			attachments.forEach((type, paths) -> {
-				Row row = new Row(name, type);
+				Row row = new Row(session.name(), type, session.subtype().equals("AJOU"));
 				addRows(List.of(row));
-				byType.computeIfAbsent(row, k -> new ArrayList<>()).addAll(paths);
+				paths.forEach(path -> byType.computeIfAbsent(row, k -> new ArrayList<>()).add(new Attachment(session, path)));
 			});
 		}
 	}
@@ -205,7 +220,9 @@ final class CoveragePages {
 		exams.forEach((s, attachments) -> {
 			Slot slot = Slot.of(s);
 			if (slot != null) {
-				subject(s.section(), s.subject()).add(slot, s.name(), attachments);
+				if (slot.subtype.equals("AJOU"))
+					slot = new Slot(slot.year, slot.season, "NORMAL");
+				subject(s.section(), s.subject()).add(slot, s, attachments);
 			}
 		});
 		// Configured subjects with no files should still appear as missing.
@@ -227,12 +244,11 @@ final class CoveragePages {
 	}
 
 	private String page(String selected, Map<String, Map<String, Subject>> rows) {
-		var calendar = new TreeMap<String, EnumMap<Season, Boolean>>(Comparator.reverseOrder());
+		var calendar = new TreeMap<String, Set<Season>>(Comparator.reverseOrder());
 		for (var subjects : rows.values()) {
 			for (var subject : subjects.values()) {
 				for (Slot slot : subject.files.keySet()) {
-					calendar.computeIfAbsent(slot.year, k -> new EnumMap<>(Season.class))
-							.merge(slot.season, slot.subtype.equals("AJOU"), Boolean::logicalOr);
+					calendar.computeIfAbsent(slot.year, k -> EnumSet.noneOf(Season.class)).add(slot.season);
 				}
 			}
 		}
@@ -254,10 +270,10 @@ final class CoveragePages {
 		calendar.forEach((year, terms) -> {
 			int start = slots.size();
 			yearMenu.append("<option>").append(year).append("</option>");
-			terms.putIfAbsent(Season.SUMMER, false);
-			terms.putIfAbsent(Season.SEPTEMBER, false);
-			terms.forEach((season, hasAjou) -> {
-				List<String> types = hasAjou ? List.of("NORMAL", "REP", "AJOU") : List.of("NORMAL", "REP");
+			terms.add(Season.SUMMER);
+			terms.add(Season.SEPTEMBER);
+			terms.forEach(season -> {
+				List<String> types = List.of("NORMAL", "REP");
 				seasons.append("<th scope=\"colgroup\" colspan=\"").append(types.size()).append("\">").append(season).append("</th>");
 				for (String type : types) {
 					slots.add(new Slot(year, season, type));
@@ -320,18 +336,41 @@ final class CoveragePages {
 				if (i > 0) {
 					table.append("<tr>");
 				}
-				table.append("<th class=\"file\" scope=\"row\">").append(escape(row.label())).append("</th>");
+				table.append("<th class=\"file\" scope=\"row\"><span class=\"file-name\">")
+						.append(escape(row.label()))
+						.append("</span><span class=\"file-type\">")
+						.append(row.type.name())
+						.append("</span></th>");
 				for (Slot slot : slots) {
 					var files = subject.files.getOrDefault(slot, Map.of()).get(row);
 					if (files == null || files.isEmpty()) {
-						table.append(subject.requiredSeasons.contains(slot.season) && subject.required.get(slot.subtype).contains(row)
-								? "<td data-i18n-aria-label=\"missing\" aria-label=\"Missing\">✗</td>"
-								: "<td></td>");
+						table.append(subject.requiredSeasons.contains(slot.season)
+								&& subject.required.get(row.ajou ? "AJOU" : slot.subtype).contains(row)
+								&& (!row.ajou || slot.subtype.equals("NORMAL"))
+										? "<td data-i18n-aria-label=\"missing\" aria-label=\"Missing\">✗</td>"
+										: "<td></td>");
 					} else {
-						String url = files.size() == 1 ? "/data/" + escape(files.get(0)) : base + slot.year + "/";
-						table.append("<td class=\"found\"><a href=\"")
-								.append(url)
-								.append("\" data-i18n-aria-label=\"available\" aria-label=\"Available\">✓</a></td>");
+						table.append("<td class=\"found\">");
+						for (final Attachment attachment : files) {
+							final Session exam = attachment.session;
+							final String detail = base + exam.year() + "/" + PageHtml.slug(exam) + "/";
+							final String label = escape(exam.language() + " " + row.type.name());
+							table.append("<span class=\"coverage-actions\"><a class=\"exam-link\" href=\"")
+									.append(detail)
+									.append("\" aria-label=\"Exam page ")
+									.append(label)
+									.append("\" title=\"Exam page ")
+									.append(label)
+									.append("\">✓</a>")
+									.append("<a class=\"file-link\" href=\"/data/")
+									.append(escape(attachment.path))
+									.append("\" aria-label=\"View document ")
+									.append(label)
+									.append("\" title=\"View document ")
+									.append(label)
+									.append("\">📄</a></span>");
+						}
+						table.append("</td>");
 					}
 				}
 				table.append("</tr>\n");

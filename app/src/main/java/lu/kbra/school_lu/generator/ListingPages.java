@@ -204,7 +204,7 @@ final class ListingPages {
 			if (scope == Scope.FULL ? output.containsKey(detailFile) : Files.isRegularFile(detailFile)) {
 				String url = switch (level) {
 				case ALL -> "../" + year + "/" + slug(s) + "/";
-				case SUBJECTS -> s.year() + "/" + slug(s);
+				case SUBJECTS -> s.year() + "/" + slug(s) + "/";
 				default -> slug(s) + "/";
 				};
 				subtype = "<a class=\"underline\" href=\"" + url + "\">" + subtype + "</a>";

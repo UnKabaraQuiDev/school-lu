@@ -90,7 +90,7 @@ Run the full generator from `app/` with the Pages checkout in `../pages/`.
 mvn -Pfill-exams compile exec:java
 ```
 
-The generator reads `exams/db.csv` and `exams/exercises.csv` from the main checkout and fills the templates under `pages/exam-db/`. It generates detail pages for cropped exercises, exams with multiple language versions and their linked documents before building listings. Alternatives match the section, subject, year, season, subtype and optional name. The shared documents table appears only when another section uses the documents. A full build also removes stale generated `index.html` files. Individual profiles leave other pages in place.
+The generator reads `exams/db.csv` and `exams/exercises.csv` from the main checkout and fills the templates under `pages/exam-db/`. It generates detail pages for every indexed exam before building listings, including exams with original documents only. Alternatives match the section, subject, year, season, subtype and optional name. The shared documents table appears only when another section uses the documents. A full build also removes stale generated `index.html` files. Individual profiles leave other pages in place.
 
 | Maven profile | Output under `exam-db/` |
 | --- | --- |
@@ -141,13 +141,13 @@ CI_FRANC.DISSERTATION=STATEMENT
 CI_FRANC=ORAL
 ```
 
-A check means the file is available, a cross means a required file is missing, and a blank cell means the season or document is optional there. `CORRECTION` is accepted as an alias for the existing solution file type. Optional types with at least one file still appear in the table.
+Each available document has two links. The checkmark opens the exam page and the file icon opens the original PDF or archive. Language versions have separate link pairs. A cross means a required file is missing, and a blank cell means the season or document is optional there. `CORRECTION` is accepted as an alias for the existing solution file type. Optional types with at least one file still appear in the table.
 
-Legacy unsectioned rules may use `.NORMAL`, `.REP` or `.AJOU` to override required types for a subtype. An empty list makes all files optional. The generator checks the subject and subtype first, then the default for that subtype, then the subject, then `DEFAULT`. By default, AJOU is optional. In the example, DATA is required for normal CI_AMINF exams and optional for REP.
+Legacy unsectioned rules may use `.NORMAL`, `.REP` or `.AJOU` to override required types for a subtype. An empty list makes all files optional. The generator checks the subject and subtype first, then the default for that subtype, then the subject, then `DEFAULT`. By default, AJOU is optional. AJOU requirements are displayed on their own rows.
 
-Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator matches named rows against the optional name in the CSV and counts any indexed language for the same section, subject, year, season and subtype. STATEMENT files use the STATEMENT qualifier in the CSV. A check links to the attachment or, for multiple versions, to the year listing.
+Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator matches named rows against the optional name in the CSV and counts any indexed language for the same section, subject, year, season and subtype. STATEMENT files use the STATEMENT qualifier in the CSV. The File column places the optional name on the left and the document type on the right.
 
-Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. JANUARY appears only when that year has at least one January exam in the matrix. Each season has NORMAL and REP columns, plus AJOU only when present for that year and season. Other seasons are ignored. A configured subject with no indexed attachments still gets rows.
+Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. JANUARY appears only when that year has at least one January exam in the matrix. Each season has NORMAL and REP columns. AJOU uses separate rows, with standard AJOU documents placed under NORMAL and named REP/AJOU documents under REP. Other seasons are ignored. A configured subject with no indexed attachments still gets rows.
 
 ## Build profiles
 
