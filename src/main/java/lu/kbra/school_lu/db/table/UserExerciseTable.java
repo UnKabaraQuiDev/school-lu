@@ -24,6 +24,9 @@ public abstract class UserExerciseTable extends DeferredDatabaseTable<UserExerci
 	}
 
 	@Query(retColumns = { "{F:count}({M:UserExerciseTable:exerciseId})" })
+	public abstract long countByStatus(@Param ExerciseStatus status);
+
+	@Query(retColumns = { "{F:count}({M:UserExerciseTable:exerciseId})" })
 	public abstract int countByUser(@Param UserData userData);
 
 	@Query(retColumns = { "{F:count}({M:UserExerciseTable:exerciseId})" })

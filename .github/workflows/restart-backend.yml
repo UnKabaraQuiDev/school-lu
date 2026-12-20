@@ -34,6 +34,8 @@ jobs:
             export DB_PWD="${{ secrets.BACKEND_DB_PWD }}"
             export CONTAINER_PORT="${{ vars.BACKEND_CONTAINER_PORT }}"
 
+            export GRAFANA_PORT="$((CONTAINER_PORT + 1))"
+
             docker compose up -d --remove-orphans
 
             docker image prune -f

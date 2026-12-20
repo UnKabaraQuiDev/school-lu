@@ -19,6 +19,15 @@ public abstract class UserTable extends DeferredDatabaseTable<UserData> {
 		super(database);
 	}
 
+	private static final String TEMPORARY = "NOT {M:UserTable:enabled} AND {M:UserTable:passwordHash} LIKE '" + UserData.TEMPORARY_PREFIX
+			+ "%' AND {M:UserTable:email} = {M:UserTable:username} || '" + UserData.TEMPORARY_DOMAIN + "'";
+
+	@Query(retColumns = { "{F:count}({M:UserTable:id})" }, condition = TEMPORARY)
+	public abstract long countTemporary();
+
+	@Query(retColumns = { "{F:count}({M:UserTable:id})" }, condition = "NOT (" + TEMPORARY + ")")
+	public abstract long countRegistered();
+
 	@Query
 	public abstract Optional<UserData> byUsername(@Param String username);
 
