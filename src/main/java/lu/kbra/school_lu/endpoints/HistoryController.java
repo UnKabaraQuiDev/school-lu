@@ -39,7 +39,6 @@ import lu.kbra.school_lu.endpoints.ReturnTypes.ExerciseHistory;
 import lu.kbra.school_lu.endpoints.ReturnTypes.Tag;
 import lu.kbra.school_lu.service.UserConfigService;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -154,7 +153,7 @@ public class HistoryController {
 	@PatchMapping("/history/remove")
 	public ResponseEntity<Integer> removeExercises(
 			@CurrentUser(temporary = Temporary.CREATE) final UserData userData,
-			@RequestBody @Valid final List<@Positive Long> exerciseIds) {
+			@RequestBody final List<@Positive Long> exerciseIds) {
 		final List<UserExerciseData> exercises = exerciseIds.stream()
 				.map(exerciseId -> new UserExerciseData(userData.getId(), exerciseId))
 				.toList();

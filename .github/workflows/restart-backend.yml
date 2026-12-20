@@ -43,17 +43,25 @@ jobs:
             set -eu
             REPO_DIR="/opt/school-lu"
             cd "$REPO_DIR"
+
+            export GRAFANA_PORT="$((CONTAINER_PORT + 1))"
             export APP_GIT_REVISION="$(git rev-parse HEAD)"
+
             IMAGE="school-lu:local"
             BUILT_REVISION="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")"
             if [ "$BUILT_REVISION" != "$APP_GIT_REVISION" ]; then
               echo "Refusing stale image: built=$BUILT_REVISION expected=$APP_GIT_REVISION. Run Deploy Backend first." >&2
               exit 1
             fi
+
             EXPECTED_IMAGE="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+
             docker compose up -d --wait postgres
             docker compose up -d --no-build --pull never --no-deps --force-recreate app
+
             RUNNING_IMAGE="$(docker inspect --format '{{.Image}}' school-lu)"
             test "$RUNNING_IMAGE" = "$EXPECTED_IMAGE"
             echo "Started revision $APP_GIT_REVISION ($RUNNING_IMAGE)"
+
+            docker compose up -d --no-deps prometheus grafana
             docker image prune -f

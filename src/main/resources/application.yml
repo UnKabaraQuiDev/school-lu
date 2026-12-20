@@ -1,3 +1,14 @@
+management:
+  server:
+    port: 8081
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
 server:
   forward-headers-strategy: native
 
