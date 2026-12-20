@@ -48,7 +48,7 @@ jobs:
 
       - name: Test and generate exam pages
         run: >-
-          mvn -B -f data/app/pom.xml -Pfill-exams,tests test exec:java
+          mvn -B -U -f data/app/pom.xml -Pfill-exams,tests test exec:java
           -Dexec.args="--pages-root . --repo-root data"
 
       - name: Configure Git
