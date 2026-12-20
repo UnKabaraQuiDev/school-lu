@@ -26,7 +26,12 @@ public record ExamName(Session session, String qualifier, String date) {
 			.of("STATEMENT", "STATEMENT", "ENONCE", "STATEMENT", "CORRIGE", "SOLUTION", "ORAL", "ORAL", "DATA", "DATA");
 
 	public record Session(String section, String subject, String year, String season, String subtype, String part) {
-		private static final Map<String, Integer> SEASONS = Map.of("JANUARY", 0, "SUMMER", 1, "ETE", 1, "SEPT", 2, "SEPTEMBER", 2);
+		public Session {
+			if (season.equalsIgnoreCase("JANUARY"))
+				season = "SUMMER";
+		}
+
+		private static final Map<String, Integer> SEASONS = Map.of("SUMMER", 1, "ETE", 1, "SEPT", 2, "SEPTEMBER", 2);
 		private static final Map<String, Integer> SUBTYPES = Map.of("NORMAL", 0, "REP", 1, "AJOU", 2);
 
 		public static final Comparator<Session> ORDER = Comparator.comparing(Session::section)

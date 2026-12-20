@@ -17,12 +17,13 @@ class ExamImportTest {
 	@Test
 	void recognizesJanuaryAndKeepsTheRetryAndLanguageMarkers() {
 		var catalog = new ExamImport.Catalog();
-		assertTrue(catalog.seasons().contains("JANUARY"));
+		assertTrue(catalog.seasons().contains("SUMMER"));
+		assertFalse(catalog.seasons().contains("JANUARY"));
 		var last = ExamImport.parse("GEA_ALLEM_2024_SUMMER_VGERMAN_STATEMENT.pdf");
 		for (String token : List.of("JANUARY", "janvier", "Januar", "jan", "janv")) {
 			var file = temp.resolve("GEA/2024/ALLEM_écrit_" + token + "_repêchage_VGERMAN.pdf");
 			var fields = ExamImport.suggest(file, catalog, last);
-			assertEquals("GEA_ALLEM_2024_JANUARY_REP_VGERMAN_STATEMENT.pdf", fields.relativePath().getFileName().toString());
+			assertEquals("GEA_ALLEM_2024_SUMMER_REP_VGERMAN_STATEMENT.pdf", fields.relativePath().getFileName().toString());
 			assertEquals(fields, ExamImport.parse(fields.relativePath().getFileName().toString()));
 		}
 	}
@@ -43,7 +44,7 @@ class ExamImportTest {
 		}
 		assertFalse(catalog.seasons().contains("AJO"));
 		assertFalse(catalog.seasons().contains("AJOU"));
-		for (String season : List.of("JANUARY", "SUMMER", "SEPTEMBER")) {
+		for (String season : List.of("SUMMER", "SEPTEMBER")) {
 			var fields = ExamImport.suggest(temp.resolve("ALLEM " + season + " AJOU.pdf"), catalog, last);
 			assertEquals(season, fields.season());
 			assertEquals("AJOU", fields.subtype());
@@ -68,9 +69,9 @@ class ExamImportTest {
 
 	@Test
 	void normalizesSubjectAndOptionalPart() {
-		var expected = "CB_4LANG-CHINO_2024_JANUARY_AJOU_PART-A_VGERMAN_STATEMENT.pdf";
+		var expected = "CB_4LANG-CHINO_2024_SUMMER_AJOU_PART-A_VGERMAN_STATEMENT.pdf";
 		for (String part : List.of("part a", "PART_A", "Part _ A", "PART-A")) {
-			var fields = new ExamImport.Fields("CB", "4LANG CHINO", "2024", "JANUARY", "AJOU", part, "VGERMAN", "STATEMENT");
+			var fields = new ExamImport.Fields("CB", "4LANG CHINO", "2024", "SUMMER", "AJOU", part, "VGERMAN", "STATEMENT");
 			assertEquals(expected, fields.relativePath().getFileName().toString());
 			assertEquals("PART-A", fields.normalized().name());
 		}

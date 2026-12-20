@@ -20,10 +20,10 @@ class LanguageRenamerTest {
 	@Test
 	void filtersByMarkerAndOnlyChangesTheLanguage() throws IOException {
 		final Path folder = Files.createDirectories(root.resolve("custom/subfolder"));
-		final Path file = Files.writeString(folder.resolve("GEA_MATH_2024_JANUARY_REP_PART_A_VNONE_STATEMENT.PDF"), "exam");
-		Files.writeString(folder.resolve("GEA_MATH_2024_JANUARY_VNONE_DATA.zip"), "zip");
-		Files.writeString(folder.resolve("GEA_MATH_2024_JANUARY_VNONE_VFRENCH_STATEMENT.pdf"), "other");
-		Files.writeString(folder.resolve("GEA_MATH_2024_JANUARY_STATEMENT.pdf"), "legacy");
+		final Path file = Files.writeString(folder.resolve("GEA_MATH_2024_SUMMER_REP_PART_A_VNONE_STATEMENT.PDF"), "exam");
+		Files.writeString(folder.resolve("GEA_MATH_2024_SUMMER_VNONE_DATA.zip"), "zip");
+		Files.writeString(folder.resolve("GEA_MATH_2024_SUMMER_VNONE_VFRENCH_STATEMENT.pdf"), "other");
+		Files.writeString(folder.resolve("GEA_MATH_2024_SUMMER_STATEMENT.pdf"), "legacy");
 		final var renamer = new LanguageRenamer();
 		assertEquals(List.of(file), renamer.scan(root, new ExamImport.Catalog()));
 		for (String invalid : List.of("", "VNONE", "vnone", "None", "V../BAD")) {
@@ -31,7 +31,7 @@ class LanguageRenamerTest {
 		}
 		final Path hardLink = Files.createLink(root.resolve("original"), file);
 		renamer.rename(file, " venglish ");
-		assertTrue(Files.isSameFile(hardLink, folder.resolve("GEA_MATH_2024_JANUARY_REP_PART-A_VENGLISH_STATEMENT.PDF")));
+		assertTrue(Files.isSameFile(hardLink, folder.resolve("GEA_MATH_2024_SUMMER_REP_PART-A_VENGLISH_STATEMENT.PDF")));
 		assertFalse(Files.exists(file));
 		assertTrue(renamer.scan(root, new ExamImport.Catalog()).isEmpty());
 		assertFalse(Files.exists(root.resolve("sorted.list")));

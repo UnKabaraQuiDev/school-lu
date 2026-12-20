@@ -17,7 +17,6 @@ final class ReuseTable {
 			.thenComparing(Session::subject)
 			.thenComparing(Session::year)
 			.thenComparingInt((Session s) -> switch (s.season()) {
-			case "JANUARY" -> 1;
 			case "SUMMER", "ETE" -> 6;
 			case "SEPTEMBER", "SEPT" -> 9;
 			default -> 99;

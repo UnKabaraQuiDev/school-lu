@@ -15,14 +15,14 @@ import lu.kbra.school_lu.indexexercises.IndexExercisesMain;
 
 class ExamLanguageTest {
 	@Test
-	void sortsJanuaryBeforeSummerAndSeptember() {
-		var seasons = List.of("SEPTEMBER", "JANUARY", "SUMMER")
+	void sortsSummerBeforeSeptember() {
+		var seasons = List.of("SEPTEMBER", "SUMMER")
 				.stream()
 				.map(season -> ExamName.exercisePdf(Path.of("GEA_ALLEM_2024_" + season + "_VGERMAN_STATEMENT.pdf")).session())
 				.sorted(ExamName.Session.ORDER)
 				.map(ExamName.Session::season)
 				.toList();
-		assertEquals(List.of("JANUARY", "SUMMER", "SEPTEMBER"), seasons);
+		assertEquals(List.of("SUMMER", "SEPTEMBER"), seasons);
 	}
 
 	@Test

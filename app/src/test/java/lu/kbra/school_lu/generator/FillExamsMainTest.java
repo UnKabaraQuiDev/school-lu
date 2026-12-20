@@ -34,9 +34,9 @@ class FillExamsMainTest {
 		Files.writeString(root.resolve("exercise-image.template.html"), "{{IMG_ALT}} {{IMG_SRC}} {{DOCUMENT}}");
 		Files.writeString(exams.resolve("db.csv"), """
 				Section,Subject,Year,Season,Subtype,Name,Qualifier,Attachement,Source
-				CB,MATH-1,2024,JANUARY,REP,PART-A_VFRENCH-VGERMAN,DATA,exams/files.zip,
-				CB,MATH-1,2024,JANUARY,REP,PART-A_VFRENCH-VGERMAN,STATEMENT,"exams/a,b&c.pdf",
-				CB,MATH-1,2024,JANUARY,REP,PART-A_VFRENCH-VGERMAN,STATEMENT,exams/second.pdf,
+				CB,MATH-1,2024,SUMMER,REP,PART-A_VFRENCH-VGERMAN,DATA,exams/files.zip,
+				CB,MATH-1,2024,SUMMER,REP,PART-A_VFRENCH-VGERMAN,STATEMENT,"exams/a,b&c.pdf",
+				CB,MATH-1,2024,SUMMER,REP,PART-A_VFRENCH-VGERMAN,STATEMENT,exams/second.pdf,
 				CA,MATH,2024,SUMMER,NORMAL,VNONE,STATEMENT,exams/source.pdf,
 				CC,MATH,2024,SUMMER,NORMAL,VNONE,SOLUTION,exams/sibling.pdf,
 				CD,MATH,2025,SUMMER,NORMAL,VNONE,ORAL,exams/oral.pdf,
@@ -45,10 +45,10 @@ class FillExamsMainTest {
 				"""
 						Section,Subject,Year,Season,Subtype,Name,Qualifier,Source,Exercise Index,Alternative Index,Attachment,SourceExam
 						CA,MATH,2024,SUMMER,NORMAL,VNONE,STATEMENT,exams/source.pdf,1,,exams/a.webp,
-						CB,MATH-1,2024,JANUARY,REP,PART-A_VFRENCH-VGERMAN,SOLUTION,exams/key.pdf,10,2,exams/s2.webp,
-						CB,MATH-1,2024,JANUARY,REP,PART-A_VFRENCH-VGERMAN,STATEMENT,exams/q.pdf,10,,exams/q&1.webp,CA:MATH:2024:SUMMER:NORMAL:VNONE:STATEMENT
-						CB,MATH-1,2024,JANUARY,REP,PART-A_VFRENCH-VGERMAN,SOLUTION,exams/key.pdf,10,1,exams/s1.webp,
-						CB,MATH-1,2024,JANUARY,REP,PART-A_VFRENCH-VGERMAN,STATEMENT,exams/q.pdf,2,0,exams/q2.webp,
+						CB,MATH-1,2024,SUMMER,REP,PART-A_VFRENCH-VGERMAN,SOLUTION,exams/key.pdf,10,2,exams/s2.webp,
+						CB,MATH-1,2024,SUMMER,REP,PART-A_VFRENCH-VGERMAN,STATEMENT,exams/q.pdf,10,,exams/q&1.webp,CA:MATH:2024:SUMMER:NORMAL:VNONE:STATEMENT
+						CB,MATH-1,2024,SUMMER,REP,PART-A_VFRENCH-VGERMAN,SOLUTION,exams/key.pdf,10,1,exams/s1.webp,
+						CB,MATH-1,2024,SUMMER,REP,PART-A_VFRENCH-VGERMAN,STATEMENT,exams/q.pdf,2,0,exams/q2.webp,
 						CC,MATH,2024,SUMMER,NORMAL,VNONE,SOLUTION,exams/sibling.pdf,3,,exams/q.webp,CA:MATH:2024:SUMMER:NORMAL:VNONE:STATEMENT
 						""");
 	}
@@ -129,8 +129,8 @@ class FillExamsMainTest {
 		Files.writeString(exams.resolve("db.csv"), """
 				Section,Subject,Year,Season,Subtype,Name,Language,Qualifier,Attachement,Source,Date
 				CA,MATH,2024,SEPTEMBER,NORMAL,,VNONE,STATEMENT,exams/last.pdf,,2024-09-30
-				CA,MATH,2024,JANUARY,NORMAL,,VNONE,STATEMENT,exams/leap.pdf,,2024-02-29
-				CA,MATH,2021,JANUARY,NORMAL,,VNONE,STATEMENT,exams/first.pdf,,2021-02-01
+				CA,MATH,2024,SUMMER,NORMAL,,VNONE,STATEMENT,exams/leap.pdf,,2024-02-29
+				CA,MATH,2021,SUMMER,NORMAL,,VNONE,STATEMENT,exams/first.pdf,,2021-02-01
 				""");
 		FillExamsMain.generate(pages, data, Scope.CALENDAR);
 		for (String dir : new String[] { "calendar", "CA/calendar" }) {
@@ -203,6 +203,8 @@ class FillExamsMainTest {
 		assertTrue(row.contains("href=\"/data/exams/ajou-rep.pdf\""));
 		assertTrue(row.contains("class=\"exam-link\""));
 		assertTrue(row.contains("class=\"file-link\""));
+		assertTrue(row.contains("class=\"exam-link\" target=\"_blank\" rel=\"noopener\""));
+		assertTrue(row.contains("class=\"file-link\" target=\"_blank\" rel=\"noopener\""));
 		assertFalse(row.contains("aria-label=\"Missing\""));
 		assertTrue(Files.isRegularFile(root.resolve("CA/MATH/2024/SUMMER_AJOU_VFRENCH/index.html")));
 	}
@@ -242,16 +244,20 @@ class FillExamsMainTest {
 				CB_MATH-1.PART-A=STATEMENT,DATA
 				""");
 		Files.writeString(exams.resolve("db.csv"), """
-				CB,MATH-1,2024,JANUARY,REP,PART-A_VENGLISH,STATEMENT,exams/english.pdf,
+				CB,MATH-1,2024,SUMMER,REP,PART-A_VENGLISH,STATEMENT,exams/english.pdf,
 				""", java.nio.file.StandardOpenOption.APPEND);
 		FillExamsMain.generate(pages, data, Scope.FULL);
 		String cb = page("CB/all");
 		String row = coverageRow(cb, "PART-A", "STATEMENT");
-		assertTrue(row.contains("href=\"/exam-db/CB/MATH-1/2024/JANUARY_REP_PART-A_VENGLISH/\""));
-		assertTrue(row.contains("href=\"/exam-db/CB/MATH-1/2024/JANUARY_REP_PART-A_VFRENCH-VGERMAN/\""));
+		assertTrue(row.contains("href=\"/exam-db/CB/MATH-1/2024/SUMMER_REP_PART-A_VENGLISH/\""));
+		assertTrue(row.contains("href=\"/exam-db/CB/MATH-1/2024/SUMMER_REP_PART-A_VFRENCH-VGERMAN/\""));
 		assertTrue(row.contains("href=\"/data/exams/a,b&amp;c.pdf\""));
 		assertTrue(row.contains("href=\"/data/exams/english.pdf\""));
 		assertEquals(3, row.split("class=\"coverage-actions\"", -1).length - 1);
+		assertTrue(row.contains("🇬🇧"));
+		assertTrue(row.contains("🇫🇷"));
+		assertTrue(row.contains("🇩🇪"));
+		assertFalse(row.contains("✓"));
 		assertFalse(cb.contains("class=\"file-name\"></span>"));
 		assertTrue(coverageRow(cb, "PART-A", "DATA").contains("aria-label=\"Missing\""));
 	}
@@ -276,12 +282,12 @@ class FillExamsMainTest {
 		FillExamsMain.main(new String[] { "--pages-root", pages.toString() });
 		assertTrue(page("").indexOf("CA/") < page("").indexOf("CB/"));
 		assertTrue(page("CB").contains("MATH-1/"));
-		assertTrue(page("CB/MATH-1").contains("2024/JANUARY_REP_PART-A_VFRENCH-VGERMAN"));
-		assertTrue(page("CB/MATH-1/2024").contains("href=\"JANUARY_REP_PART-A_VFRENCH-VGERMAN/\""));
+		assertTrue(page("CB/MATH-1").contains("2024/SUMMER_REP_PART-A_VFRENCH-VGERMAN"));
+		assertTrue(page("CB/MATH-1/2024").contains("href=\"SUMMER_REP_PART-A_VFRENCH-VGERMAN/\""));
 		assertTrue(page("CD/MATH/2025").contains("href=\"SUMMER_NORMAL_VNONE/\""));
 		assertTrue(page("CD/MATH/2025/SUMMER_NORMAL_VNONE").contains("/data/exams/oral.pdf"));
 		String all = page("all");
-		assertTrue(all.contains("../CB/MATH-1/2024/JANUARY_REP_PART-A_VFRENCH-VGERMAN/"));
+		assertTrue(all.contains("../CB/MATH-1/2024/SUMMER_REP_PART-A_VFRENCH-VGERMAN/"));
 		assertTrue(all.contains("a,b&amp;c.pdf"));
 		assertTrue(all.indexOf("second.pdf") < all.indexOf("files.zip"));
 		assertTrue(all.contains("data-i18n=\"oral\""));
@@ -357,7 +363,7 @@ class FillExamsMainTest {
 	@Test
 	void groupsImagesAndShowsTheWholeReuseGroup() throws IOException {
 		FillExamsMain.generate(pages, data, Scope.EXAM);
-		String html = page("CB/MATH-1/2024/JANUARY_REP_PART-A_VFRENCH-VGERMAN");
+		String html = page("CB/MATH-1/2024/SUMMER_REP_PART-A_VFRENCH-VGERMAN");
 		assertTrue(html.contains("[2:2]"));
 		assertTrue(html.indexOf("[2:2]") < html.indexOf("[10:10]"));
 		assertTrue(html.contains("/data/exams/q&amp;1.webp"));

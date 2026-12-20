@@ -39,8 +39,8 @@ class ExamOcrTest {
 		for (final String date : List.of("23 mai 2019", "1er juin 2019", "2.7.19")) {
 			assertEquals("SUMMER", read("", date).season());
 		}
-		assertEquals("JANUARY", read("", "1-1-2024").season());
-		assertEquals("JANUARY", read("", "29 février 2024").season());
+		assertEquals("SUMMER", read("", "1-1-2024").season());
+		assertEquals("SUMMER", read("", "29 février 2024").season());
 		final var result = read("", "3/9/24", "CA");
 		assertEquals("SEPTEMBER", result.season());
 		final var changed = result.replace(ExamOcr.Field.SECTIONS, read("", "GCC", "1.1.23"));

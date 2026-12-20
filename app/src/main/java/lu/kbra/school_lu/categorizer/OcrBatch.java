@@ -79,7 +79,6 @@ final class OcrBatch {
 			};
 			final String named = ExamImport.namedSeason(words);
 			final String period = date.isEmpty() ? "9999" : date.substring(0, 5) + switch (named.isEmpty() ? scan.season() : named) {
-			case "JANUARY" -> "01";
 			case "SUMMER" -> "05";
 			case "SEPTEMBER" -> "09";
 			default -> date.substring(5, 7);

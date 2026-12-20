@@ -659,7 +659,7 @@ def classify_season(
     Rules:
 
         january / janvier / januar / jan / janv
-            -> JANUARY
+            -> SUMMER
 
         septembre / octobre / automne
             -> SEPT
@@ -691,7 +691,7 @@ def classify_season(
     )
 
     if JANUARY_PATTERN.search(value):
-        return "JANUARY", retry
+        return "SUMMER", retry
 
     if "ajournement" in value:
         return "AJO", retry

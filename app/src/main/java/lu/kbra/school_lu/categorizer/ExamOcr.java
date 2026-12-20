@@ -50,7 +50,7 @@ final class ExamOcr {
 			if (date.isEmpty())
 				return "";
 			return switch (LocalDate.parse(date).getMonthValue()) {
-			case 1, 2 -> "JANUARY";
+			case 1, 2 -> "SUMMER";
 			case 5, 6, 7 -> "SUMMER";
 			case 9 -> "SEPTEMBER";
 			default -> "";

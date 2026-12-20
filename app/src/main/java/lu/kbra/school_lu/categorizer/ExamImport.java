@@ -32,7 +32,7 @@ import lu.kbra.school_lu.common.ExamFiles;
 import lu.kbra.school_lu.common.ExamName;
 
 final class ExamImport {
-	static final List<String> SEASONS = List.of("JANUARY", "SUMMER", "SEPTEMBER", "ETE", "SEPT");
+	static final List<String> SEASONS = List.of("SUMMER", "SEPTEMBER", "ETE", "SEPT");
 	static final List<String> SUBTYPES = List.of("", "REP", "AJOU");
 	private static final List<String> LANGUAGES = List.of("VGERMAN", "VFRENCH", "VENGLISH", "VNONE");
 	private static final Pattern LANGUAGE = Pattern.compile(ExamName.LANGUAGE_CODES);
@@ -83,6 +83,8 @@ final class ExamImport {
 
 		Fields {
 			date = date.strip();
+			if (season.equalsIgnoreCase("JANUARY"))
+				season = "SUMMER";
 			subject = ExamName.normalizePart(subject);
 			name = ExamName.normalizePart(name);
 			language = languageInput(language);
@@ -241,7 +243,7 @@ final class ExamImport {
 
 	static String namedSeason(final String words) {
 		if (JANUARY.matcher(words).find())
-			return "JANUARY";
+			return "SUMMER";
 		if (words.matches(".* (SEPT|SEPTEMBER|SEPTEMBRE|OCTOBRE|AUTOMNE) .*"))
 			return "SEPTEMBER";
 		if (words.matches(".* (SUMMER|ETE|JUIN|JUILLET|MAI) .*"))

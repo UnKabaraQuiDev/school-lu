@@ -68,7 +68,7 @@ Loading a source scans the top 35% of the first page of each PDF in the backgrou
 
 OCR scans multiple PDFs at once. By default it uses the processor count reported by Java minus two, with a minimum of one worker and a maximum of 12. For example, 12 available CPUs give 10 workers. To choose a different count, use `mvn -Pcategorizer -Dcategorizer.ocr.workers=8 compile exec:java` or pass `-Dcategorizer.ocr.workers=8` before `-jar` when running Java. Each worker uses a single Tesseract thread.
 
-The year comes from the detected date. January and February map to `JANUARY`, May through July to `SUMMER`, and September to `SEPTEMBER`. When several dates appear, the categorizer prefers one matching the filename season. If they disagree, the filename season wins and the status bar flags the conflict. After scanning, the list follows exam year and session, with normal exams before `REP`, then `AJOU`, and dates ascending within each group. Undated files come last.
+The year comes from the detected date. January, February and May through July map to `SUMMER`, and September to `SEPTEMBER`. When several dates appear, the categorizer prefers one matching the filename season. If they disagree, the filename season wins and the status bar flags the conflict. After scanning, the list follows exam year and session, with normal exams before `REP`, then `AJOU`, and dates ascending within each group. Undated files come last.
 
 Blue outlines mark dates and orange outlines mark sections. Drag inside an outline to move it or drag its lower-right handle to resize it. To mark a missing field, choose **DATE** or **SECTIONS** below the preview and draw a box on any page. Click **Rerun OCR** to update that field. A failed match keeps the previous result. Check the suggested sections before copying, since each comma-separated code creates a destination.
 
@@ -141,13 +141,13 @@ CI_FRANC.DISSERTATION=STATEMENT
 CI_FRANC=ORAL
 ```
 
-Each available document has two links. The checkmark opens the exam page and the file icon opens the original PDF or archive. Language versions have separate link pairs. A cross means a required file is missing, and a blank cell means the season or document is optional there. `CORRECTION` is accepted as an alias for the existing solution file type. Optional types with at least one file still appear in the table.
+Each available document has two links. The language flag opens the exam page (🌐 for an unspecified language) and the file icon opens the original PDF or archive. Language versions have separate link pairs. A cross means a required file is missing, and a blank cell means the season or document is optional there. `CORRECTION` is accepted as an alias for the existing solution file type. Optional types with at least one file still appear in the table.
 
 Legacy unsectioned rules may use `.NORMAL`, `.REP` or `.AJOU` to override required types for a subtype. An empty list makes all files optional. The generator checks the subject and subtype first, then the default for that subtype, then the subject, then `DEFAULT`. By default, AJOU is optional. AJOU requirements are displayed on their own rows.
 
 Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator matches named rows against the optional name in the CSV and counts any indexed language for the same section, subject, year, season and subtype. STATEMENT files use the STATEMENT qualifier in the CSV. The File column places the optional name on the left and the document type on the right.
 
-Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. JANUARY appears only when that year has at least one January exam in the matrix. Each season has NORMAL and REP columns. AJOU uses separate rows, with standard AJOU documents placed under NORMAL and named REP/AJOU documents under REP. Other seasons are ignored. A configured subject with no indexed attachments still gets rows.
+Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. Each season has NORMAL and REP columns. AJOU uses separate rows, with standard AJOU documents placed under NORMAL and named REP/AJOU documents under REP. Other seasons are ignored. A configured subject with no indexed attachments still gets rows.
 
 ## Build profiles
 

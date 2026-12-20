@@ -33,14 +33,14 @@ class ValidateExamsMainTest {
 
 	@Test
 	void separatesSessionsAndPartsAndAcceptsMatchingMultilingualVersions() throws IOException {
-		String base = "CI_MATH-1_2024_JANUARY_REP_";
+		String base = "CI_MATH-1_2024_SUMMER_REP_";
 		Path pdf = Files.createFile(root.resolve(base + "PART-A_VFRENCH-VGERMAN_STATEMENT.pdf"));
 		Files.createFile(root.resolve(base + "PART-B_VENGLISH_STATEMENT.pdf"));
 		Files.createFile(root.resolve(base + "PART-A_VFRENCH-VGERMAN_DATA.zip"));
-		Files.createSymbolicLink(root.resolve("CB_MATH_2024_JANUARY_VFRENCH-VGERMAN_STATEMENT.pdf"), pdf);
+		Files.createSymbolicLink(root.resolve("CB_MATH_2024_SUMMER_VFRENCH-VGERMAN_STATEMENT.pdf"), pdf);
 		assertTrue(ValidateExamsMain.validate(root).isEmpty());
 		Files.createFile(root.resolve(base + "PART-A_VENGLISH_CORRIGE.pdf"));
-		Files.createFile(root.resolve("CI_MATH-1_2024_JANUARY_PART-A_VFRENCH-VGERMAN_DATA.zip"));
+		Files.createFile(root.resolve("CI_MATH-1_2024_SUMMER_PART-A_VFRENCH-VGERMAN_DATA.zip"));
 		assertEquals(2, ValidateExamsMain.validate(root).size());
 	}
 

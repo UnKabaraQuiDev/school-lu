@@ -21,7 +21,6 @@ import lu.kbra.school_lu.generator.PageHtml.Document;
 
 final class CoveragePages {
 	private enum Season {
-		JANUARY,
 		SUMMER,
 		SEPTEMBER
 	}
@@ -29,8 +28,7 @@ final class CoveragePages {
 	private record Slot(String year, Season season, String subtype) {
 		static Slot of(Session s) {
 			Season season = switch (s.season()) {
-			case "JANUARY" -> Season.JANUARY;
-			case "SUMMER", "ETE" -> Season.SUMMER;
+			case "SUMMER", "ETE", "JANUARY" -> Season.SUMMER;
 			case "SEPTEMBER", "SEPT" -> Season.SEPTEMBER;
 			default -> null;
 			};
@@ -146,8 +144,7 @@ final class CoveragePages {
 			Set<Season> values = new LinkedHashSet<>();
 			for (String token : pair[1].isBlank() ? new String[0] : pair[1].split(",", -1)) {
 				values.add(switch (token.strip()) {
-				case "JANUARY" -> Season.JANUARY;
-				case "SUMMER", "ETE" -> Season.SUMMER;
+				case "SUMMER", "ETE", "JANUARY" -> Season.SUMMER;
 				case "SEPTEMBER", "SEPT" -> Season.SEPTEMBER;
 				default -> throw new IllegalArgumentException("Invalid season in requirement: " + rule);
 				});
@@ -355,14 +352,17 @@ final class CoveragePages {
 							final Session exam = attachment.session;
 							final String detail = base + exam.year() + "/" + PageHtml.slug(exam) + "/";
 							final String label = escape(exam.language() + " " + row.type.name());
-							table.append("<span class=\"coverage-actions\"><a class=\"exam-link\" href=\"")
+							table.append(
+									"<span class=\"coverage-actions\"><a class=\"exam-link\" target=\"_blank\" rel=\"noopener\" href=\"")
 									.append(detail)
 									.append("\" aria-label=\"Exam page ")
 									.append(label)
 									.append("\" title=\"Exam page ")
 									.append(label)
-									.append("\">✓</a>")
-									.append("<a class=\"file-link\" href=\"/data/")
+									.append("\">")
+									.append(exam.language().equals("VNONE") ? "🌐" : PageHtml.languageFlags(exam.language()))
+									.append("</a>")
+									.append("<a class=\"file-link\" target=\"_blank\" rel=\"noopener\" href=\"/data/")
 									.append(escape(attachment.path))
 									.append("\" aria-label=\"View document ")
 									.append(label)
