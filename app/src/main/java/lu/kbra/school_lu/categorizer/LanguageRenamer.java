@@ -19,7 +19,7 @@ import lu.kbra.school_lu.common.ExamName;
 import lu.kbra.school_lu.common.FileUpdates;
 
 final class LanguageRenamer {
-	private static final Pattern UNKNOWN = Pattern.compile("(?i)(?<=_)VNONE(?=_(?:ENONCE|CORRIGE|ORAL|DATA)\\.pdf$|\\.pdf$)");
+	private static final Pattern UNKNOWN = Pattern.compile("(?i)(?<=_)VNONE(?=_(?:STATEMENT|ENONCE|CORRIGE|ORAL|DATA)\\.pdf$|\\.pdf$)");
 	private final Map<Path, Path> links = new HashMap<>();
 
 	List<Path> scan(final Path root, final ExamImport.Catalog catalog) throws IOException {

@@ -101,7 +101,7 @@ final class CoveragePages {
 		Set<Document> types = new LinkedHashSet<>();
 		for (String token : pair[1].isBlank() ? new String[0] : pair[1].split(",", -1)) {
 			types.add(switch (token.strip()) {
-			case "ENONCE", "STATEMENT" -> Document.STATEMENT;
+			case "STATEMENT" -> Document.STATEMENT;
 			case "CORRIGE", "SOLUTION" -> Document.SOLUTION;
 			case "ORAL" -> Document.ORAL;
 			case "DATA" -> Document.DATA;

@@ -34,7 +34,7 @@ final class ExamImport {
 	static final List<String> SUBTYPES = List.of("", "REP", "AJOU");
 	private static final List<String> LANGUAGES = List.of("VGERMAN", "VFRENCH", "VENGLISH", "VNONE");
 	private static final Pattern LANGUAGE = Pattern.compile(ExamName.LANGUAGE_CODES);
-	static final List<String> TYPES = List.of("ENONCE", "CORRIGE", "DATA", "ORAL");
+	static final List<String> TYPES = List.of("STATEMENT", "CORRIGE", "DATA", "ORAL");
 	private static final List<String> SECTIONS = List.of("CA",
 			"CB",
 			"CC",
@@ -55,8 +55,9 @@ final class ExamImport {
 			"GSI",
 			"GSN",
 			"GSO");
-	private static final Pattern NAME = Pattern
-			.compile("(.+?)_([0-9]{4})_([A-Z]+)(?:_(REP|AJOU))?(?:_(.+?))?_(DATA|CORRIGE|ENONCE|ORAL)\\.PDF", Pattern.CASE_INSENSITIVE);
+	private static final Pattern NAME = Pattern.compile(
+			"(.+?)_([0-9]{4})_([A-Z]+)(?:_(REP|AJOU))?(?:_(.+?))?_(DATA|CORRIGE|STATEMENT|ENONCE|ORAL)\\.PDF",
+			Pattern.CASE_INSENSITIVE);
 	private static final Pattern JANUARY = Pattern.compile(" (?:JAN|JANV|JANUARY|JANVIER|JANUAR) ");
 	private static final Pattern AJOU = Pattern.compile("AJO|AJOU|AJOURNEMENT");
 	private static final Pattern YEAR = Pattern.compile("(?<![0-9])(?:19|20)[0-9]{2}(?![0-9])");
@@ -292,7 +293,7 @@ final class ExamImport {
 					: last == null || AJOU.matcher(code(last.season)).matches() ? ""
 					: last.season;
 		}
-		final String type = ExamImport.TYPES.stream().filter(value -> words.contains(" " + value + " ")).findFirst().orElse("ENONCE");
+		final String type = ExamImport.TYPES.stream().filter(value -> words.contains(" " + value + " ")).findFirst().orElse("STATEMENT");
 		return new Fields(section,
 				subject,
 				year.isEmpty() && last != null ? last.year : year,

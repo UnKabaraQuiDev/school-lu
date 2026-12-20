@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-SUFFIX = re.compile(r"_(?P<kind>ENONCE|CORRIGE|DATA|ORAL)(?P<ext>\.(?:pdf|zip))?$", re.I)
+SUFFIX = re.compile(r"_(?P<kind>STATEMENT|ENONCE|CORRIGE|DATA|ORAL)(?P<ext>\.(?:pdf|zip))?$", re.I)
 SESSION = re.compile(r"([^_]+)_(.+?)(_\d{4}_[A-Z]+(?:_(?:REP|AJOU))?)(?:_(.+))?", re.I)
 LANGUAGE = re.compile(r"_(VD|VF|V[A-Z]{2,}(?:-V[A-Z]{2,})*|NONE)$", re.I)
 LEGACY = {"VD": "VGERMAN", "VF": "VFRENCH", "NONE": "VNONE"}
@@ -19,7 +19,7 @@ def normalize(path: Path) -> Path:
         prefix = path.parent.name.removesuffix("_ETE")
         name = f"{prefix}_SUMMER_{path.stem.upper()}_DATA{ext}"
     elif path.stem.endswith("_EXERCICES_RECUEIL_NATIONAL"):
-        name = f"{path.stem}_ENONCE{ext}"
+        name = f"{path.stem}_STATEMENT{ext}"
     match = SUFFIX.search(name)
     if not match:
         return path
@@ -40,7 +40,8 @@ def normalize(path: Path) -> Path:
             prefix += "_" + re.sub(r"[_\s]+", "-", part.strip())
         if path.parent.name.startswith(section + "_") and "_" in session[2]:
             path = path.parent.with_name(base) / path.name
-    return path.with_name(f"{prefix}_{language}{match[0]}")
+    kind = "STATEMENT" if match["kind"].upper() == "ENONCE" else match["kind"].upper()
+    return path.with_name(f"{prefix}_{language}_{kind}{ext}")
 
 
 def migrate(root: Path, apply: bool) -> None:

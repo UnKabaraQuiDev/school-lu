@@ -45,7 +45,7 @@ All applications accept `--help`. Paths are optional. From `app/`, `--exams-dir 
 | `crop` (default) | `SwingMain` | Open the graphical PDF crop editor to mark exercises and edit tags. | `--exams-dir PATH` |
 | `crop-headless` | `HeadlessMain` | Export exercise images from PDFs with an existing crop `index.csv`. | `--exams-dir PATH`, `--matcher GLOB`, `--workers N` |
 | `categorizer` | `CategorizerMain` | Preview and categorize PDFs, copy them into section folders, or rename `VNONE` files in place. | `--source PATH`, `--destination PATH` |
-| `extract-pdf-from-zips` | `ExtractPdfFromZipsMain` | Extract PDFs ending in `ENONCE.pdf`, `CORRIGE.pdf`, or `ORAL.pdf` beside each ZIP. Report differing existing files without overwriting them. | `--exams-dir PATH` |
+| `extract-pdf-from-zips` | `ExtractPdfFromZipsMain` | Extract PDFs ending in `STATEMENT.pdf`, `CORRIGE.pdf`, or `ORAL.pdf` beside each ZIP. Report differing existing files without overwriting them. | `--exams-dir PATH` |
 | `remove-duplicated-exams` | `RemoveDuplicatedExamsMain` | Create crop directories and link duplicate PDFs and crop folders. Defaults to a dry run. | `--exams-dir PATH`, `--apply` |
 | `validate-exams` | `ValidateExamsMain` | Report broken links and language mismatches between linked files or associated attachments and PDFs. Read-only. Exits with code 1 on errors. | `--exams-dir PATH` or `--repo-root PATH` |
 | `index-exams` | `IndexExamsMain` | Rebuild `exams/db.csv` from PDFs and ZIPs, including link sources. | `--repo-root PATH` |
@@ -72,7 +72,7 @@ Blue outlines mark dates and orange outlines mark sections. Drag inside an outli
 
 ### Record or correct an exam date
 
-The optional **Date** field accepts `YYYY-MM-DD`. OCR fills it for undated PDFs. The date follows the season and optional subtype, before the optional part and language, as in `GIN_MATH_2024_SUMMER_REP_2024-06-07_PART-A_VFRENCH_ENONCE.pdf`. Leave it blank to keep the older filename format.
+The optional **Date** field accepts `YYYY-MM-DD`. OCR fills it for undated PDFs. The date follows the season and optional subtype, before the optional part and language, as in `GIN_MATH_2024_SUMMER_REP_2024-06-07_PART-A_VFRENCH_STATEMENT.pdf`. Leave it blank to keep the older filename format.
 
 Choose **Rename dates** in the mode menu to review existing destination PDFs, starting with undated files. Compare the filename date with the OCR result in the status bar. Edit the date or rerun OCR on a date box, then use **Rename and next** (Ctrl+Enter) to apply it. **Next document** skips a file. Clearing an existing date removes it from the filename. The renamer moves the matching crop directory and updates links inside the destination. It refuses to overwrite an existing target. The destination’s `sorted.list` caches scans locally.
 
@@ -138,7 +138,7 @@ A check means the file is available, a cross means a required file is missing, a
 
 Use `.NORMAL`, `.REP` or `.AJOU` to override the required types for a subtype. An empty list makes all files optional. The generator checks the subject and subtype first, then the default for that subtype, then the subject, then `DEFAULT`. By default, AJOU is optional. In the example, DATA is required for normal CI_AMINF exams and optional for REP.
 
-Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator counts any indexed part or language for the same section, subject, year, season and subtype. ENONCE corresponds to STATEMENT in the CSV. A check links to the attachment or, for multiple versions, to the year listing.
+Run `mvn -Pfill-exam-coverage compile exec:java` to refresh just the coverage pages. The full build also regenerates them. The generator counts any indexed part or language for the same section, subject, year, season and subtype. STATEMENT corresponds to STATEMENT in the CSV. A check links to the attachment or, for multiple versions, to the year listing.
 
 Each matrix shows years with indexed exams in its scope, newest first. Every year includes SUMMER and SEPTEMBER. JANUARY appears only when that year has at least one January exam in the matrix. Each season has NORMAL and REP columns, plus AJOU only when present for that year and season. Other seasons are ignored. A configured subject with no indexed attachments still gets rows.
 

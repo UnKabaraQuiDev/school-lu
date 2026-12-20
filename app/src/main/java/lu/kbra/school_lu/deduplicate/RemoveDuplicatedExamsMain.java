@@ -26,8 +26,8 @@ import lu.kbra.school_lu.common.FileUpdates;
 import lu.kbra.school_lu.common.MaintenanceOptions;
 
 public final class RemoveDuplicatedExamsMain {
-	private static final Pattern LANGUAGE = Pattern.compile("_(" + ExamName.LANGUAGE_CODES + ")_(?:ENONCE|CORRIGE|ORAL|DATA)\\.pdf$",
-			Pattern.CASE_INSENSITIVE);
+	private static final Pattern LANGUAGE = Pattern
+			.compile("_(" + ExamName.LANGUAGE_CODES + ")_(?:STATEMENT|ENONCE|CORRIGE|ORAL|DATA)\\.pdf$", Pattern.CASE_INSENSITIVE);
 
 	private RemoveDuplicatedExamsMain() {
 	}

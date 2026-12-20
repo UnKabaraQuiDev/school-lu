@@ -23,7 +23,7 @@ class ExtractPdfFromZipsTest {
 		Path conflict = Files.writeString(subject.resolve("exam_VNONE_CORRIGE.pdf"), "existing");
 		Files.writeString(subject.resolve("exam_VNONE_ORAL.pdf"), "same oral");
 		try (var zip = new ZipOutputStream(Files.newOutputStream(subject.resolve("exam.zip")))) {
-			add(zip, "../../exam_ENONCE.pdf", "question");
+			add(zip, "../../exam_STATEMENT.pdf", "question");
 			add(zip, "sub/exam_CORRIGE.pdf", "different");
 			add(zip, "sub/exam_ORAL.pdf", "same oral");
 			add(zip, "exam_DATA.pdf", "not an eligible suffix");
@@ -31,11 +31,11 @@ class ExtractPdfFromZipsTest {
 		Files.writeString(subject.resolve("invalid.zip"), "invalid archive");
 
 		assertEquals(1, ExtractPdfFromZipsMain.run(exams));
-		assertEquals("question", Files.readString(subject.resolve("exam_VNONE_ENONCE.pdf")));
+		assertEquals("question", Files.readString(subject.resolve("exam_VNONE_STATEMENT.pdf")));
 		assertEquals("existing", Files.readString(conflict));
 		assertEquals("same oral", Files.readString(subject.resolve("exam_VNONE_ORAL.pdf")));
 		assertFalse(Files.exists(subject.resolve("exam_VNONE_DATA.pdf")));
-		assertFalse(Files.exists(temp.resolve("exam_VNONE_ENONCE.pdf")));
+		assertFalse(Files.exists(temp.resolve("exam_VNONE_STATEMENT.pdf")));
 		try (var files = Files.list(subject)) {
 			assertFalse(files.anyMatch(path -> path.getFileName().toString().startsWith(".exam-extract-")));
 		}

@@ -53,9 +53,9 @@ class RemoveDuplicatedExamsTest {
 	void repairsOnlyTheLanguageInBothRelativeTargets() throws IOException {
 		Path parents = Files.createDirectory(temp.resolve("CB"));
 		Path children = Files.createDirectory(temp.resolve("CC"));
-		Path target = Files.writeString(parents.resolve("CB_PHILO_2005_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"), "exam");
-		Path old = Path.of("../CB/CB_PHILO_2005_SUMMER_VFRENCH_ENONCE.pdf");
-		Path link = Files.createSymbolicLink(children.resolve("CC_PHILO_2005_SUMMER_VFRENCH-VGERMAN_ENONCE.pdf"), old);
+		Path target = Files.writeString(parents.resolve("CB_PHILO_2005_SUMMER_VFRENCH-VGERMAN_STATEMENT.pdf"), "exam");
+		Path old = Path.of("../CB/CB_PHILO_2005_SUMMER_VFRENCH_STATEMENT.pdf");
+		Path link = Files.createSymbolicLink(children.resolve("CC_PHILO_2005_SUMMER_VFRENCH-VGERMAN_STATEMENT.pdf"), old);
 		Path crop = Files.createSymbolicLink(ExamFiles.output(link), ExamFiles.output(old));
 
 		RemoveDuplicatedExamsMain.run(temp, false);
@@ -77,7 +77,7 @@ class RemoveDuplicatedExamsTest {
 		Path target = Files.writeString(temp.resolve("CA_LATIN_2005_SUMMER_VLATIN_CORRIGE.pdf"), "solution");
 		Path wrong = Files.createSymbolicLink(temp.resolve("CB_LATIN_2005_SUMMER_VGERMAN_CORRIGE.pdf"), old);
 		Path child = Files.createSymbolicLink(temp.resolve("CC_LATIN_2005_SUMMER_VLATIN_CORRIGE.pdf"), old);
-		Files.writeString(temp.resolve("CA_LATIN_2005_SUMMER_VGERMAN_ENONCE.pdf"), "statement");
+		Files.writeString(temp.resolve("CA_LATIN_2005_SUMMER_VGERMAN_STATEMENT.pdf"), "statement");
 
 		RemoveDuplicatedExamsMain.run(temp, true);
 		assertEquals(old, Files.readSymbolicLink(wrong));

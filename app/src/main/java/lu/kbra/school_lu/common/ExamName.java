@@ -18,12 +18,12 @@ public record ExamName(Session session, String qualifier, String date) {
 	private static final Pattern SESSION_PART = Pattern.compile(DATED_SESSION + "(?:_(?<part>.+))?", Pattern.CASE_INSENSITIVE);
 	public static final String LANGUAGE_CODES = "V[A-Z]{2,}(?:-V[A-Z]{2,})*";
 	private static final Pattern SUFFIX = Pattern
-			.compile("(?i)(?:_(VD|VF|NONE|" + LANGUAGE_CODES + "))?_(DATA|CORRIGE|ENONCE|ORAL)\\.(pdf|zip)$");
+			.compile("(?i)(?:_(VD|VF|NONE|" + LANGUAGE_CODES + "))?_(DATA|CORRIGE|STATEMENT|ENONCE|ORAL)\\.(pdf|zip)$");
 	private static final Pattern ATTACHMENT = Pattern.compile(
-			DATED_SESSION + "_(?<name>(?:.+_)?" + LANGUAGE_CODES + ")_(?<type>DATA|CORRIGE|ENONCE|ORAL)\\.(?:pdf|zip)",
+			DATED_SESSION + "_(?<name>(?:.+_)?" + LANGUAGE_CODES + ")_(?<type>DATA|CORRIGE|STATEMENT|ENONCE|ORAL)\\.(?:pdf|zip)",
 			Pattern.CASE_INSENSITIVE);
 	private static final Map<String, String> QUALIFIERS = Map
-			.of("ENONCE", "STATEMENT", "CORRIGE", "SOLUTION", "ORAL", "ORAL", "DATA", "DATA");
+			.of("STATEMENT", "STATEMENT", "ENONCE", "STATEMENT", "CORRIGE", "SOLUTION", "ORAL", "ORAL", "DATA", "DATA");
 
 	public record Session(String section, String subject, String year, String season, String subtype, String part) {
 		private static final Map<String, Integer> SEASONS = Map.of("JANUARY", 0, "SUMMER", 1, "ETE", 1, "SEPT", 2, "SEPTEMBER", 2);
@@ -91,7 +91,8 @@ public record ExamName(Session session, String qualifier, String date) {
 			prefix = session.group("section") + "_" + normalizePart(session.group("subject"))
 					+ prefix.substring(session.end("subject"), end) + (part == null ? "" : normalizePart(part));
 		}
-		return prefix + "_" + language + "_" + upper(suffix.group(2)) + "." + suffix.group(3);
+		final String type = "ENONCE".equalsIgnoreCase(suffix.group(2)) ? "STATEMENT" : upper(suffix.group(2));
+		return prefix + "_" + language + "_" + type + "." + suffix.group(3);
 	}
 
 	public static ExamName exercisePdf(final Path path) {

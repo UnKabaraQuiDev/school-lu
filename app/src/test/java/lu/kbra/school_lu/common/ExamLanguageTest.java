@@ -18,7 +18,7 @@ class ExamLanguageTest {
 	void sortsJanuaryBeforeSummerAndSeptember() {
 		var seasons = List.of("SEPTEMBER", "JANUARY", "SUMMER")
 				.stream()
-				.map(season -> ExamName.exercisePdf(Path.of("GEA_ALLEM_2024_" + season + "_VGERMAN_ENONCE.pdf")).session())
+				.map(season -> ExamName.exercisePdf(Path.of("GEA_ALLEM_2024_" + season + "_VGERMAN_STATEMENT.pdf")).session())
 				.sorted(ExamName.Session.ORDER)
 				.map(ExamName.Session::season)
 				.toList();
@@ -48,13 +48,13 @@ class ExamLanguageTest {
 	void indexesLanguagesSeparatelyAndPreservesTheOriginalPartOnLinks(@TempDir Path repo) throws IOException {
 		Path exams = Files.createDirectory(repo.resolve("exams"));
 		for (String language : List.of("VGERMAN", "VFRENCH", "VNONE")) {
-			Path pdf = Files.writeString(exams.resolve("GIN_MATH_2024_SUMMER_" + language + "_ENONCE.pdf"), "sample");
+			Path pdf = Files.writeString(exams.resolve("GIN_MATH_2024_SUMMER_" + language + "_STATEMENT.pdf"), "sample");
 			Files.createDirectory(ExamFiles.output(pdf));
 			Files.writeString(ExamFiles.index(pdf), "Index,Name,PosX,PosY,Width,Height,Tags\n1,Question 1,0,1,2,3,test\n");
 		}
-		Path alias = exams.resolve("GIG_MATH_2024_SUMMER_VFRENCH_ENONCE.pdf");
-		Files.createSymbolicLink(alias, Path.of("GIN_MATH_2024_SUMMER_VFRENCH_ENONCE.pdf"));
-		Files.createSymbolicLink(ExamFiles.output(alias), Path.of("GIN_MATH_2024_SUMMER_VFRENCH_ENONCE"));
+		Path alias = exams.resolve("GIG_MATH_2024_SUMMER_VFRENCH_STATEMENT.pdf");
+		Files.createSymbolicLink(alias, Path.of("GIN_MATH_2024_SUMMER_VFRENCH_STATEMENT.pdf"));
+		Files.createSymbolicLink(ExamFiles.output(alias), Path.of("GIN_MATH_2024_SUMMER_VFRENCH_STATEMENT"));
 		String[] args = { "--repo-root", repo.toString() };
 		IndexExamsMain.main(args);
 		IndexExercisesMain.main(args);

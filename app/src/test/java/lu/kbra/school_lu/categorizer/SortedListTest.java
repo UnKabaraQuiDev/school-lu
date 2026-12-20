@@ -24,7 +24,7 @@ class SortedListTest {
 		final Path output = this.temp.resolve("exams");
 		final var pdfs = List.of(first, second, third, other);
 		final var catalog = new ExamImport.Catalog();
-		final var fields = new ExamImport.Fields("GIN,GIG", "MATH", "2024", "SUMMER", "", "", "VGERMAN", "ENONCE");
+		final var fields = new ExamImport.Fields("GIN,GIG", "MATH", "2024", "SUMMER", "", "", "VGERMAN", "STATEMENT");
 		final var sorted = new SortedList(source, output, pdfs, catalog);
 		assertEquals(0, sorted.size());
 		ExamImport.copy(second, output, fields);
@@ -48,7 +48,7 @@ class SortedListTest {
 		final Path first = Files.writeString(source.resolve("original.pdf"), "same");
 		final Path output = this.temp.resolve("exams");
 		final var catalog = new ExamImport.Catalog();
-		final var fields = ExamImport.parse("GIN_MATH_2024_SUMMER_VGERMAN_ENONCE.pdf");
+		final var fields = ExamImport.parse("GIN_MATH_2024_SUMMER_VGERMAN_STATEMENT.pdf");
 		final var sorted = new SortedList(source, output, List.of(first), catalog);
 		ExamImport.copy(first, output, fields);
 		sorted.record(first, fields.relativePaths());
@@ -73,7 +73,7 @@ class SortedListTest {
 		final Path second = Files.writeString(Files.createDirectory(source.resolve("b")).resolve("été.pdf"), "b");
 		final Path output = this.temp.resolve("exams");
 		final var catalog = new ExamImport.Catalog();
-		final var fields = new ExamImport.Fields("GIN,GIG", "MATH", "2024", "SUMMER", "", "", "VGERMAN", "ENONCE");
+		final var fields = new ExamImport.Fields("GIN,GIG", "MATH", "2024", "SUMMER", "", "", "VGERMAN", "STATEMENT");
 		final var pdfs = List.of(first, second);
 		final var sorted = new SortedList(source, output, pdfs, catalog);
 		ExamImport.copy(first, output, fields);
@@ -100,9 +100,9 @@ class SortedListTest {
 		final Path output = this.temp.resolve("exams");
 		final var catalog = new ExamImport.Catalog();
 		final var sorted = new SortedList(source, output, List.of(pdf), catalog);
-		sorted.record(pdf, List.of(Path.of("CB/CB_CHINO_4LANG/CB_4LANG_CHINO_2024_SUMMER_PART_A_VNONE_ENONCE.pdf")));
+		sorted.record(pdf, List.of(Path.of("CB/CB_CHINO_4LANG/CB_4LANG_CHINO_2024_SUMMER_PART_A_VNONE_STATEMENT.pdf")));
 		final Path folder = Files.createDirectories(output.resolve("CB/CB_4LANG-CHINO"));
-		Files.copy(pdf, folder.resolve("CB_4LANG-CHINO_2024_SUMMER_PART-A_VNONE_ENONCE.pdf"));
+		Files.copy(pdf, folder.resolve("CB_4LANG-CHINO_2024_SUMMER_PART-A_VNONE_STATEMENT.pdf"));
 		assertTrue(new SortedList(source, output, List.of(pdf), catalog).contains(pdf));
 	}
 
@@ -112,7 +112,7 @@ class SortedListTest {
 		final Path pdf = Files.writeString(source.resolve("raw.pdf"), "same");
 		final Path other = Files.writeString(source.resolve("other.pdf"), "diff");
 		final Path output = Files.createDirectory(this.temp.resolve("exams"));
-		Files.writeString(output.resolve("GIN_MATH_2024_SUMMER_VGERMAN_ENONCE.pdf"), "same");
+		Files.writeString(output.resolve("GIN_MATH_2024_SUMMER_VGERMAN_STATEMENT.pdf"), "same");
 		final var catalog = new ExamImport.Catalog();
 		catalog.read(output);
 		final var sorted = new SortedList(source, output, List.of(pdf, other), catalog);

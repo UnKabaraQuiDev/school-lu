@@ -231,8 +231,8 @@ class FillExamsMainTest {
 	void generatesMergedCoverageWithOverridesAndScopedAjouColumns() throws IOException {
 		Files.writeString(root.resolve("requirements.properties"), """
 				# This subject also requires supporting files.
-				CB_MATH-1=DATA, ENONCE, SOLUTION
-				CB_OTHER=ORAL,ENONCE
+				CB_MATH-1=DATA, STATEMENT, SOLUTION
+				CB_OTHER=ORAL,STATEMENT
 				""");
 		Files.writeString(exams.resolve("db.csv"), """
 				CB,MATH-1,2024,SEPTEMBER,AJOU,VGERMAN,SOLUTION,exams/key.pdf,
@@ -241,7 +241,7 @@ class FillExamsMainTest {
 		FillExamsMain.generate(pages, data, Scope.COVERAGE);
 		String all = page("coverage");
 		assertTrue(all.contains(">STATEMENT</th>"));
-		assertFalse(all.contains(">ENONCE</th>"));
+		assertFalse(all.contains(">STATEMENT</th>"));
 		assertFalse(all.contains("<a href="));
 		assertTrue(all.contains("id=\"year-2024\" colspan=\"7\""));
 		assertTrue(all.contains("colspan=\"2\">JANUARY</th>"));
@@ -251,7 +251,7 @@ class FillExamsMainTest {
 		assertEquals(1, all.split(">AJOU</th>", -1).length - 1);
 		String cb = page("CB/all");
 		assertTrue(cb.contains(">STATEMENT</th>"));
-		assertFalse(cb.contains(">ENONCE</th>"));
+		assertFalse(cb.contains(">STATEMENT</th>"));
 		assertTrue(cb.contains("rowspan=\"5\"><a target=\"_blank\" rel=\"noopener\" href=\"/exam-db/CB/all/\">CB</a>"));
 		assertTrue(cb.contains("rowspan=\"3\"><a target=\"_blank\" rel=\"noopener\" href=\"/exam-db/CB/MATH-1/\">MATH-1</a>"));
 		assertTrue(cb.contains("rowspan=\"2\">OTHER</th>"));
@@ -274,7 +274,7 @@ class FillExamsMainTest {
 
 	@Test
 	void rejectsUnknownFileTypesInRequirements() throws IOException {
-		Files.writeString(root.resolve("requirements.properties"), "CI_FRANC=ENONCE,TYPO");
+		Files.writeString(root.resolve("requirements.properties"), "CI_FRANC=STATEMENT,TYPO");
 		assertThrows(IllegalArgumentException.class, () -> FillExamsMain.generate(pages, data, Scope.COVERAGE));
 		assertFalse(Files.exists(root.resolve("coverage/index.html")));
 	}

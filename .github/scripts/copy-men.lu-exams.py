@@ -87,7 +87,7 @@ FILENAME_PATTERN = re.compile(
     _
     (?P<language>V[A-Z]{2,}(?:-V[A-Z]{2,})*)
     _
-    (?P<type>DATA|CORRIGE|ENONCE|ORAL)
+    (?P<type>DATA|CORRIGE|STATEMENT|ENONCE|ORAL)
     \.(?P<extension>pdf|zip)
     $
     """,
@@ -527,7 +527,7 @@ def classify_language(
     "(2)" and TRAD are VFRENCH.
     """
 
-    explicit = re.search(r"(?:^|_)(VD|VF|NONE|V[A-Z]{2,}(?:-V[A-Z]{2,})*)(?:_(?:ENONCE|CORRIGE|DATA|ORAL))?$", stem.upper())
+    explicit = re.search(r"(?:^|_)(VD|VF|NONE|V[A-Z]{2,}(?:-V[A-Z]{2,})*)(?:_(?:STATEMENT|ENONCE|CORRIGE|DATA|ORAL))?$", stem.upper())
     if explicit:
         return {"VD": "VGERMAN", "VF": "VFRENCH", "NONE": "VNONE"}.get(explicit[1], explicit[1])
 
@@ -1049,8 +1049,8 @@ def resolve_seasons(
 
     only become:
 
-        ..._ETE_VNONE_ENONCE.pdf
-        ..._ETE_REP_VNONE_ENONCE.pdf
+        ..._ETE_VNONE_STATEMENT.pdf
+        ..._ETE_REP_VNONE_STATEMENT.pdf
 
     when they actually collide.
     """
@@ -1169,7 +1169,7 @@ def make_destination_name(
     if file["oral"]:
         result += "_ORAL"
     else:
-        result += "_ENONCE"
+        result += "_STATEMENT"
 
     return (
         f"{result}.{extension}"

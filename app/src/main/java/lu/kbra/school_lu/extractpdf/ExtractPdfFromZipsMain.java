@@ -17,7 +17,7 @@ import lu.kbra.school_lu.common.ExamName;
 import lu.kbra.school_lu.common.MaintenanceOptions;
 
 public final class ExtractPdfFromZipsMain {
-	private static final List<String> SUFFIXES = List.of("ENONCE.pdf", "CORRIGE.pdf", "ORAL.pdf");
+	private static final List<String> SUFFIXES = List.of("STATEMENT.pdf", "ENONCE.pdf", "CORRIGE.pdf", "ORAL.pdf");
 
 	private ExtractPdfFromZipsMain() {
 	}
