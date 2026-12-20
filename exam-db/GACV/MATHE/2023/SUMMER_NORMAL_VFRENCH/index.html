@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/svg+xml" href="/imgs/logo.svg">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="exam" data-suffix=" · GACV / MATHE / 2023 / SUMMER_NORMAL_VFRENCH">Exam · GACV / MATHE / 2023 / SUMMER_NORMAL_VFRENCH</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <script src="/js/css.js"></script>
+    <script src="/js/i18n.js" data-rel="../../../../"></script>
+    <script src="/js/api.js"></script>
+</head>
+<body>
+    <main class="page">
+        <nav class="crumbs">
+            <a href="/exam-db/" data-i18n="index.title">Sections</a>
+            / <a href="../../../">GACV</a>
+            / <a href="../../">MATHE</a>
+            / <a href="../">2023</a>
+            / <a href="./">SUMMER_NORMAL_VFRENCH</a>
+        </nav>
+        <h1 data-i18n="exam">Exam</h1>
+        <p class="text-gray-600"><time datetime="2023-05-17">2023-05-17</time></p>
+
+        <section
+            id="exam-links"
+            class="mb-8 rounded-xl bg-surface p-5 shadow-sm"
+        >
+            <h2 class="mb-4 text-xl font-bold">
+                <span data-i18n="exams.documents">
+                    Documents
+                </span>
+            </h2>
+
+            <div class="flex flex-wrap gap-3">
+                <a href="/data/exams/GACV/GACV_MATHE/GACV_MATHE_2023_SUMMER_VFRENCH_STATEMENT.pdf" target="_blank" rel="noopener" data-i18n="statement" class="document-link">Statement</a>
+
+            </div>
+        </section>
+
+        
+
+        
+
+        <!-- Exercises -->
+        <div
+            id="exercises"
+            class="space-y-12"
+        >
+            
+        </div>
+
+    </main>
+
+
+    <!-- Fullscreen viewer -->
+    <div
+        id="image-viewer"
+        class="fixed inset-0 z-50 hidden bg-black/95 "
+        role="dialog"
+        aria-modal="true"
+    >
+        <!-- Close -->
+        <button
+            id="viewer-close"
+            type="button"
+            class="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
+            aria-label="Close"
+            data-i18n-aria-label="common.close"
+        >
+            &times;
+        </button>
+
+        <!-- Previous exercise -->
+        <button
+            id="viewer-exercise-prev"
+            type="button"
+            class="absolute left-1/2 top-4 z-20 flex h-10 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
+            aria-label="Previous exercise"
+            data-i18n-aria-label="exercises.previous_exercise"
+        >
+            ↑
+        </button>
+
+        <!-- Next exercise -->
+        <button
+            id="viewer-exercise-next"
+            type="button"
+            class="absolute bottom-4 left-1/2 z-20 flex h-10 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
+            aria-label="Next exercise"
+            data-i18n-aria-label="exercises.next_exercise"
+        >
+            ↓
+        </button>
+
+        <!-- Previous image -->
+        <button
+            id="viewer-image-prev"
+            type="button"
+            class="absolute left-4 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-3xl text-white hover:bg-white/20"
+            aria-label="Previous image"
+            data-i18n-aria-label="exercises.previous_image"
+        >
+            ‹
+        </button>
+
+        <!-- Next image -->
+        <button
+            id="viewer-image-next"
+            type="button"
+            class="absolute right-4 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-3xl text-white hover:bg-white/20"
+            aria-label="Next image"
+            data-i18n-aria-label="exercises.next_image"
+        >
+            ›
+        </button>
+
+        <div
+            id="viewer-container"
+            class="absolute inset-0 flex items-center justify-center overflow-hidden select-none touch-none"        >
+            <img
+                id="viewer-image"
+                src=""
+                alt=""
+                class="max-h-none max-w-none select-none object-contain"
+                draggable="false"
+            >
+        </div>
+
+        <div
+            id="viewer-counter"
+            class="absolute bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-full bg-white/10 px-4 py-2 text-sm text-white"
+        ></div>
+    </div>
+
+    <script src="/js/exam.js"></script>
+</body>
+</html>

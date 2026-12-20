@@ -62,6 +62,9 @@
 .site-bar nav a[aria-current], .site-bar nav a:hover { color: var(--accent); }
 .preferences { @apply flex items-center gap-2 ml-auto; }
 .preferences select, .preferences button { @apply h-9 border border-gray-200 rounded-lg px-2 py-1; }
+.theme-icon { display:block; width:18px; height:18px; background:currentColor; mask-position:center; mask-repeat:no-repeat; mask-size:contain; }
+.theme-icon.moon { mask-image:url('/imgs/moon.svg'); }
+.theme-icon.sun { mask-image:url('/imgs/sun.svg'); }
 .dark .moon, html:not(.dark) .sun { display:none; }
 .page { @apply max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6; }
 .panel, .matrix, .month { @apply bg-surface border rounded-xl; }
@@ -85,7 +88,13 @@
 .matrix thead th { @apply bg-gray-100; }
 .matrix .section { left:0; min-width:var(--section); }
 .matrix .subject { left:var(--section); min-width:var(--subject); }
-.matrix .file { left:calc(var(--section) + var(--subject)); min-width:7rem; }
+.matrix .file { left:calc(var(--section) + var(--subject)); min-width:14rem; }
+.matrix .file-name { float:left; padding-left:.5rem; }
+.matrix .file-type { float:right; padding-right:.5rem; }
+.matrix .coverage-actions { display:inline-flex; gap:.2rem; margin:.1rem .2rem; }
+.matrix .coverage-actions a { display:inline-flex; align-items:center; justify-content:center; min-width:1.75rem; min-height:1.75rem; border:1px solid currentColor; border-radius:.25rem; }
+.matrix .coverage-actions a:hover { background:rgb(var(--surface)); }
+.matrix .coverage-actions a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 .matrix :is(.section,.subject,.file) { z-index:1; }
 .matrix tbody .section { vertical-align:top; }
 .matrix tbody .section a { position:sticky; top:6.5rem; }
