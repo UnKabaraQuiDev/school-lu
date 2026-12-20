@@ -1,0 +1,13 @@
+apiVersion: 1
+
+datasources:
+  - name: School LU Issues
+    uid: school-lu-issues
+    type: marcusolsson-json-datasource
+    access: proxy
+    url: http://app:8080/issues/grafana
+    editable: false
+    jsonData:
+      httpHeaderName1: X-Issue-Management-Key
+    secureJsonData:
+      httpHeaderValue1: $GRAFANA_ISSUE_KEY

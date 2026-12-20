@@ -19,6 +19,8 @@ public enum UserPermissionType {
 	EDIT_TAG,
 
 	MANAGE_EXERCISE,
-	EDIT_EXERCISE;
+	EDIT_EXERCISE,
+
+	MANAGE_ISSUE;
 
 }

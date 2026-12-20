@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import lu.kbra.school_lu.data.ExerciseStatus;
+import lu.kbra.school_lu.db.data.IssueData.Status;
 import lu.kbra.school_lu.db.table.ExamTable;
 import lu.kbra.school_lu.db.table.ExerciseTable;
 import lu.kbra.school_lu.db.table.IssueTable;
@@ -52,6 +53,11 @@ public class MetricsConfig {
 			Gauge.builder("school.sections", sections, SectionTable::count).register(registry);
 			Gauge.builder("school.tags", tags, TagTable::count).register(registry);
 			Gauge.builder("school.issues", issues, IssueTable::count).register(registry);
+			for (final Status status : Status.values()) {
+				Gauge.builder("school.issues.status", issues, table -> table.countByStatus(status))
+						.tag("status", status.name().toLowerCase(Locale.ROOT))
+						.register(registry);
+			}
 		};
 	}
 }

@@ -1,0 +1,398 @@
+{
+  "title": "School LU Issues",
+  "uid": "school-lu-issues",
+  "schemaVersion": 41,
+  "editable": true,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "custom",
+        "name": "issue_status",
+        "label": "Status",
+        "query": "ALL,SUBMITTED,RESOLVED,INVALID",
+        "current": {
+          "text": "SUBMITTED",
+          "value": "SUBMITTED"
+        },
+        "options": [
+          {
+            "text": "ALL",
+            "value": "ALL",
+            "selected": false
+          },
+          {
+            "text": "SUBMITTED",
+            "value": "SUBMITTED",
+            "selected": true
+          },
+          {
+            "text": "RESOLVED",
+            "value": "RESOLVED",
+            "selected": false
+          },
+          {
+            "text": "INVALID",
+            "value": "INVALID",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "School LU monitoring",
+      "type": "link",
+      "url": "/d/school-lu/school-lu"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Submitted",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "school_issues_status{status=\"submitted\"}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Resolved",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "school_issues_status{status=\"resolved\"}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Invalid",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "school_issues_status{status=\"invalid\"}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Issue reports",
+      "type": "table",
+      "description": "Choose a status to filter. Confirm an action to update the report; the table refreshes automatically.",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-issues"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 20
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-issues"
+          },
+          "refId": "A",
+          "method": "GET",
+          "urlPath": "/list",
+          "params": [
+            [
+              "status",
+              "$issue_status"
+            ]
+          ],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "ID",
+              "jsonPath": "$[*].id",
+              "type": "number",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Submitted",
+              "jsonPath": "$[*].submittedAt",
+              "type": "time",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Type",
+              "jsonPath": "$[*].kind",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Reference",
+              "jsonPath": "$[*].reference",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Message",
+              "jsonPath": "$[*].message",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Comment",
+              "jsonPath": "$[*].comment",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Status",
+              "jsonPath": "$[*].status",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Actions",
+              "jsonPath": "$[*].id",
+              "type": "number",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actions"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "actions"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 280
+              },
+              {
+                "id": "actions",
+                "value": [
+                  {
+                    "type": "fetch",
+                    "title": "Resolve",
+                    "confirmation": "Resolve issue #${__value.raw}?",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-issues/${__value.raw}/status",
+                      "body": "{\"status\":\"RESOLVED\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Invalidate",
+                    "confirmation": "Invalidate issue #${__value.raw}?",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-issues/${__value.raw}/status",
+                      "body": "{\"status\":\"INVALID\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Reopen",
+                    "confirmation": "Reopen issue #${__value.raw}?",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-issues/${__value.raw}/status",
+                      "body": "{\"status\":\"SUBMITTED\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Submitted"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 185
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "sortBy": [
+          {
+            "displayName": "ID",
+            "desc": true
+          }
+        ]
+      }
+    }
+  ]
+}
