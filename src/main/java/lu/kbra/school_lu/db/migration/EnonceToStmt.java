@@ -3,6 +3,7 @@ package lu.kbra.school_lu.db.migration;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,7 @@ import lu.kbra.school_lu.db.table.ExamAttachmentTable;
 public class EnonceToStmt implements DatabaseMigration {
 
 	@Lazy
+	@Autowired
 	private ExamAttachmentTable examAttachmentTable;
 
 	@Override
