@@ -47,7 +47,7 @@ All applications accept `--help`. Paths are optional. From `app/`, `--exams-dir 
 | `categorizer` | `CategorizerMain` | Preview and categorize PDFs, copy them into section folders, or rename `VNONE` files in place. | `--source PATH`, `--destination PATH` |
 | `extract-pdf-from-zips` | `ExtractPdfFromZipsMain` | Extract PDFs ending in `STATEMENT.pdf`, `CORRIGE.pdf`, or `ORAL.pdf` beside each ZIP. Report differing existing files without overwriting them. | `--exams-dir PATH` |
 | `remove-duplicated-exams` | `RemoveDuplicatedExamsMain` | Create crop directories and link duplicate PDFs and crop folders. Defaults to a dry run. | `--exams-dir PATH`, `--apply` |
-| `validate-exams` | `ValidateExamsMain` | Report broken links and language mismatches between linked files or associated attachments and PDFs. Read-only. Exits with code 1 on errors. | `--exams-dir PATH` or `--repo-root PATH` |
+| `validate-exams` | `ValidateExamsMain` | Report conflicting exam dates, broken links and language mismatches between linked files or associated attachments and PDFs. Read-only. Exits with code 1 on errors. | `--exams-dir PATH` or `--repo-root PATH` |
 | `index-exams` | `IndexExamsMain` | Rebuild `exams/db.csv` from PDFs and ZIPs, including link sources. | `--repo-root PATH` |
 | `index-exercises` | `IndexExercisesMain` | Rebuild `exams/exercises.csv` from exercise crop indexes. | `--repo-root PATH` |
 | `index-men.lu-exams` | `IndexMenLuExamsMain` | Read the MEN portal and write `men.lu/index.csv`. Requires network access. | `--repo-root PATH` |
@@ -62,6 +62,8 @@ Install Tesseract with English language data and make sure `tesseract` is on you
 mvn -Pcategorizer compile exec:java -Dexec.args="--source ../men.lu/downloads --destination ../exams"
 ```
 
+Use the search field above the document list to jump to a matching exam by filename or relative path. Separate search terms with spaces, press Enter to jump to the next match, and use Ctrl+F to focus the search field.
+
 Loading a source scans the top 35% of the first page of each PDF in the background. The categorizer saves dates, section codes and their locations in the source folder’s `sorted.list` alongside copy checkmarks. It reuses results while file size and modification time match. You can edit fields and copy files during the scan. OCR suggestions never copy files automatically.
 
 OCR scans multiple PDFs at once. By default it uses the processor count reported by Java minus two, with a minimum of one worker and a maximum of 12. For example, 12 available CPUs give 10 workers. To choose a different count, use `mvn -Pcategorizer -Dcategorizer.ocr.workers=8 compile exec:java` or pass `-Dcategorizer.ocr.workers=8` before `-jar` when running Java. Each worker uses a single Tesseract thread.
@@ -72,11 +74,13 @@ Blue outlines mark dates and orange outlines mark sections. Drag inside an outli
 
 ### Record or correct an exam date
 
-The optional **Date** field accepts `YYYY-MM-DD`. OCR fills it for undated PDFs. The date follows the season and optional subtype, before the optional part and language, as in `GIN_MATH_2024_SUMMER_REP_2024-06-07_PART-A_VFRENCH_STATEMENT.pdf`. Leave it blank to keep the older filename format.
+The optional **Date** field accepts `YYYY-MM-DD`. OCR suggests dates for undated PDFs. Copying saves the date in `exams/dates.csv`, whose columns are `Document` (path relative to `exams/`) and `Date`. Document and crop directory names omit the date.
 
-Choose **Rename dates** in the mode menu to review existing destination PDFs, starting with undated files. Compare the filename date with the OCR result in the status bar. Edit the date or rerun OCR on a date box, then use **Rename and next** (Ctrl+Enter) to apply it. **Next document** skips a file. Clearing an existing date removes it from the filename. The renamer moves the matching crop directory and updates links inside the destination. It refuses to overwrite an existing target. The destination’s `sorted.list` caches scans locally.
+Choose **Review dates** in the mode menu to review existing destination PDFs, starting with undated files. The Date field displays the stored or shared date, or stays empty when none is known. Compare it with the OCR result. Edit the date or rerun OCR on a date box, then use **Save date and next** (Ctrl+Enter) to update the CSV. **Next document** skips a file. Clearing a date removes that document's explicit record. The destination's `sorted.list` caches scans locally.
 
-In **Rename dates**, use **Apply to all** in the bottom bar to rename undated PDFs whose scans are complete. Each file uses its own date, including any manual correction. Blank or invalid dates, unfinished scans and already dated files stay in the list. The preview stays in place while the bottom bar shows progress. The list and preview refresh once when the run ends. **Stop** ends the run after any move already in progress. Existing targets are never overwritten. Click **Apply to all** again to process scans completed since the last click.
+In **Review dates**, **Apply to all** saves dates for PDFs with completed scans and no recorded or shared date. Blank or invalid dates, unfinished scans and already dated files stay in the list. **Stop** finishes the current save and ends the run. Files and crop directories retain their names.
+
+The indexer shares a unique date among statements, corrections and data attachments with the same section, subject, year, season, subtype, optional name and language. Oral exams share dates separately from written exams. If explicit dates disagree, the indexer keeps each recorded date and leaves missing dates blank. `validate-exams` reports the conflicting documents and dates.
 
 ## Generate the exam website
 
@@ -102,7 +106,7 @@ The generator reads `exams/db.csv` and `exams/exercises.csv` from the main check
 
 All generator profiles accept `--pages-root PATH` for the checkout containing `exam-db/` and `--repo-root PATH` for the checkout containing `exams/`. By default the generator looks for the main checkout at `pages/data/`, then in the parent of the Pages checkout. In `exams/db.csv`, `Name` holds the optional part (for example `PART-A`) and `Language` holds the full code (for example `VFRENCH-VGERMAN`). An unnamed exam has an empty `Name`. Page paths, source keys and `exercises.csv` keep the combined part, such as `PART-A_VFRENCH-VGERMAN`.
 
-After renaming files, rebuild both indexes with `mvn -Pindex-exams compile exec:java` and `mvn -Pindex-exercises compile exec:java` before generating pages locally. The `Date` column in `db.csv` is blank for undated files. Older indexes without this column still work. Dates appear in listings and exam headers. An exam template can position the date with `{{DATE}}`. The global and per-section calendars show a Monday-to-Sunday table for each month with dated exams. Each day lists its exams with links to the matching year listing. Attachments for the same exam and day share one entry. Undated exams remain in the listings.
+After renaming files, rebuild both indexes with `mvn -Pindex-exams compile exec:java` and `mvn -Pindex-exercises compile exec:java` before generating pages locally. The `Date` column in `db.csv` is populated from `dates.csv`, including shared dates where available. Older indexes without this column still work. Dates appear in listings and exam headers. An exam template can position the date with `{{DATE}}`. The global and per-section calendars show a Monday-to-Sunday table for each month with dated exams. Each day lists its exams with links to the matching year listing. Attachments for the same exam and day share one entry. Undated exams remain in the listings.
 
 From the Pages checkout with the main worktree at `data/`, run `bash .github/scripts/fill-exams.sh`. CI runs the equivalent command with tests enabled.
 

@@ -9,6 +9,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.KeyEventDispatcher;
 import java.awt.KeyboardFocusManager;
+import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
@@ -17,12 +18,17 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
@@ -39,6 +45,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
@@ -46,6 +53,7 @@ import javax.swing.WindowConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+import lu.kbra.school_lu.common.ExamDates;
 import lu.kbra.school_lu.common.ExamFiles;
 import lu.kbra.school_lu.common.ExamName;
 
@@ -55,7 +63,7 @@ final class CategorizerWindow extends JFrame {
 	private enum Mode {
 		CATEGORIZE("Categorize"),
 		LANGUAGE("Rename VNONE"),
-		DATE("Rename dates");
+		DATE("Review dates");
 
 		private final String label;
 
@@ -90,6 +98,7 @@ final class CategorizerWindow extends JFrame {
 	private final JButton load = new JButton("Load PDFs");
 	private final JLabel status = new JLabel("Select a source directory and load its PDFs.");
 	private final JList<Path> documents = new JList<>();
+	private final JTextField documentSearch = new JTextField();
 	private final DocumentUsage usage = new DocumentUsage(this::delete);
 	private final JCheckBox force = new JCheckBox("Force copy");
 	private ExamImport.Fields shownFields;
@@ -198,7 +207,9 @@ final class CategorizerWindow extends JFrame {
 				if (value instanceof final Path pdf && CategorizerWindow.this.batch != null) {
 					final var sorted = CategorizerWindow.this.batch.sorted;
 					final var scan = sorted == null ? null : sorted.result(pdf);
-					final String date = scan == null || scan.date().isEmpty() ? "" : scan.date() + "  ";
+					final String recorded = CategorizerWindow.this.catalog.date(pdf, "");
+					final String valueDate = recorded.isEmpty() && scan != null ? scan.date() : recorded;
+					final String date = valueDate.isEmpty() ? "" : valueDate + "  ";
 					this.setText(
 							(CategorizerWindow.this.batch.sorted != null && CategorizerWindow.this.batch.sorted.contains(pdf) ? "✓  " : "")
 									+ date + CategorizerWindow.this.batch.source.relativize(pdf));
@@ -209,8 +220,18 @@ final class CategorizerWindow extends JFrame {
 		});
 		this.documents.setToolTipText("");
 		final var sourceList = new JScrollPane(this.documents);
-		sourceList.setPreferredSize(new Dimension(275, 650));
-		final var center = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, sourceList, this.preview);
+		final var searchPanel = new JPanel(new BorderLayout(6, 0));
+		searchPanel.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
+		final var searchLabel = new JLabel("Search");
+		searchLabel.setLabelFor(this.documentSearch);
+		this.documentSearch.setToolTipText("Find an exam by filename or path. Enter jumps to the next match; Ctrl+F focuses search.");
+		searchPanel.add(searchLabel, BorderLayout.WEST);
+		searchPanel.add(this.documentSearch, BorderLayout.CENTER);
+		final var documentPanel = new JPanel(new BorderLayout());
+		documentPanel.setPreferredSize(new Dimension(275, 650));
+		documentPanel.add(searchPanel, BorderLayout.NORTH);
+		documentPanel.add(sourceList, BorderLayout.CENTER);
+		final var center = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, documentPanel, this.preview);
 		center.setResizeWeight(0);
 
 		final var fields = new JPanel(new GridBagLayout());
@@ -324,6 +345,35 @@ final class CategorizerWindow extends JFrame {
 		this.date.getDocument().addDocumentListener(directoryChanges);
 		this.sourcePath.getDocument().addDocumentListener(directoryChanges);
 		this.destinationPath.getDocument().addDocumentListener(directoryChanges);
+		this.documentSearch.getDocument().addDocumentListener(new DocumentListener() {
+			@Override
+			public void insertUpdate(final DocumentEvent event) {
+				searchDocuments(false);
+			}
+
+			@Override
+			public void removeUpdate(final DocumentEvent event) {
+				searchDocuments(false);
+			}
+
+			@Override
+			public void changedUpdate(final DocumentEvent event) {
+				searchDocuments(false);
+			}
+		});
+		this.documentSearch.addActionListener(event -> this.searchDocuments(true));
+		this.getRootPane()
+				.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+				.put(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK), "findExam");
+		this.getRootPane().getActionMap().put("findExam", new AbstractAction() {
+			@Override
+			public void actionPerformed(final ActionEvent event) {
+				if (documentSearch.isEnabled()) {
+					documentSearch.requestFocusInWindow();
+					documentSearch.selectAll();
+				}
+			}
+		});
 		this.documents.addListSelectionListener(event -> {
 			if (!this.selecting && !event.getValueIsAdjusting()) {
 				this.select(this.documents.getSelectedIndex());
@@ -429,14 +479,19 @@ final class CategorizerWindow extends JFrame {
 		}
 		this.current = -1;
 		this.batch = null;
+		this.documentSearch.setText("");
 		this.documents.setListData(new Path[0]);
 		this.preview.document(null, List.of());
 		this.usage.clear();
 		final boolean renaming = this.mode.getSelectedItem() != Mode.CATEGORIZE;
 		this.force.setSelected(false);
 		this.force.setVisible(!renaming);
-		this.targetLabel.setText(renaming ? "Rename to" : "Copy to");
-		this.copy.setText(renaming ? "Rename and next" : "Copy and next");
+		this.targetLabel.setText(this.mode.getSelectedItem() == Mode.DATE ? "Save to"
+				: renaming ? "Rename to"
+				: "Copy to");
+		this.copy.setText(this.mode.getSelectedItem() == Mode.DATE ? "Save date and next"
+				: renaming ? "Rename and next"
+				: "Copy and next");
 		this.copy.setToolTipText(this.copy.getText() + " (Ctrl+Enter)");
 		this.showStatus(renaming ? "Choose a destination to review existing PDFs." : "Select a source directory and load its PDFs.");
 		this.update();
@@ -477,6 +532,7 @@ final class CategorizerWindow extends JFrame {
 				}
 				final Path output = ExamFiles.directoryLocation(destination);
 				final var choices = new ExamImport.Catalog();
+				choices.loadDates(output, ExamDates.read(output));
 				if (renaming) {
 					final var renamer = new LanguageRenamer();
 					final var files = renamer.scan(output, choices, dates);
@@ -492,6 +548,8 @@ final class CategorizerWindow extends JFrame {
 				if (!root.equals(output) && Files.isDirectory(output)) {
 					choices.read(output);
 				}
+				if (Files.isRegularFile(root.resolve(ExamDates.FILE)))
+					choices.loadDates(root, ExamDates.read(root));
 				final boolean indexedSource = root.equals(output)
 						|| CategorizerWindow.this.repositoryExams != null && Files.isDirectory(CategorizerWindow.this.repositoryExams)
 								&& Files.isSameFile(root, CategorizerWindow.this.repositoryExams);
@@ -536,6 +594,7 @@ final class CategorizerWindow extends JFrame {
 					} else {
 						CategorizerWindow.this.setBusy(false, result.pdfs.size() + " PDFs found");
 						CategorizerWindow.this.select(0);
+						CategorizerWindow.this.searchDocuments(false);
 					}
 				} catch (final InterruptedException ex) {
 					Thread.currentThread().interrupt();
@@ -571,8 +630,7 @@ final class CategorizerWindow extends JFrame {
 		this.progress.setToolTipText(update.message());
 		if (this.batch.renamer != null) {
 			if (result != null) {
-				if (!result.date().isEmpty() && (update.field() == ExamOcr.Field.DATE || (!this.dateDrafts.containsKey(file)
-						&& ExamName.date(file.getFileName().toString()).isEmpty() && (!selected || this.date.getText().isBlank())))) {
+				if (!result.date().isEmpty() && update.field() == ExamOcr.Field.DATE) {
 					this.dateDrafts.put(file, result.date());
 					if (selected && this.dateRun == null)
 						this.date.setText(result.date());
@@ -630,9 +688,9 @@ final class CategorizerWindow extends JFrame {
 				values.name(),
 				values.language(),
 				values.type(),
-				field == ExamOcr.Field.DATE || (values.date().equals(base.date()) && ExamName.date(file.getFileName().toString()).isEmpty())
-						? suggested.date()
-						: values.date());
+				field == ExamOcr.Field.DATE || (values.date().equals(base.date())
+						&& this.catalog.date(file, ExamName.date(file.getFileName().toString())).isEmpty()) ? suggested.date()
+								: values.date());
 	}
 
 	private void sortDocuments() {
@@ -667,6 +725,29 @@ final class CategorizerWindow extends JFrame {
 		this.showStatus((this.current + 1) + " / " + this.batch.pdfs.size() + details + " • " + file.getFileName());
 	}
 
+	private void searchDocuments(final boolean nextMatch) {
+		final String query = this.documentSearch.getText().strip().toLowerCase(Locale.ROOT);
+		if (this.batch == null || this.busy || query.isEmpty())
+			return;
+		final List<String> terms = Arrays.asList(query.split("\\s+"));
+		final int size = this.batch.pdfs.size();
+		final int start = nextMatch ? this.current + 1 : 0;
+		for (int offset = 0; offset < size; offset++) {
+			final int index = (start + offset) % size;
+			final Path file = this.batch.pdfs.get(index);
+			final String path = this.batch.source.relativize(file).toString().toLowerCase(Locale.ROOT);
+			if (terms.stream().allMatch(path::contains)) {
+				if (index == this.current)
+					this.documentStatus(file, this.batch.sorted == null ? null : this.batch.sorted.result(file));
+				else
+					this.select(index);
+				this.documents.ensureIndexIsVisible(index);
+				return;
+			}
+		}
+		this.showStatus("No exams match " + this.documentSearch.getText().strip());
+	}
+
 	private void select(final int index) {
 		this.select(index, false);
 	}
@@ -680,9 +761,7 @@ final class CategorizerWindow extends JFrame {
 			this.drafts.put(this.batch.pdfs.get(this.current), this.fields());
 		}
 		if (this.current >= 0 && this.mode.getSelectedItem() == Mode.DATE) {
-			final Path prior = this.batch.pdfs.get(this.current);
-			if (!this.date.getText().isBlank() || this.batch.sorted.result(prior) != null)
-				this.dateDrafts.put(prior, this.date.getText());
+			this.rememberDateDraft(this.batch.pdfs.get(this.current));
 		}
 		this.current = index;
 		final Path file = this.batch.pdfs.get(index);
@@ -719,8 +798,8 @@ final class CategorizerWindow extends JFrame {
 			this.section.value(values.section());
 			this.subject.value(values.subject());
 			this.year.value(values.year());
-			final String suggested = scan != null && values.date().isEmpty() ? scan.date() : values.date();
-			this.date.setText(renaming ? this.dateDrafts.getOrDefault(file, suggested) : values.date());
+			this.date.setText(this.mode.getSelectedItem() == Mode.DATE ? this.dateDrafts.getOrDefault(file, this.batch.renamer.date(file))
+					: values.date());
 			this.season.value(values.season());
 			this.name.value(values.name());
 			this.subtype.setSelectedItem(values.subtype().isEmpty() ? "Normal" : values.subtype());
@@ -745,6 +824,8 @@ final class CategorizerWindow extends JFrame {
 		this.documentStatus(file, scan);
 		this.update();
 		SwingUtilities.invokeLater(() -> {
+			if (this.documentSearch.isFocusOwner())
+				return;
 			final JTextField editor = this.mode.getSelectedItem() == Mode.DATE ? this.date
 					: renaming ? this.language.editor()
 					: this.section.editor();
@@ -786,6 +867,7 @@ final class CategorizerWindow extends JFrame {
 			@Override
 			protected ExamImport.CopyResult doInBackground() throws IOException {
 				final var result = ExamImport.copy(file, output, values, overwrite);
+				CategorizerWindow.this.catalog.loadDates(output, ExamDates.read(output));
 				for (final Path target : targets) {
 					CategorizerWindow.this.catalog.index(output.resolve(target));
 				}
@@ -826,8 +908,19 @@ final class CategorizerWindow extends JFrame {
 	}
 
 	private Path renameTarget(final Path file) {
-		return this.mode.getSelectedItem() == Mode.DATE ? LanguageRenamer.dateTarget(file, this.date.getText().strip())
-				: LanguageRenamer.target(file, this.language.value());
+		if (this.mode.getSelectedItem() == Mode.DATE) {
+			ExamDates.validate(this.date.getText().strip());
+			return this.batch.destination.resolve(ExamDates.FILE);
+		}
+		return LanguageRenamer.target(file, this.language.value());
+	}
+
+	private void rememberDateDraft(final Path file) {
+		final String value = this.date.getText().strip();
+		if (value.equals(this.batch.renamer.date(file)))
+			this.dateDrafts.remove(file);
+		else
+			this.dateDrafts.put(file, value);
 	}
 
 	private void applyDates() {
@@ -837,24 +930,22 @@ final class CategorizerWindow extends JFrame {
 			this.applyAll.setEnabled(false);
 			return;
 		}
-		final Path selected = this.batch.pdfs.get(this.current);
-		if (!this.date.getText().isBlank() || this.batch.sorted.result(selected) != null)
-			this.dateDrafts.put(selected, this.date.getText());
-		final var changes = LanguageRenamer.readyDates(this.ocr.completed(this.batch.pdfs), this.batch.sorted, this.dateDrafts);
+		this.rememberDateDraft(this.batch.pdfs.get(this.current));
+		final var changes = this.batch.renamer.readyDates(this.ocr.completed(this.batch.pdfs), this.batch.sorted, this.dateDrafts);
 		if (changes.isEmpty()) {
 			this.showStatus("No scanned, undated PDFs with a valid date are ready.");
 			return;
 		}
 		this.dateRun = new DateRun(changes);
 		this.applyAll.setText("Stop");
-		this.setBusy(true, "Renaming " + changes.size() + " PDFs…");
+		this.setBusy(true, "Saving dates for " + changes.size() + " PDFs…");
 		this.dateRun.execute();
 	}
 
 	private final class DateRun extends SwingWorker<Void, String> {
 		private final Batch active = batch;
 		private final List<LanguageRenamer.DateChange> changes;
-		private final Map<Path, Path> moved = new HashMap<>();
+		private final Set<Path> saved = new HashSet<>();
 		private int failures;
 		private String lastError;
 		private volatile boolean stopped;
@@ -865,21 +956,17 @@ final class CategorizerWindow extends JFrame {
 
 		@Override
 		protected Void doInBackground() {
-			try {
-				for (final var change : changes) {
-					if (stopped)
-						break;
-					publish("Renaming " + (moved.size() + failures + 1) + " / " + changes.size() + " • " + change.file().getFileName());
-					try {
-						active.renamer.move(change.file(), change.target());
-						moved.put(change.file(), change.target());
-					} catch (final IOException ex) {
-						failures++;
-						lastError = change.file().getFileName() + " • " + ex.getMessage();
-					}
+			for (final var change : changes) {
+				if (stopped)
+					break;
+				publish("Saving " + (saved.size() + failures + 1) + " / " + changes.size() + " • " + change.file().getFileName());
+				try {
+					active.renamer.saveDate(change.file(), change.date());
+					saved.add(change.file());
+				} catch (final IOException ex) {
+					failures++;
+					lastError = change.file().getFileName() + " • " + ex.getMessage();
 				}
-			} finally {
-				active.sorted.renamed(moved);
 			}
 			return null;
 		}
@@ -897,14 +984,13 @@ final class CategorizerWindow extends JFrame {
 				this.get();
 			} catch (final InterruptedException ex) {
 				Thread.currentThread().interrupt();
-				message = "Rename interrupted";
+				message = "Date save interrupted";
 			} catch (final ExecutionException ex) {
-				message = "Rename interrupted • " + ex.getCause().getMessage();
+				message = "Date save interrupted • " + ex.getCause().getMessage();
 			}
 			final Path selected = active.pdfs.get(current);
-			moved.forEach(active.catalog::renamed);
-			dateDrafts.keySet().removeAll(moved.keySet());
-			active.pdfs.removeIf(moved::containsKey);
+			dateDrafts.keySet().removeAll(saved);
+			active.pdfs.removeIf(saved::contains);
 			dateRun = null;
 			applyAll.setText("Apply to all");
 			current = -1;
@@ -917,20 +1003,23 @@ final class CategorizerWindow extends JFrame {
 				select(Math.max(0, active.pdfs.indexOf(selected)));
 			}
 			setBusy(false,
-					message + " • " + moved.size() + " renamed" + (failures == 0 ? "" : " • " + failures + " failed • " + lastError));
+					message + " • " + saved.size() + " dates saved" + (failures == 0 ? "" : " • " + failures + " failed • " + lastError));
 		}
 	}
 
 	private void renameAndNext(final int index, final Path file) {
 		final Path target = this.renameTarget(file);
 		final Batch active = this.batch;
-		this.setBusy(true, "Renaming " + file.getFileName() + "…");
+		final boolean savingDate = this.mode.getSelectedItem() == Mode.DATE;
+		final String selectedDate = this.date.getText().strip();
+		this.setBusy(true, (savingDate ? "Saving date for " : "Renaming ") + file.getFileName() + "…");
 		new SwingWorker<Void, Void>() {
 			@Override
 			protected Void doInBackground() throws IOException {
-				active.renamer.move(file, target);
-				if (active.sorted != null)
-					active.sorted.renamed(file, target);
+				if (savingDate)
+					active.renamer.saveDate(file, selectedDate);
+				else
+					active.renamer.move(file, target);
 				return null;
 			}
 
@@ -938,7 +1027,8 @@ final class CategorizerWindow extends JFrame {
 			protected void done() {
 				try {
 					this.get();
-					active.catalog.renamed(file, target);
+					if (!savingDate)
+						active.catalog.renamed(file, target);
 					dateDrafts.remove(file);
 					active.pdfs.remove(index);
 					CategorizerWindow.this.current = -1;
@@ -947,7 +1037,8 @@ final class CategorizerWindow extends JFrame {
 						CategorizerWindow.this.preview.document(null, List.of());
 						CategorizerWindow.this.usage.clear();
 					}
-					CategorizerWindow.this.setBusy(false, "Renamed to " + target.getFileName() + " • " + active.pdfs.size() + " remaining");
+					CategorizerWindow.this.setBusy(false,
+							(savingDate ? "Date saved" : "Renamed to " + target.getFileName()) + " • " + active.pdfs.size() + " remaining");
 					if (!active.pdfs.isEmpty()) {
 						CategorizerWindow.this.select(Math.min(index, active.pdfs.size() - 1));
 					}
@@ -955,7 +1046,8 @@ final class CategorizerWindow extends JFrame {
 					Thread.currentThread().interrupt();
 					CategorizerWindow.this.setBusy(false, "Rename interrupted.");
 				} catch (final ExecutionException ex) {
-					CategorizerWindow.this.setBusy(false, "Could not rename: " + ex.getCause().getMessage());
+					CategorizerWindow.this.setBusy(false,
+							(savingDate ? "Could not save date: " : "Could not rename: ") + ex.getCause().getMessage());
 				}
 			}
 		}.execute();
@@ -1028,6 +1120,7 @@ final class CategorizerWindow extends JFrame {
 		this.chooseSource.setEnabled(!this.busy && !renaming);
 		this.chooseDestination.setEnabled(!this.busy);
 		this.documents.setEnabled(!this.busy);
+		this.documentSearch.setEnabled(!this.busy && this.batch != null && !this.batch.pdfs.isEmpty());
 		this.load.setEnabled(!this.busy && (renaming || !this.sourcePath.getText().isBlank()) && !this.destinationPath.getText().isBlank());
 		this.previous.setEnabled(!this.busy && this.current > 0);
 		this.next.setEnabled(!this.busy && selected && this.current + 1 < this.batch.pdfs.size());

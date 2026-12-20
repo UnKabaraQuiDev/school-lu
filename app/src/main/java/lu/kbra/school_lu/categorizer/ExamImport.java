@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
+import lu.kbra.school_lu.common.ExamDates;
 import lu.kbra.school_lu.common.ExamFiles;
 import lu.kbra.school_lu.common.ExamName;
 
@@ -86,6 +88,10 @@ final class ExamImport {
 			language = languageInput(language);
 		}
 
+		Fields withDate(final String value) {
+			return new Fields(section, subject, year, season, subtype, name, language, type, value);
+		}
+
 		Fields normalized() {
 			return new Fields(String.join(",", ExamImport.sectionCodes(this.section)),
 					ExamImport.code(this.subject),
@@ -143,7 +149,8 @@ final class ExamImport {
 					+ ExamImport.suffix(optionalName) + "_" + languageCode + "_" + typeCode + ".pdf";
 			if (!ExamName.date(filename).isEmpty())
 				throw new IllegalArgumentException("Use the date field for an exam date.");
-			return Path.of(sectionCode, prefix, ExamName.withDate(filename, this.date));
+			ExamDates.validate(this.date);
+			return Path.of(sectionCode, prefix, filename);
 		}
 	}
 
@@ -251,7 +258,7 @@ final class ExamImport {
 	static Fields suggest(final Path source, final Catalog catalog, final Fields last) {
 		final Fields parsed = ExamImport.parse(source.getFileName().toString());
 		if (parsed != null) {
-			return parsed;
+			return parsed.withDate(catalog.date(source, parsed.date()));
 		}
 		final String filename = source.getFileName().toString();
 		final String words = words(filename);
@@ -335,6 +342,7 @@ final class ExamImport {
 
 	static final class Catalog {
 		private final Map<Path, Indexed> files = new ConcurrentHashMap<>();
+		private final Map<Path, ExamDates> metadata = new ConcurrentHashMap<>();
 		private final Set<String> sections = new TreeSet<>(ExamImport.SECTIONS);
 		private final Map<String, Set<String>> subjects = new TreeMap<>();
 		private final Set<String> years = new TreeSet<>(Comparator.reverseOrder());
@@ -347,7 +355,23 @@ final class ExamImport {
 			IntStream.rangeClosed(current - 25, current + 1).mapToObj(Integer::toString).forEach(this.years::add);
 		}
 
+		void loadDates(final Path root, final ExamDates dates) {
+			this.metadata.put(root.toAbsolutePath().normalize(), dates);
+		}
+
+		String date(final Path pdf, final String fallback) {
+			final Path path = pdf.toAbsolutePath().normalize();
+			return this.metadata.entrySet()
+					.stream()
+					.filter(entry -> path.startsWith(entry.getKey()))
+					.max(Comparator.comparingInt(entry -> entry.getKey().getNameCount()))
+					.map(entry -> entry.getValue().date(path))
+					.filter(value -> !value.isEmpty())
+					.orElse(fallback);
+		}
+
 		void read(final Path root) throws IOException {
+			this.loadDates(root, ExamDates.read(root));
 			for (final Path pdf : ExamFiles.pdfs(root)) {
 				final Fields fields = ExamImport.parse(pdf.getFileName().toString());
 				if (fields != null) {
@@ -360,7 +384,7 @@ final class ExamImport {
 		void index(final Path pdf) throws IOException {
 			final Fields fields = ExamImport.parse(pdf.getFileName().toString());
 			if (fields != null) {
-				this.files.put(pdf, new Indexed(fields, Files.size(pdf)));
+				this.files.put(pdf, new Indexed(fields.withDate(this.date(pdf, fields.date())), Files.size(pdf)));
 			}
 		}
 
@@ -413,7 +437,7 @@ final class ExamImport {
 			final Indexed old = this.files.remove(source);
 			final Fields fields = parse(target.getFileName().toString());
 			if (old != null && fields != null) {
-				this.files.put(target, new Indexed(fields, old.size));
+				this.files.put(target, new Indexed(fields.withDate(this.date(target, fields.date())), old.size));
 				this.add(fields);
 			}
 		}
@@ -424,6 +448,10 @@ final class ExamImport {
 			}
 			Files.delete(target);
 			this.files.remove(target);
+			for (final var entry : this.metadata.entrySet()) {
+				if (target.toAbsolutePath().normalize().startsWith(entry.getKey()))
+					entry.getValue().set(target, "");
+			}
 		}
 
 		void add(final Fields fields) {
@@ -527,6 +555,12 @@ final class ExamImport {
 			} catch (final FileAlreadyExistsException ex) {
 				ExamImport.checkExisting(source, target);
 			}
+		}
+		if (!fields.date().isEmpty()) {
+			final Map<Path, String> changes = new LinkedHashMap<>();
+			for (final Path relative : fields.relativePaths())
+				changes.put(root.resolve(relative), fields.date());
+			ExamDates.read(root).setAll(changes);
 		}
 		return result;
 	}

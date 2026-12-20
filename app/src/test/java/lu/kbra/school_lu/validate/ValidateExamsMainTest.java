@@ -55,4 +55,22 @@ class ValidateExamsMainTest {
 		Files.createFile(root.resolve(base + "VENGLISH_STATEMENT.pdf"));
 		assertEquals(1, ValidateExamsMain.validate(root).size());
 	}
+
+	@Test
+	void logsConflictingWrittenDatesButAllowsDifferentLanguagesAndOralDates(@TempDir Path root) throws IOException {
+		final Path statement = Files.createFile(root.resolve("CA_MATH_2024_SUMMER_VFRENCH_STATEMENT.pdf"));
+		final Path correction = Files.createFile(root.resolve("CA_MATH_2024_SUMMER_VFRENCH_CORRIGE.pdf"));
+		final Path oral = Files.createFile(root.resolve("CA_MATH_2024_SUMMER_VFRENCH_ORAL.pdf"));
+		final Path german = Files.createFile(root.resolve("CA_MATH_2024_SUMMER_VGERMAN_STATEMENT.pdf"));
+		final var dates = lu.kbra.school_lu.common.ExamDates.read(root);
+		dates.set(statement, "2024-06-07");
+		dates.set(oral, "2024-06-12");
+		dates.set(german, "2024-09-19");
+		assertTrue(ValidateExamsMain.validate(root).isEmpty());
+		dates.set(correction, "2024-06-08");
+		final var errors = ValidateExamsMain.validate(root);
+		assertEquals(1, errors.size());
+		assertTrue(errors.get(0).startsWith("Conflicting exam dates:"));
+	}
+
 }

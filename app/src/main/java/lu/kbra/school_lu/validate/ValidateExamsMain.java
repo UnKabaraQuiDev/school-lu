@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import lu.kbra.school_lu.common.ExamDates;
 import lu.kbra.school_lu.common.ExamName;
 import lu.kbra.school_lu.common.MaintenanceOptions;
 import lu.kbra.school_lu.common.Repository;
@@ -59,13 +60,15 @@ public final class ValidateExamsMain {
 
 	static List<String> validate(Path exams) throws IOException {
 		final Path root = exams.toAbsolutePath().normalize();
-		final List<String> errors = new ArrayList<>();
+		final List<String> errors = new ArrayList<>(ExamDates.read(root).conflicts());
 		final Map<List<String>, List<Entry>> sessions = new LinkedHashMap<>();
 		try (var paths = Files.walk(root)) {
 			for (Path path : paths.filter(ValidateExamsMain::isExam).sorted().toList()) {
 				final Entry file = Entry.read(path);
 				if (file == null) {
 					errors.add("Invalid exam filename or missing language: " + root.relativize(path));
+				} else if (!file.exam.date().isEmpty()) {
+					errors.add("Date in exam filename: " + root.relativize(path));
 				}
 				if (Files.isSymbolicLink(path)) {
 					try {

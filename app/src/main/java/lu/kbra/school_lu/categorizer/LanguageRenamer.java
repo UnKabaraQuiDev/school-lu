@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import lu.kbra.school_lu.common.ExamDates;
 import lu.kbra.school_lu.common.ExamFiles;
 import lu.kbra.school_lu.common.ExamName;
 import lu.kbra.school_lu.common.FileUpdates;
@@ -21,6 +22,7 @@ import lu.kbra.school_lu.common.FileUpdates;
 final class LanguageRenamer {
 	private static final Pattern UNKNOWN = Pattern.compile("(?i)(?<=_)VNONE(?=_(?:STATEMENT|ENONCE|CORRIGE|ORAL|DATA)\\.pdf$|\\.pdf$)");
 	private final Map<Path, Path> links = new HashMap<>();
+	private ExamDates dates;
 
 	List<Path> scan(final Path root, final ExamImport.Catalog catalog) throws IOException {
 		return scan(root, catalog, false);
@@ -29,6 +31,8 @@ final class LanguageRenamer {
 	List<Path> scan(final Path root, final ExamImport.Catalog catalog, final boolean dates) throws IOException {
 		final var pending = new ArrayList<Path>();
 		this.links.clear();
+		this.dates = ExamDates.read(root);
+		catalog.loadDates(root, this.dates);
 		// Do not descend into linked directories. A linked PDF itself can be renamed.
 		try (var paths = Files.walk(root)) {
 			for (final var it = paths.iterator(); it.hasNext();) {
@@ -52,7 +56,7 @@ final class LanguageRenamer {
 		}
 		pending.sort(Comparator.comparing(Path::toString, String.CASE_INSENSITIVE_ORDER));
 		if (dates)
-			pending.sort(Comparator.comparing(path -> !ExamName.date(path.getFileName().toString()).isEmpty()));
+			pending.sort(Comparator.comparing(path -> !this.dates.date(path).isEmpty()));
 		return pending;
 	}
 
@@ -76,33 +80,35 @@ final class LanguageRenamer {
 		move(pdf, target(pdf, language));
 	}
 
-	record DateChange(Path file, Path target) {
+	String date(final Path file) {
+		return this.dates.date(file);
 	}
 
-	// Freeze the set at click time. Scans that finish during a run belong to the next review.
-	static List<DateChange> readyDates(final List<Path> files, final SortedList cache, final Map<Path, String> drafts) {
+	void saveDate(final Path file, final String date) throws IOException {
+		this.dates.set(file, date);
+	}
+
+	record DateChange(Path file, String date) {
+	}
+
+	// Freeze completed scans at click time. Scans that finish during a run belong to the next review.
+	List<DateChange> readyDates(final List<Path> files, final SortedList cache, final Map<Path, String> drafts) {
 		final var changes = new ArrayList<DateChange>();
 		for (final Path file : files) {
 			final var scan = cache.result(file);
-			if (scan == null || !ExamName.date(file.getFileName().toString()).isEmpty())
+			if (scan == null || !this.dates.date(file).isEmpty())
 				continue;
 			final String date = drafts.getOrDefault(file, scan.date()).strip();
 			if (date.isEmpty())
 				continue;
 			try {
-				changes.add(new DateChange(file, dateTarget(file, date)));
+				ExamDates.validate(date);
+				changes.add(new DateChange(file, date));
 			} catch (final IllegalArgumentException ignored) {
 				// Leave incomplete edits in the review list.
 			}
 		}
 		return List.copyOf(changes);
-	}
-
-	static Path dateTarget(final Path pdf, final String date) {
-		final Path target = pdf.resolveSibling(ExamName.withDate(pdf.getFileName().toString(), date));
-		if (pdf.equals(target))
-			throw new IllegalArgumentException("Enter a different date or skip to the next document.");
-		return target;
 	}
 
 	void move(final Path pdf, final Path target) throws IOException {
@@ -141,6 +147,7 @@ final class LanguageRenamer {
 				replaceLink(link.getKey(), this.links.get(link.getKey()), link.getValue());
 				changed.add(link.getKey());
 			}
+			this.dates.renamed(pdf, target);
 		} catch (final IOException failure) {
 			for (final Path link : changed) {
 				try {
