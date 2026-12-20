@@ -34,7 +34,7 @@
                     <a href="/exam-db/" data-i18n="nav.exams">Exams</a>
                     <a href="/exam-db/coverage/" data-i18n="coverage">Coverage</a>
                     <a href="/exam-db/calendar/" data-i18n="calendar">Calendar</a>
-                    <a href="/learn.html" data-i18n="learn.title">Practice</a>
+                    <a href="/learn/" data-i18n="learn.title">Practice</a>
                     <a href="/history.html" data-i18n="history.title">History</a>
                     <a class="report-link" target="_blank" rel="noopener" data-i18n="report.title">Report an issue</a>
                 </nav>
