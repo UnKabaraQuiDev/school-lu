@@ -63,5 +63,7 @@ jobs:
             test "$RUNNING_IMAGE" = "$EXPECTED_IMAGE"
             echo "Started revision $APP_GIT_REVISION ($RUNNING_IMAGE)"
 
-            docker compose up -d --no-deps prometheus grafana
+            docker compose up -d --no-deps node-exporter
+            docker compose up -d --no-deps --force-recreate prometheus
+            docker compose up -d --no-deps grafana
             docker image prune -f
