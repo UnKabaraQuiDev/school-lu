@@ -19,7 +19,13 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
   "id": 1,
-  "links": [],
+  "links": [
+    {
+      "title": "Issues",
+      "type": "link",
+      "url": "/d/school-lu-issues/school-lu-issues"
+    }
+  ],
   "panels": [
     {
       "datasource": {
@@ -221,7 +227,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -664,7 +671,7 @@
           },
           "editorMode": "code",
           "expr": "process_cpu_usage",
-          "legendFormat": "CPU Usage",
+          "legendFormat": "Process CPU Usage",
           "range": true,
           "refId": "A"
         },
@@ -675,122 +682,58 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "sum by (area) (\n  jvm_memory_used_bytes\n  and on (area, id)\n  (jvm_memory_max_bytes > 0)\n)\n/\nsum by (area) (\n  jvm_memory_max_bytes > 0\n)",
+          "expr": "sum(\n  jvm_memory_used_bytes\n  and on (area, id)\n  (jvm_memory_max_bytes > 0)\n)\n/\nsum(\n  jvm_memory_max_bytes > 0\n)",
           "hide": false,
           "instant": false,
-          "legendFormat": "RAM Usage",
+          "legendFormat": "Process RAM Usage",
           "range": true,
           "refId": "B"
-        }
-      ],
-      "title": "Process CPU usage",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "CPU time across all logical processors on the host.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "min": 0,
-          "max": 1
         },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 24
-      },
-      "id": 14,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "single"
-        }
-      },
-      "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "editorMode": "code",
           "expr": "1 - avg(rate(node_cpu_seconds_total{job=\"host\",mode=\"idle\"}[$__rate_interval]))",
-          "legendFormat": "Host CPU usage",
-          "refId": "A"
-        }
-      ],
-      "title": "Host CPU usage",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Fraction of host physical memory currently unavailable for new workloads.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "min": 0,
-          "max": 1
+          "hide": false,
+          "instant": false,
+          "legendFormat": "Host CPU Usage",
+          "range": true,
+          "refId": "C"
         },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 24
-      },
-      "id": 15,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "single"
-        }
-      },
-      "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "editorMode": "code",
           "expr": "1 - (node_memory_MemAvailable_bytes{job=\"host\"} / node_memory_MemTotal_bytes{job=\"host\"})",
-          "legendFormat": "Host RAM usage",
-          "refId": "A"
+          "hide": false,
+          "instant": false,
+          "legendFormat": "Host RAM Usage",
+          "range": true,
+          "refId": "D"
         }
       ],
-      "title": "Host RAM usage",
+      "title": "Resources usage",
       "type": "timeseries"
     }
   ],
   "preload": false,
-  "refresh": "1m",
+  "refresh": "10s",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
     "list": []
   },
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "timepicker": {},
   "timezone": "",
-  "title": "School LU",
+  "title": "school-lu",
   "uid": "school-lu",
-  "version": 1
+  "version": 2
 }

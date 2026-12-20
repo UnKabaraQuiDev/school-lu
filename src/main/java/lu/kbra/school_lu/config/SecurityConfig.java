@@ -20,6 +20,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -54,12 +55,18 @@ public class SecurityConfig {
 		return http.addFilterBefore(new RateLimitFilter(limiter, source), CorsFilter.class)
 				.cors(cors -> cors.configurationSource(source))
 				.csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+						.ignoringRequestMatchers(
+								PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/issues/grafana/{id}/status")))
 				.authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health", "/actuator/prometheus")
 						.permitAll()
 						.requestMatchers("/login", "/register", "/logout", "/error", "/csrf", "/p/**")
 						.permitAll()
 						.requestMatchers("/learn/**", "/history/**", "/me")
+						.permitAll()
+						.requestMatchers(HttpMethod.GET, "/issues/grafana", "/issues/grafana/", "/issues/grafana/list")
+						.permitAll()
+						.requestMatchers(HttpMethod.POST, "/issues/grafana/{id}/status")
 						.permitAll()
 						.requestMatchers(HttpMethod.POST, "/issues", "/ci/index/exams", "/ci/index/exercises")
 						.permitAll()
