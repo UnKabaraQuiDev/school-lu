@@ -554,7 +554,7 @@
       image.src = getAttachmentURL(attachment)
       const qualifier = String(attachment.qualifier || '').toLowerCase()
       image.dataset.number = number.textContent
-      image.dataset.document = ({corrige: 'solution', enonce: 'statement', mission: 'statement'})[qualifier] || qualifier
+      image.dataset.document = ({corrige: 'solution', statement: 'statement', mission: 'statement'})[qualifier] || qualifier
       image.className =
         'h-full w-full select-none object-contain'
       image.draggable = false
