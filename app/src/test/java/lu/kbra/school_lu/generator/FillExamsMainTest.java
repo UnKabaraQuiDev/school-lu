@@ -229,6 +229,9 @@ class FillExamsMainTest {
 
 	@Test
 	void generatesMergedCoverageWithOverridesAndScopedAjouColumns() throws IOException {
+		// This test uses legacy, unnamed document requirements.
+		Path db = exams.resolve("db.csv");
+		Files.writeString(db, Files.readString(db).replace("PART-A_VFRENCH-VGERMAN", "VFRENCH-VGERMAN"));
 		Files.writeString(root.resolve("requirements.properties"), """
 				# This subject also requires supporting files.
 				CB_MATH-1=DATA, STATEMENT, SOLUTION
@@ -241,7 +244,7 @@ class FillExamsMainTest {
 		FillExamsMain.generate(pages, data, Scope.COVERAGE);
 		String all = page("coverage");
 		assertTrue(all.contains(">STATEMENT</th>"));
-		assertFalse(all.contains(">STATEMENT</th>"));
+		assertFalse(all.contains(">ENONCE</th>"));
 		assertFalse(all.contains("<a href="));
 		assertTrue(all.contains("id=\"year-2024\" colspan=\"7\""));
 		assertTrue(all.contains("colspan=\"2\">JANUARY</th>"));
@@ -251,7 +254,7 @@ class FillExamsMainTest {
 		assertEquals(1, all.split(">AJOU</th>", -1).length - 1);
 		String cb = page("CB/all");
 		assertTrue(cb.contains(">STATEMENT</th>"));
-		assertFalse(cb.contains(">STATEMENT</th>"));
+		assertFalse(cb.contains(">ENONCE</th>"));
 		assertTrue(cb.contains("rowspan=\"5\"><a target=\"_blank\" rel=\"noopener\" href=\"/exam-db/CB/all/\">CB</a>"));
 		assertTrue(cb.contains("rowspan=\"3\"><a target=\"_blank\" rel=\"noopener\" href=\"/exam-db/CB/MATH-1/\">MATH-1</a>"));
 		assertTrue(cb.contains("rowspan=\"2\">OTHER</th>"));
