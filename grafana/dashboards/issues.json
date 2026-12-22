@@ -1,5 +1,5 @@
 {
-  "title": "School LU Issues",
+  "title": "school-lu issues",
   "uid": "school-lu-issues",
   "schemaVersion": 41,
   "editable": true,
@@ -46,7 +46,7 @@
   },
   "links": [
     {
-      "title": "School LU monitoring",
+      "title": "Monitoring",
       "type": "link",
       "url": "/d/school-lu/school-lu"
     }
