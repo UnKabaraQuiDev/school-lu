@@ -20,11 +20,14 @@ services:
       APP_GRAFANA_ISSUE_KEY: ${GRAFANA_ISSUE_KEY:?Set GRAFANA_ISSUE_KEY}
       APP_GRAFANA_ISSUE_USER: ${GRAFANA_USERNAME:?Set GRAFANA_USERNAME}
       APP_SECURITY_REMEMBER_ME_SK: ${RM_SK}
+      LOGGING_FILE_NAME: /var/log/school-lu/application.json
       PCLIB_DB_POSTGRES_MAIN_HOST: postgres
       PCLIB_DB_POSTGRES_MAIN_PORT: 5432
       PCLIB_DB_POSTGRES_MAIN_DATABASE: school_lu
       PCLIB_DB_POSTGRES_MAIN_USERNAME: school_lu
       PCLIB_DB_POSTGRES_MAIN_PASSWORD: ${DB_PWD}
+    volumes:
+      - app_logs:/var/log/school-lu
     restart: unless-stopped
 
   postgres:
@@ -66,6 +69,27 @@ services:
     depends_on: [app, node-exporter]
     restart: unless-stopped
 
+  loki:
+    image: grafana/loki:3.5.0
+    command: ["-config.file=/etc/loki/config.yml"]
+    volumes:
+      - ./loki/config.yml:/etc/loki/config.yml:ro
+      - loki_data:/loki
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.10.2
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - app_logs:/var/log/school-lu:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on: [loki]
+    restart: unless-stopped
+
   grafana:
     image: grafana/grafana:12.1.1
     environment:
@@ -82,10 +106,13 @@ services:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
-    depends_on: [prometheus]
+    depends_on: [prometheus, loki]
     restart: unless-stopped
 
 volumes:
   postgres_data:
   prometheus_data:
   grafana_data:
+  app_logs:
+  loki_data:
+  alloy_data:

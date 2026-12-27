@@ -70,5 +70,6 @@ jobs:
 
             docker compose up -d --no-deps node-exporter
             docker compose up -d --no-deps --force-recreate prometheus
-            docker compose up -d --no-deps grafana
+            docker compose up -d --no-deps --force-recreate loki alloy
+            docker compose up -d --no-deps --force-recreate grafana
             docker image prune -f

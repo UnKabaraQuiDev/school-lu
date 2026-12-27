@@ -24,6 +24,11 @@
       "title": "Issues",
       "type": "link",
       "url": "/d/school-lu-issues/school-lu-issues"
+    },
+    {
+      "title": "Errors & Logs",
+      "type": "link",
+      "url": "/d/school-lu-errors/school-lu-errors-logs"
     }
   ],
   "panels": [

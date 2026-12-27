@@ -58,7 +58,10 @@ import lu.kbra.school_lu.db.table.SubjectTable;
 import lu.kbra.school_lu.db.table.TagTable;
 import lu.kbra.school_lu.service.UserPermissionService;
 
+import lombok.extern.slf4j.Slf4j;
+
 @RestController
+@Slf4j
 public class SyncExercisesController {
 
 	private final SectionTable sectionTable;
@@ -452,6 +455,7 @@ public class SyncExercisesController {
 
 				emitter.complete();
 			} catch (final Exception e) {
+				SyncExercisesController.log.error("Exercise CSV import failed", e);
 				try {
 					emitter.send(SseEmitter.event().name("error").data("Error reading CSV"));
 				} catch (final IOException ignored) {

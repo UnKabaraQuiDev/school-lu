@@ -45,7 +45,10 @@ import lu.kbra.school_lu.db.table.SectionTable;
 import lu.kbra.school_lu.db.table.SubjectTable;
 import lu.kbra.school_lu.service.UserPermissionService;
 
+import lombok.extern.slf4j.Slf4j;
+
 @RestController
+@Slf4j
 public class SyncExamsController {
 
 	// Exercise rows and source keys still identify each language-qualified part.
@@ -310,6 +313,7 @@ public class SyncExamsController {
 
 				emitter.complete();
 			} catch (final Exception e) {
+				SyncExamsController.log.error("Exam CSV import failed", e);
 				try {
 					emitter.send(SseEmitter.event().name("error").data("Error reading CSV"));
 				} catch (final IOException ignored) {

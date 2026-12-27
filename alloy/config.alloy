@@ -1,0 +1,38 @@
+// JSON keeps the entire exception, including causes, in a single log entry.
+local.file_match "school_lu" {
+  path_targets = [{
+    __path__     = "/var/log/school-lu/application.json",
+    service_name = "school-lu",
+  }]
+}
+
+loki.source.file "school_lu" {
+  targets    = local.file_match.school_lu.targets
+  forward_to = [loki.process.school_lu.receiver]
+}
+
+loki.process "school_lu" {
+  stage.json {
+    expressions = {
+      level     = "level",
+      timestamp = "\"@timestamp\"",
+    }
+  }
+
+  stage.labels {
+    values = { level = "" }
+  }
+
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+  }
+
+  forward_to = [loki.write.school_lu.receiver]
+}
+
+loki.write "school_lu" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
