@@ -50,8 +50,7 @@ public class IssueNotifications {
 				Thread.currentThread().interrupt();
 				return;
 			} catch (IOException | IllegalArgumentException error) {
-				IssueNotifications.log
-						.warn("ntfy delivery for issue {} failed ({}), will retry", issue.getId(), error.getClass().getSimpleName());
+				IssueNotifications.log.warn("ntfy delivery for issue {} failed, will retry", issue.getId(), error);
 				return;
 			}
 			synchronized (this.issues) {
