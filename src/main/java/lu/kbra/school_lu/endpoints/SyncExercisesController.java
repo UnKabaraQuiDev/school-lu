@@ -56,6 +56,7 @@ import lu.kbra.school_lu.db.table.ExerciseTagTable;
 import lu.kbra.school_lu.db.table.SectionTable;
 import lu.kbra.school_lu.db.table.SubjectTable;
 import lu.kbra.school_lu.db.table.TagTable;
+import lu.kbra.school_lu.service.IndexAttachmentResolver;
 import lu.kbra.school_lu.service.UserPermissionService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -225,6 +226,7 @@ public class SyncExercisesController {
 				final ExamPartExamTable examPartExamTable = transaction.use(this.examPartExamTable);
 				final ExamPartTable examPartTable = transaction.use(this.examPartTable);
 				final ExamAttachmentTable examAttachmentTable = transaction.use(this.examAttachmentTable);
+				final IndexAttachmentResolver attachmentResolver = new IndexAttachmentResolver(examPartTable, examAttachmentTable);
 
 				int index = 0;
 				for (final CSVRecord record : records) {
@@ -310,54 +312,17 @@ public class SyncExercisesController {
 					}
 
 					if (source != null) {
-						final String[] sourceTokens = source.split(":");
-						final String sourceSection = sourceTokens[0];
-						final String sourceSubject = sourceTokens[1];
-						final int sourceYear = Integer.parseInt(sourceTokens[2]);
-						final ExamSeason sourceSeason = ExamSeason.fromCsv(sourceTokens[3]);
-						final ExamType sourceSubtype = switch (sourceTokens[4]) {
-						case "NORMAL" -> ExamType.NORMAL;
-						case "REP" -> ExamType.REP;
-						case "AJOU" -> ExamType.AJOU;
-						default -> null;
-						};
-						final String sourceName = PCUtils.nullIfBlank(sourceTokens[5]);
-						final ExamAttachmentType sourceQualifier = switch (sourceTokens[6]) {
-						case "SOLUTION" -> ExamAttachmentType.SOLUTION;
-						case "STATEMENT" -> ExamAttachmentType.STATEMENT;
-						case "ORAL" -> ExamAttachmentType.ORAL;
-						case "DATA" -> ExamAttachmentType.DATA;
-						default -> null;
-						};
-
-						final ExamData parentExamData = examTable
-								.bySectionSubjectYearSeasonSubtype(sourceSection, sourceSubject, sourceYear, sourceSeason, sourceSubtype);
-						if (parentExamData == null) {
-							emitter.send(SseEmitter.event().name("warning").data("Parent exam not found: " + source));
-							continue;
-						}
-
-						examPartData = examPartTable.byExamAndPartName(parentExamData, sourceName);
-						if (examPartData == null) {
-							emitter.send(SseEmitter.event().name("warning").data("Parent exam part not found: " + source));
-							continue;
-						}
-
-						examAttachmentData = examAttachmentTable
-								.loadUniqueIfExistsElseInsert(new ExamAttachmentData(examPartData.getId(), qualifier, attachement));
+						// Symlinks reuse the canonical document; they never replace its path or metadata.
+						examAttachmentData = attachmentResolver.source(source).orElse(null);
 						if (examAttachmentData == null) {
-							emitter.send(SseEmitter.event().name("warning").data("Parent exam attachement not found: " + source));
+							emitter.send(SseEmitter.event().name("warning").data("Source attachment not found: " + source));
 							continue;
 						}
 					} else {
-						examPartData = examPartTable.byExamAndPartName(examData, name);
-						if (examPartData == null) {
-							examPartData = examPartTable.insert(new ExamPartData(name));
-						}
-
-						examAttachmentData = examAttachmentTable
-								.loadUniqueIfExistsElseInsert(new ExamAttachmentData(examPartData.getId(), qualifier, attachement));
+						final String indexKey = IndexAttachmentResolver.key(section, subject, year, season, subtype, name, qualifier);
+						examAttachmentData = attachmentResolver.canonical(indexKey, name, qualifier, attachement);
 					}
+					examPartData = examPartTable.load(new ExamPartData(examAttachmentData.getExamPartId()));
 
 					final ExerciseData exerciseData = this.exerciseTable
 							.loadUniqueIfExistsElseInsert(new ExerciseData(examPartData.getId(), exerciseIndex));

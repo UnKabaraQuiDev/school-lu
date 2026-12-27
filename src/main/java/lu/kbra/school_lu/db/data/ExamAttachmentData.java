@@ -40,6 +40,13 @@ public class ExamAttachmentData implements DatabaseEntry {
 	@Unique(2)
 	private String location;
 
+	// Canonical CSV reference; symlink rows resolve this key instead of an ambiguous part-name join.
+	@Column
+	@Nullable
+	@Unique(3)
+	@MaxLength(320)
+	private String indexKey;
+
 	@Column
 	@MaxLength(32)
 	@Nullable
