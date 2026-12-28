@@ -15,13 +15,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class TagData implements DatabaseEntry {
 
+	private static final int UQ_TAG = 1;
+
 	@Column
 	@PrimaryKey
 	@AutoIncrement
 	private Long id;
 
 	@Column
-	@Unique(1)
+	@Unique(TagData.UQ_TAG)
 	@MaxLength(100)
 	private String name;
 

@@ -18,6 +18,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserConnectionData implements DatabaseEntry {
 
+	private static final int UQ_CONNECTION = 1;
+
 	@Column
 	@PrimaryKey
 	@AutoIncrement
@@ -28,12 +30,12 @@ public class UserConnectionData implements DatabaseEntry {
 	private Long userId;
 
 	@Column
-	@Unique(1)
+	@Unique(UserConnectionData.UQ_CONNECTION)
 	@MaxLength(50)
 	private String provider;
 
 	@Column
-	@Unique(1)
+	@Unique(UserConnectionData.UQ_CONNECTION)
 	@MaxLength(255)
 	private String providerUserId;
 

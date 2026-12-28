@@ -18,6 +18,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SubjectData implements DatabaseEntry {
 
+	private static final int UQ_SUBJECT = 1;
+
 	@Column
 	@PrimaryKey
 	@AutoIncrement
@@ -25,11 +27,11 @@ public class SubjectData implements DatabaseEntry {
 
 	@Column
 	@ForeignKey(table = SectionTable.class, onDelete = OnAction.CASCADE, onUpdate = OnAction.CASCADE)
-	@Unique(1)
+	@Unique(SubjectData.UQ_SUBJECT)
 	private Long sectionId;
 
 	@Column
-	@Unique(1)
+	@Unique(SubjectData.UQ_SUBJECT)
 	@MaxLength(48)
 	private String name;
 

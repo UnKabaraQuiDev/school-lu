@@ -21,31 +21,33 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ExamAttachmentData implements DatabaseEntry {
 
+	private static final int UQ_ATTACHMENT = 1;
+	private static final int UQ_LOCATION = 2;
+
 	@Column
 	@PrimaryKey
 	@AutoIncrement
 	private Long id;
 
 	@Column
-	@Unique(1)
+	@Unique(ExamAttachmentData.UQ_ATTACHMENT)
 	@ForeignKey(table = ExamPartTable.class, onDelete = OnAction.CASCADE, onUpdate = OnAction.CASCADE)
 	private Long examPartId;
 
 	@Column
-	@Unique(1)
+	@Unique(ExamAttachmentData.UQ_ATTACHMENT)
 	@MaxLength(16)
 	private ExamAttachmentType qualifier;
 
 	@Column
-	@Unique(2)
+	@Unique(ExamAttachmentData.UQ_LOCATION)
 	private String location;
 
-	// Canonical CSV reference; symlink rows resolve this key instead of an ambiguous part-name join.
 	@Column
 	@Nullable
 	@Unique(3)
-	@MaxLength(320)
-	private String indexKey;
+	@MaxLength(64)
+	private String sha256;
 
 	@Column
 	@MaxLength(32)

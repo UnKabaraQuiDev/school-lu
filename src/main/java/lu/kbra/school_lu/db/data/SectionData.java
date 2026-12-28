@@ -15,13 +15,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SectionData implements DatabaseEntry {
 
+	private static final int UQ_SECTION = 1;
+
 	@Column
 	@PrimaryKey
 	@AutoIncrement
 	private Long id;
 
 	@Column
-	@Unique(1)
+	@Unique(SectionData.UQ_SECTION)
 	@MaxLength(10)
 	private String name;
 
@@ -37,4 +39,5 @@ public class SectionData implements DatabaseEntry {
 	public SectionData clone() {
 		return PCUtils.safeClone(super::clone);
 	}
+
 }
