@@ -58,10 +58,10 @@ jobs:
             csv=exams/db.csv
             if [[ $kind == exercises ]]; then csv=exams/exercises.csv; fi
             result="$RUNNER_TEMP/sync-$kind.sse"
-            curl --fail --silent --show-error --cookie "$cookies" \
+            curl --fail-with-body --show-error --no-buffer --connect-timeout 20 --max-time 600 --cookie "$cookies" \
               --header "X-XSRF-TOKEN: $csrf" --header "X-Index-Sync-Key: $INDEX_SYNC_KEY" \
               --header 'Accept: text/event-stream' --form "file=@$csv;type=text/csv" \
-              --output "$result" "$api/ci/index/$kind"
+              "$api/ci/index/$kind" | tee "$result"
             if grep -Eq '^event: *error' "$result" || ! grep -Eq '^event: *complete[[:space:]]*$' "$result"; then
               echo "::error::The $kind import did not complete"
               exit 1
