@@ -22,14 +22,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserData implements DatabaseEntry {
 
+	private static final int UQ_USERNAME = 1;
+	private static final int UQ_EMAIL = 2;
+
 	// A locked credential marks temporary rows independently of user-supplied email addresses.
 	public static final String TEMPORARY_PREFIX = "!temporary:";
 	public static final String TEMPORARY_DOMAIN = "@school-lu.kbra.lu";
-
-	public boolean isFake() {
-		return !this.enabled && this.passwordHash != null && this.passwordHash.startsWith(UserData.TEMPORARY_PREFIX)
-				&& (this.username + UserData.TEMPORARY_DOMAIN).equals(this.email);
-	}
 
 	@Column
 	@PrimaryKey
@@ -37,13 +35,13 @@ public class UserData implements DatabaseEntry {
 	private Long id;
 
 	@Column
-	@Unique(1)
+	@Unique(UserData.UQ_USERNAME)
 	@NotBlank
 	@MaxLength(100)
 	private String username;
 
 	@Column
-	@Unique(2)
+	@Unique(UserData.UQ_EMAIL)
 	@NotBlank
 	@Email
 	@MaxLength(320)
@@ -82,6 +80,11 @@ public class UserData implements DatabaseEntry {
 		this.email = email;
 		this.passwordHash = passwordHash;
 		this.enabled = true;
+	}
+
+	public boolean isFake() {
+		return !this.enabled && this.passwordHash != null && this.passwordHash.startsWith(UserData.TEMPORARY_PREFIX)
+				&& (this.username + UserData.TEMPORARY_DOMAIN).equals(this.email);
 	}
 
 	@Override

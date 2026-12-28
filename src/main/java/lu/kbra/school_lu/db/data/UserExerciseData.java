@@ -2,6 +2,7 @@ package lu.kbra.school_lu.db.data;
 
 import java.time.Instant;
 
+import lu.kbra.pclib.PCUtils;
 import lu.kbra.pclib.db.annotations.entry.Column;
 import lu.kbra.pclib.db.annotations.entry.DefaultValue;
 import lu.kbra.pclib.db.annotations.entry.ForeignKey;
@@ -56,6 +57,11 @@ public class UserExerciseData implements DatabaseEntry {
 		this.exerciseId = exerciseId;
 		this.timestamp = timestamp;
 		this.status = status;
+	}
+
+	@Override
+	public UserExerciseData clone() {
+		return PCUtils.safeClone(super::clone);
 	}
 
 }

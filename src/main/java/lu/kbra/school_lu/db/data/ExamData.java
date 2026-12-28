@@ -19,6 +19,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ExamData implements DatabaseEntry {
 
+	private static final int UQ_EXAM = 1;
+
 	@Column
 	@PrimaryKey
 	@AutoIncrement
@@ -26,19 +28,19 @@ public class ExamData implements DatabaseEntry {
 
 	@Column
 	@ForeignKey(table = SubjectTable.class, onDelete = OnAction.CASCADE, onUpdate = OnAction.CASCADE)
-	@Unique(1)
+	@Unique(ExamData.UQ_EXAM)
 	private Long subjectId;
 
 	@Column
-	@Unique(1)
+	@Unique(ExamData.UQ_EXAM)
 	private int year;
 
 	@Column
-	@Unique(1)
+	@Unique(ExamData.UQ_EXAM)
 	private ExamSeason season;
 
 	@Column
-	@Unique(1)
+	@Unique(ExamData.UQ_EXAM)
 	private ExamType subtype;
 
 	public ExamData(final Long id) {
