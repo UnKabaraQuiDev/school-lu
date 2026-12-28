@@ -77,21 +77,30 @@ final class ExamImport {
 			String language,
 			String type,
 			String date) {
-		Fields(String section, String subject, String year, String season, String subtype, String name, String language, String type) {
+		Fields(
+				final String section,
+				final String subject,
+				final String year,
+				final String season,
+				final String subtype,
+				final String name,
+				final String language,
+				final String type) {
 			this(section, subject, year, season, subtype, name, language, type, "");
 		}
 
 		Fields {
 			date = date.strip();
-			if (season.equalsIgnoreCase("JANUARY"))
+			if ("JANUARY".equalsIgnoreCase(season)) {
 				season = "SUMMER";
+			}
 			subject = ExamName.normalizePart(subject);
 			name = ExamName.normalizePart(name);
-			language = languageInput(language);
+			language = ExamImport.languageInput(language);
 		}
 
 		Fields withDate(final String value) {
-			return new Fields(section, subject, year, season, subtype, name, language, type, value);
+			return new Fields(this.section, this.subject, this.year, this.season, this.subtype, this.name, this.language, this.type, value);
 		}
 
 		Fields normalized() {
@@ -119,7 +128,7 @@ final class ExamImport {
 			final String optionalName = ExamImport.code(this.name);
 			final String seasonCode = ExamImport.code(this.season);
 			final String subtypeCode = ExamImport.code(this.subtype);
-			final String languageCode = languageFilename(this.language);
+			final String languageCode = ExamImport.languageFilename(this.language);
 			final String typeCode = ExamImport.code(this.type);
 			final String examYear = this.year.strip();
 			if (!sectionCode.matches("[A-Z0-9]+")) {
@@ -131,7 +140,7 @@ final class ExamImport {
 			if (!examYear.matches("[0-9]{4}")) {
 				throw new IllegalArgumentException("Enter a four-digit year.");
 			}
-			if (AJOU.matcher(seasonCode).matches()) {
+			if (ExamImport.AJOU.matcher(seasonCode).matches()) {
 				throw new IllegalArgumentException("Choose AJOU as the subtype and enter a season, such as SUMMER.");
 			}
 			if (!seasonCode.matches("[A-Z]+")) {
@@ -149,8 +158,9 @@ final class ExamImport {
 			final String prefix = sectionCode + "_" + subjectCode;
 			final String filename = String.join("_", prefix, examYear, seasonCode) + ExamImport.suffix(subtypeCode)
 					+ ExamImport.suffix(optionalName) + "_" + languageCode + "_" + typeCode + ".pdf";
-			if (!ExamName.date(filename).isEmpty())
+			if (!ExamName.date(filename).isEmpty()) {
 				throw new IllegalArgumentException("Use the date field for an exam date.");
+			}
 			ExamDates.validate(this.date);
 			return Path.of(sectionCode, prefix, filename);
 		}
@@ -174,16 +184,16 @@ final class ExamImport {
 	}
 
 	static String languageFilename(final String value) {
-		final String input = languageInput(value);
+		final String input = ExamImport.languageInput(value);
 		final String codes = input.replace(',', '-');
-		if (!LANGUAGE.matcher(codes).matches() || (input.contains(",") && List.of(input.split(",")).contains("VNONE"))) {
+		if (!ExamImport.LANGUAGE.matcher(codes).matches() || input.contains(",") && List.of(input.split(",")).contains("VNONE")) {
 			throw new IllegalArgumentException("Enter comma-separated languages such as VFRENCH,VGERMAN or use VNONE alone.");
 		}
 		return codes;
 	}
 
 	static String languageForSubject(final String subject, final String current, final String suggested) {
-		return switch (code(subject)) {
+		return switch (ExamImport.code(subject)) {
 		case "ALLEM" -> "VGERMAN";
 		case "ANGLA" -> "VENGLISH";
 		case "FRAN", "FRANC" -> "VFRENCH";
@@ -196,7 +206,7 @@ final class ExamImport {
 		case "VD" -> "VGERMAN";
 		case "VF" -> "VFRENCH";
 		case "NONE" -> "VNONE";
-		default -> LANGUAGE.matcher(token).matches() ? token : "";
+		default -> ExamImport.LANGUAGE.matcher(token).matches() ? token : "";
 		};
 	}
 
@@ -219,7 +229,7 @@ final class ExamImport {
 		final String name = language.isEmpty() ? extra
 				: lastSeparator < 0 ? ""
 				: extra.substring(0, lastSeparator);
-		final boolean legacyAjou = AJOU.matcher(match.group(3)).matches();
+		final boolean legacyAjou = ExamImport.AJOU.matcher(match.group(3)).matches();
 		return new Fields(prefix.substring(0, separator),
 				prefix.substring(separator + 1),
 				match.group(2),
@@ -242,19 +252,23 @@ final class ExamImport {
 	}
 
 	static String namedSeason(final String words) {
-		if (JANUARY.matcher(words).find())
+		if (ExamImport.JANUARY.matcher(words).find()) {
 			return "SUMMER";
-		if (words.matches(".* (SEPT|SEPTEMBER|SEPTEMBRE|OCTOBRE|AUTOMNE) .*"))
+		}
+		if (words.matches(".* (SEPT|SEPTEMBER|SEPTEMBRE|OCTOBRE|AUTOMNE) .*")) {
 			return "SEPTEMBER";
-		if (words.matches(".* (SUMMER|ETE|JUIN|JUILLET|MAI) .*"))
+		}
+		if (words.matches(".* (SUMMER|ETE|JUIN|JUILLET|MAI) .*")) {
 			return "SUMMER";
+		}
 		return "";
 	}
 
 	static String subtype(final String words) {
-		if (words.matches(".* (REP|REPECHAGE) .*"))
+		if (words.matches(".* (REP|REPECHAGE) .*")) {
 			return "REP";
-		return Arrays.stream(words.split(" ")).anyMatch(AJOU.asMatchPredicate()) ? "AJOU" : "";
+		}
+		return Arrays.stream(words.split(" ")).anyMatch(ExamImport.AJOU.asMatchPredicate()) ? "AJOU" : "";
 	}
 
 	static Fields suggest(final Path source, final Catalog catalog, final Fields last) {
@@ -263,7 +277,7 @@ final class ExamImport {
 			return parsed.withDate(catalog.date(source, parsed.date()));
 		}
 		final String filename = source.getFileName().toString();
-		final String words = words(filename);
+		final String words = ExamImport.words(filename);
 		String section = "";
 		String year = "";
 		final var yearInName = ExamImport.YEAR.matcher(filename);
@@ -295,11 +309,11 @@ final class ExamImport {
 		if (subject.isEmpty()) {
 			subject = ExamImport.inferSubject(filename, words, catalog);
 		}
-		String season = namedSeason(words);
-		final String subtype = subtype(words);
+		String season = ExamImport.namedSeason(words);
+		final String subtype = ExamImport.subtype(words);
 		if (season.isEmpty()) {
 			season = "AJOU".equals(subtype) ? "SUMMER"
-					: last == null || AJOU.matcher(code(last.season)).matches() ? ""
+					: last == null || ExamImport.AJOU.matcher(ExamImport.code(last.season)).matches() ? ""
 					: last.season;
 		}
 		final String type = ExamImport.TYPES.stream().filter(value -> words.contains(" " + value + " ")).findFirst().orElse("STATEMENT");
@@ -315,14 +329,15 @@ final class ExamImport {
 
 	private static String inferSubject(final String filename, final String words, final Catalog catalog) {
 		// MEN filenames can put the subject before or after the school track and section.
-		final boolean examName = JANUARY.matcher(words).find() || words.matches(".* (ESG|ESC|EGS|ECRIT|JUIN|SEPTEMBRE|AUTOMNE) .*");
+		final boolean examName = ExamImport.JANUARY.matcher(words).find()
+				|| words.matches(".* (ESG|ESC|EGS|ECRIT|JUIN|SEPTEMBRE|AUTOMNE) .*");
 		for (final String token : filename.split("[ _().-]+")) {
 			final String upper = token.toUpperCase(Locale.ROOT);
 			if (token.isEmpty() || upper.matches("ESG|ESC|EGS|[0-9]{4}") || catalog.sections.contains(upper)) {
 				continue;
 			}
 			if (catalog.subjects("").contains(upper)
-					|| (examName && token.matches("[A-Z]{4}[A-Z0-9]|4LANG") && !upper.matches("ECRIT|SUJET|EXAM[ES]|ORAL[ES]"))) {
+					|| examName && token.matches("[A-Z]{4}[A-Z0-9]|4LANG") && !upper.matches("ECRIT|SUJET|EXAM[ES]|ORAL[ES]")) {
 				return upper;
 			}
 			break;
@@ -350,7 +365,7 @@ final class ExamImport {
 		private final Set<String> years = new TreeSet<>(Comparator.reverseOrder());
 		private final Set<String> seasons = new TreeSet<>(ExamImport.SEASONS);
 		private final Set<String> names = new TreeSet<>();
-		private final Set<String> languageCombinations = new LinkedHashSet<>(LANGUAGES);
+		private final Set<String> languageCombinations = new LinkedHashSet<>(ExamImport.LANGUAGES);
 
 		Catalog() {
 			final int current = Year.now().getValue();
@@ -437,7 +452,7 @@ final class ExamImport {
 
 		void renamed(final Path source, final Path target) {
 			final Indexed old = this.files.remove(source);
-			final Fields fields = parse(target.getFileName().toString());
+			final Fields fields = ExamImport.parse(target.getFileName().toString());
 			if (old != null && fields != null) {
 				this.files.put(target, new Indexed(fields.withDate(this.date(target, fields.date())), old.size));
 				this.add(fields);
@@ -451,8 +466,9 @@ final class ExamImport {
 			Files.delete(target);
 			this.files.remove(target);
 			for (final var entry : this.metadata.entrySet()) {
-				if (target.toAbsolutePath().normalize().startsWith(entry.getKey()))
+				if (target.toAbsolutePath().normalize().startsWith(entry.getKey())) {
 					entry.getValue().set(target, "");
+				}
 			}
 		}
 
@@ -463,7 +479,7 @@ final class ExamImport {
 			}
 			this.years.add(fields.year.strip());
 			final String season = ExamImport.code(fields.season);
-			if (!AJOU.matcher(season).matches()) {
+			if (!ExamImport.AJOU.matcher(season).matches()) {
 				this.seasons.add(season);
 			}
 			if (!fields.language.isBlank()) {
@@ -560,8 +576,9 @@ final class ExamImport {
 		}
 		if (!fields.date().isEmpty()) {
 			final Map<Path, String> changes = new LinkedHashMap<>();
-			for (final Path relative : fields.relativePaths())
+			for (final Path relative : fields.relativePaths()) {
 				changes.put(root.resolve(relative), fields.date());
+			}
 			ExamDates.read(root).setAll(changes);
 		}
 		return result;

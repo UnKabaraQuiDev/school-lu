@@ -55,15 +55,15 @@ final class SortedList {
 				}
 			}
 			if (Files.exists(this.cache)) {
-				final ObjectNode data = JSON.readValue(this.cache.toFile(), ObjectNode.class);
+				final ObjectNode data = SortedList.JSON.readValue(this.cache.toFile(), ObjectNode.class);
 				final var results = data.remove("@ocr");
-				this.destinations = JSON.convertValue(data, new TypeReference<>() {
+				this.destinations = SortedList.JSON.convertValue(data, new TypeReference<>() {
 				});
 				if (results != null) {
 					for (final Path pdf : pdfs) {
 						final var node = results.get(source.relativize(pdf).toString());
 						if (node != null) {
-							final Scan scan = JSON.treeToValue(node, Scan.class);
+							final Scan scan = SortedList.JSON.treeToValue(node, Scan.class);
 							if (scan.size == Files.size(pdf) && scan.modified == Files.getLastModifiedTime(pdf).toMillis()) {
 								this.scans.put(pdf, scan);
 							}
@@ -71,8 +71,9 @@ final class SortedList {
 					}
 				}
 			}
-			if (destination == null)
+			if (destination == null) {
 				return;
+			}
 			final var saved = this.destinations.get(destination.toString());
 			if (saved == null) {
 				this.copied.putAll(catalog.existingCopies(destination, pdfs));
@@ -85,7 +86,7 @@ final class SortedList {
 					final var paths = new ArrayList<Path>();
 					for (final String name : names) {
 						final Path path = this.cachedPath(name);
-						paths.add(resolveRenamedCopy(pdf, path, catalog));
+						paths.add(SortedList.resolveRenamedCopy(pdf, path, catalog));
 					}
 					if (paths.stream().allMatch(Files::isRegularFile) && paths.stream().allMatch(target -> this.identical(pdf, target))) {
 						this.copied.put(pdf, paths);
@@ -130,8 +131,9 @@ final class SortedList {
 	// Rename mode can run without a source directory. Reconcile its changes when the source is
 	// reopened.
 	private static Path resolveRenamedCopy(final Path pdf, final Path old, final ExamImport.Catalog catalog) throws IOException {
-		if (Files.exists(old) || !Files.isDirectory(old.getParent()) || ExamName.attachment(old) == null)
+		if (Files.exists(old) || !Files.isDirectory(old.getParent()) || ExamName.attachment(old) == null) {
 			return old;
+		}
 		final var names = new java.util.HashSet<String>();
 		names.add(ExamName.withDate(old.getFileName().toString(), ""));
 		if (LanguageRenamer.isUnknown(old)) {
@@ -144,8 +146,9 @@ final class SortedList {
 		}
 		try (var children = Files.newDirectoryStream(old.getParent())) {
 			for (final Path candidate : children) {
-				if (!Files.isRegularFile(candidate) || ExamName.attachment(candidate) == null)
+				if (!Files.isRegularFile(candidate) || ExamName.attachment(candidate) == null) {
 					continue;
+				}
 				if (names.contains(ExamName.withDate(candidate.getFileName().toString(), "")) && Files.mismatch(pdf, candidate) == -1) {
 					return candidate;
 				}
@@ -211,28 +214,30 @@ final class SortedList {
 	void scanned(final Path pdf, final ExamOcr.Result result) throws IOException {
 		this.scans.put(pdf, new Scan(Files.size(pdf), Files.getLastModifiedTime(pdf).toMillis(), result));
 		// One writer can persist several concurrent completions in the same atomic replacement.
-		unsavedScans.set(true);
+		this.unsavedScans.set(true);
 		synchronized (this) {
-			if (unsavedScans.getAndSet(false))
-				save();
+			if (this.unsavedScans.getAndSet(false)) {
+				this.save();
+			}
 		}
 	}
 
 	void renamed(final Path file, final Path target) {
-		renamed(Map.of(file, target));
+		this.renamed(Map.of(file, target));
 	}
 
 	synchronized void renamed(final Map<Path, Path> changes) {
 		boolean changed = false;
 		for (final var entry : changes.entrySet()) {
-			final var scan = scans.remove(entry.getKey());
+			final var scan = this.scans.remove(entry.getKey());
 			if (scan != null) {
-				scans.put(entry.getValue(), scan);
+				this.scans.put(entry.getValue(), scan);
 				changed = true;
 			}
 		}
-		if (changed)
-			save();
+		if (changed) {
+			this.save();
+		}
 	}
 
 	private synchronized void save() {
@@ -252,7 +257,7 @@ final class SortedList {
 				final Map<String, Scan> results = new HashMap<>();
 				this.scans.forEach((pdf, scan) -> results.put(this.source.relativize(pdf).toString(), scan));
 				data.put("@ocr", results);
-				JSON.writeValue(temp.toFile(), data);
+				SortedList.JSON.writeValue(temp.toFile(), data);
 				FileUpdates.replace(temp, this.cache);
 				this.warning = "";
 			} finally {

@@ -13,22 +13,22 @@ import java.util.regex.Pattern;
 
 public record ExamName(Session session, String qualifier, String date) {
 	private static final String SESSION = "(?<section>[^_/\\\\]+)_(?<subject>[^/\\\\]+?)_(?<year>\\d{4})_(?<season>[A-Z]+)(?<retry>_REP|_AJOU)?";
-	private static final String DATED_SESSION = SESSION + "(?:_(?<date>[0-9]{4}-[0-9]{2}-[0-9]{2}))?";
-	private static final Pattern PREFIX = Pattern.compile(DATED_SESSION + "(?=_)", Pattern.CASE_INSENSITIVE);
-	private static final Pattern SESSION_PART = Pattern.compile(DATED_SESSION + "(?:_(?<part>.+))?", Pattern.CASE_INSENSITIVE);
+	private static final String DATED_SESSION = ExamName.SESSION + "(?:_(?<date>[0-9]{4}-[0-9]{2}-[0-9]{2}))?";
+	private static final Pattern PREFIX = Pattern.compile(ExamName.DATED_SESSION + "(?=_)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern SESSION_PART = Pattern.compile(ExamName.DATED_SESSION + "(?:_(?<part>.+))?", Pattern.CASE_INSENSITIVE);
 	public static final String LANGUAGE_CODES = "V[A-Z]{2,}(?:-V[A-Z]{2,})*";
 	private static final Pattern SUFFIX = Pattern
-			.compile("(?i)(?:_(VD|VF|NONE|" + LANGUAGE_CODES + "))?_(DATA|CORRIGE|STATEMENT|ENONCE|ORAL)\\.(pdf|zip)$");
-	private static final Pattern ATTACHMENT = Pattern.compile(
-			DATED_SESSION + "_(?<name>(?:.+_)?" + LANGUAGE_CODES + ")_(?<type>DATA|CORRIGE|STATEMENT|ENONCE|ORAL)\\.(?:pdf|zip)",
-			Pattern.CASE_INSENSITIVE);
+			.compile("(?i)(?:_(VD|VF|NONE|" + ExamName.LANGUAGE_CODES + "))?_(DATA|CORRIGE|STATEMENT|ENONCE|ORAL)\\.(pdf|zip)$");
+	private static final Pattern ATTACHMENT = Pattern.compile(ExamName.DATED_SESSION + "_(?<name>(?:.+_)?" + ExamName.LANGUAGE_CODES
+			+ ")_(?<type>DATA|CORRIGE|STATEMENT|ENONCE|ORAL)\\.(?:pdf|zip)", Pattern.CASE_INSENSITIVE);
 	private static final Map<String, String> QUALIFIERS = Map
 			.of("STATEMENT", "STATEMENT", "ENONCE", "STATEMENT", "CORRIGE", "SOLUTION", "ORAL", "ORAL", "DATA", "DATA");
 
 	public record Session(String section, String subject, String year, String season, String subtype, String part) {
 		public Session {
-			if (season.equalsIgnoreCase("JANUARY"))
+			if ("JANUARY".equalsIgnoreCase(season)) {
 				season = "SUMMER";
+			}
 		}
 
 		private static final Map<String, Integer> SEASONS = Map.of("SUMMER", 1, "ETE", 1, "SEPT", 2, "SEPTEMBER", 2);
@@ -42,28 +42,30 @@ public record ExamName(Session session, String qualifier, String date) {
 				.thenComparing(Session::part);
 
 		public String name() {
-			final int split = part.lastIndexOf('_');
-			return split < 0 ? "" : part.substring(0, split);
+			final int split = this.part.lastIndexOf('_');
+			return split < 0 ? "" : this.part.substring(0, split);
 		}
 
 		public String language() {
-			return part.substring(part.lastIndexOf('_') + 1);
+			return this.part.substring(this.part.lastIndexOf('_') + 1);
 		}
 	}
 
 	public static String date(final String filename) {
-		final var prefix = PREFIX.matcher(filename);
+		final var prefix = ExamName.PREFIX.matcher(filename);
 		return prefix.lookingAt() && prefix.group("date") != null ? prefix.group("date") : "";
 	}
 
 	public static String withDate(final String filename, final String date) {
-		final var prefix = PREFIX.matcher(filename);
-		if (!prefix.lookingAt())
+		final var prefix = ExamName.PREFIX.matcher(filename);
+		if (!prefix.lookingAt()) {
 			throw new IllegalArgumentException("Unrecognized exam filename.");
+		}
 		if (!date.isEmpty()) {
 			try {
-				if (date.length() != 10)
+				if (date.length() != 10) {
 					throw new IllegalArgumentException("Use YYYY-MM-DD for the exam date.");
+				}
 				LocalDate.parse(date);
 			} catch (final DateTimeParseException ex) {
 				throw new IllegalArgumentException("Enter a valid exam date (YYYY-MM-DD).");
@@ -78,25 +80,25 @@ public record ExamName(Session session, String qualifier, String date) {
 	}
 
 	public static String normalizedFilename(final String filename) {
-		final var suffix = SUFFIX.matcher(filename);
+		final var suffix = ExamName.SUFFIX.matcher(filename);
 		if (!suffix.find()) {
 			return filename;
 		}
-		final String language = switch (suffix.group(1) == null ? "NONE" : upper(suffix.group(1))) {
+		final String language = switch (suffix.group(1) == null ? "NONE" : ExamName.upper(suffix.group(1))) {
 		case "VD" -> "VGERMAN";
 		case "VF" -> "VFRENCH";
 		case "NONE" -> "VNONE";
-		default -> upper(suffix.group(1));
+		default -> ExamName.upper(suffix.group(1));
 		};
 		String prefix = filename.substring(0, suffix.start());
-		final var session = SESSION_PART.matcher(prefix);
+		final var session = ExamName.SESSION_PART.matcher(prefix);
 		if (session.matches()) {
 			final String part = session.group("part");
 			final int end = part == null ? prefix.length() : session.start("part");
-			prefix = session.group("section") + "_" + normalizePart(session.group("subject"))
-					+ prefix.substring(session.end("subject"), end) + (part == null ? "" : normalizePart(part));
+			prefix = session.group("section") + "_" + ExamName.normalizePart(session.group("subject"))
+					+ prefix.substring(session.end("subject"), end) + (part == null ? "" : ExamName.normalizePart(part));
 		}
-		final String type = "ENONCE".equalsIgnoreCase(suffix.group(2)) ? "STATEMENT" : upper(suffix.group(2));
+		final String type = "ENONCE".equalsIgnoreCase(suffix.group(2)) ? "STATEMENT" : ExamName.upper(suffix.group(2));
 		return prefix + "_" + language + "_" + type + "." + suffix.group(3);
 	}
 
@@ -104,12 +106,12 @@ public record ExamName(Session session, String qualifier, String date) {
 		if (!path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".pdf")) {
 			return null;
 		}
-		final ExamName exam = attachment(path);
+		final ExamName exam = ExamName.attachment(path);
 		return exam != null && ("STATEMENT".equals(exam.qualifier) || "SOLUTION".equals(exam.qualifier)) ? exam : null;
 	}
 
 	public static ExamName attachment(final Path path) {
-		final var match = ATTACHMENT.matcher(normalizedFilename(path.getFileName().toString()));
+		final var match = ExamName.ATTACHMENT.matcher(ExamName.normalizedFilename(path.getFileName().toString()));
 		if (!match.matches()) {
 			return null;
 		}
@@ -120,7 +122,7 @@ public record ExamName(Session session, String qualifier, String date) {
 				match.group("year"),
 				ExamName.upper(match.group("season")),
 				subtype,
-				upper(match.group("name")));
+				ExamName.upper(match.group("name")));
 		final String date = match.group("date");
 		return new ExamName(session, ExamName.QUALIFIERS.get(ExamName.upper(match.group("type"))), date == null ? "" : date);
 	}

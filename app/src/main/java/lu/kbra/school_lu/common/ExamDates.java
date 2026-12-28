@@ -30,7 +30,7 @@ public final class ExamDates {
 			String name,
 			String language,
 			boolean oral) {
-		static Group of(ExamName exam) {
+		static Group of(final ExamName exam) {
 			final var session = exam.session();
 			final String season = switch (session.season()) {
 			case "ETE" -> "SUMMER";
@@ -44,30 +44,33 @@ public final class ExamDates {
 					session.subtype(),
 					session.name(),
 					session.language(),
-					exam.qualifier().equals("ORAL"));
+					"ORAL".equals(exam.qualifier()));
 		}
 	}
 
-	private ExamDates(Path root) {
+	private ExamDates(final Path root) {
 		this.root = root.toAbsolutePath().normalize();
 	}
 
-	public static ExamDates read(Path root) throws IOException {
+	public static ExamDates read(final Path root) throws IOException {
 		final var result = new ExamDates(root);
-		final Path file = result.root.resolve(FILE);
+		final Path file = result.root.resolve(ExamDates.FILE);
 		if (Files.exists(file)) {
 			try (var csv = IndexCsv.read(file)) {
-				if (!csv.getHeaderNames().equals(HEADER))
+				if (!csv.getHeaderNames().equals(ExamDates.HEADER)) {
 					throw new IOException("Invalid exam date metadata header: " + file);
+				}
 				for (final var row : csv) {
 					final String document = row.get("Document");
 					final String date = row.get("Date");
-					if (date.isBlank() || !result.key(result.root.resolve(document)).equals(document))
+					if (date.isBlank() || !result.key(result.root.resolve(document)).equals(document)) {
 						throw new IOException("Invalid exam date metadata row " + row.getRecordNumber());
-					validate(date);
+					}
+					ExamDates.validate(date);
 					final String previous = result.dates.putIfAbsent(document, date);
-					if (previous != null && !previous.equals(date))
+					if (previous != null && !previous.equals(date)) {
 						throw new IOException("Conflicting dates for document " + document + ": " + previous + ", " + date);
+					}
 				}
 			}
 		}
@@ -75,54 +78,60 @@ public final class ExamDates {
 		return result;
 	}
 
-	public static void validate(String date) {
-		if (date.isEmpty())
+	public static void validate(final String date) {
+		if (date.isEmpty()) {
 			return;
-		if (date.length() != 10)
+		}
+		if (date.length() != 10) {
 			throw new IllegalArgumentException("Enter a valid exam date (YYYY-MM-DD).");
+		}
 		try {
 			LocalDate.parse(date);
-		} catch (DateTimeParseException ex) {
+		} catch (final DateTimeParseException ex) {
 			throw new IllegalArgumentException("Enter a valid exam date (YYYY-MM-DD).");
 		}
 	}
 
-	private String key(Path file) {
+	private String key(final Path file) {
 		final Path absolute = file.toAbsolutePath().normalize();
-		if (!absolute.startsWith(root) || absolute.equals(root))
+		if (!absolute.startsWith(this.root) || absolute.equals(this.root)) {
 			throw new IllegalArgumentException("Document is outside exams: " + file);
-		return root.relativize(absolute).toString().replace(java.io.File.separatorChar, '/');
+		}
+		return this.root.relativize(absolute).toString().replace(java.io.File.separatorChar, '/');
 	}
 
 	private void rebuild() {
-		shared.clear();
-		dates.forEach((name, date) -> {
+		this.shared.clear();
+		this.dates.forEach((name, date) -> {
 			final ExamName exam = ExamName.attachment(Path.of(name));
-			if (exam != null)
-				shared.computeIfAbsent(Group.of(exam), ignored -> new TreeSet<>()).add(date);
+			if (exam != null) {
+				this.shared.computeIfAbsent(Group.of(exam), ignored -> new TreeSet<>()).add(date);
+			}
 		});
 	}
 
-	public synchronized String explicit(Path file) {
-		return dates.getOrDefault(key(file), "");
+	public synchronized String explicit(final Path file) {
+		return this.dates.getOrDefault(this.key(file), "");
 	}
 
-	public synchronized String date(Path file) {
-		final String explicit = explicit(file);
-		if (!explicit.isEmpty())
+	public synchronized String date(final Path file) {
+		final String explicit = this.explicit(file);
+		if (!explicit.isEmpty()) {
 			return explicit;
+		}
 		final ExamName exam = ExamName.attachment(file);
-		if (exam == null)
+		if (exam == null) {
 			return "";
-		final Set<String> values = shared.getOrDefault(Group.of(exam), Set.of());
+		}
+		final Set<String> values = this.shared.getOrDefault(Group.of(exam), Set.of());
 		return values.size() == 1 ? values.iterator().next() : "";
 	}
 
 	public synchronized List<String> conflicts() {
 		final List<String> errors = new ArrayList<>();
-		shared.forEach((group, values) -> {
+		this.shared.forEach((group, values) -> {
 			if (values.size() > 1) {
-				final List<String> documents = dates.entrySet().stream().filter(entry -> {
+				final List<String> documents = this.dates.entrySet().stream().filter(entry -> {
 					final ExamName exam = ExamName.attachment(Path.of(entry.getKey()));
 					return exam != null && Group.of(exam).equals(group);
 				}).map(entry -> entry.getKey() + " = " + entry.getValue()).toList();
@@ -132,41 +141,47 @@ public final class ExamDates {
 		return errors;
 	}
 
-	public synchronized void set(Path file, String date) throws IOException {
-		setAll(Map.of(file, date));
+	public synchronized void set(final Path file, final String date) throws IOException {
+		this.setAll(Map.of(file, date));
 	}
 
-	public synchronized void setAll(Map<Path, String> changes) throws IOException {
-		final Map<String, String> next = new TreeMap<>(dates);
+	public synchronized void setAll(final Map<Path, String> changes) throws IOException {
+		final Map<String, String> next = new TreeMap<>(this.dates);
 		changes.forEach((file, date) -> {
-			validate(date);
-			final String name = key(file);
-			if (date.isEmpty())
+			ExamDates.validate(date);
+			final String name = this.key(file);
+			if (date.isEmpty()) {
 				next.remove(name);
-			else
+			} else {
 				next.put(name, date);
+			}
 		});
-		save(next);
+		this.save(next);
 	}
 
-	public synchronized void renamed(Path old, Path target) throws IOException {
-		final Map<String, String> next = new TreeMap<>(dates);
-		final String date = next.remove(key(old));
+	public synchronized void renamed(final Path old, final Path target) throws IOException {
+		final Map<String, String> next = new TreeMap<>(this.dates);
+		final String date = next.remove(this.key(old));
 		if (date != null) {
-			final String previous = next.putIfAbsent(key(target), date);
-			if (previous != null && !previous.equals(date))
+			final String previous = next.putIfAbsent(this.key(target), date);
+			if (previous != null && !previous.equals(date)) {
 				throw new IOException("Conflicting metadata at rename destination " + target);
+			}
 		}
-		save(next);
+		this.save(next);
 	}
 
-	private void save(Map<String, String> next) throws IOException {
-		if (next.equals(dates))
+	private void save(final Map<String, String> next) throws IOException {
+		if (next.equals(this.dates)) {
 			return;
-		IndexCsv.write(root.resolve(
-				FILE), HEADER, next.entrySet().stream().map(entry -> List.of(entry.getKey(), entry.getValue())).toList(), "\n", false);
-		dates.clear();
-		dates.putAll(next);
-		rebuild();
+		}
+		IndexCsv.write(this.root.resolve(ExamDates.FILE),
+				ExamDates.HEADER,
+				next.entrySet().stream().map(entry -> List.of(entry.getKey(), entry.getValue())).toList(),
+				"\n",
+				false);
+		this.dates.clear();
+		this.dates.putAll(next);
+		this.rebuild();
 	}
 }

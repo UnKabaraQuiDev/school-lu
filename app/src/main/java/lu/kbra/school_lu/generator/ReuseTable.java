@@ -16,7 +16,7 @@ final class ReuseTable {
 	private static final Comparator<Session> ORDER = Comparator.comparing(Session::section)
 			.thenComparing(Session::subject)
 			.thenComparing(Session::year)
-			.thenComparingInt((Session s) -> switch (s.season()) {
+			.thenComparingInt((final Session s) -> switch (s.season()) {
 			case "SUMMER", "ETE" -> 6;
 			case "SEPTEMBER", "SEPT" -> 9;
 			default -> 99;
@@ -33,66 +33,66 @@ final class ReuseTable {
 	private final Map<Session, Node> nodes = new HashMap<>();
 	private final Map<Session, String> tables = new HashMap<>();
 
-	void connect(Session child, String source) {
-		String[] fields = source.split(":", -1);
+	void connect(final Session child, final String source) {
+		final String[] fields = source.split(":", -1);
 		if (fields.length != 7) {
 			throw new IllegalArgumentException("Invalid SourceExam: " + source);
 		}
-		Session parent = new Session(fields[0], fields[1], fields[2], fields[3], fields[4], fields[5]);
+		final Session parent = new Session(fields[0], fields[1], fields[2], fields[3], fields[4], fields[5]);
 		PageHtml.check(parent);
-		Document type = Document.valueOf(fields[6].toUpperCase(Locale.ROOT));
-		Node from = nodes.computeIfAbsent(parent, k -> new Node());
-		Node to = nodes.computeIfAbsent(child, k -> new Node());
+		final Document type = Document.valueOf(fields[6].toUpperCase(Locale.ROOT));
+		final Node from = this.nodes.computeIfAbsent(parent, k -> new Node());
+		final Node to = this.nodes.computeIfAbsent(child, k -> new Node());
 		from.neighbours.add(child);
 		to.neighbours.add(parent);
 		from.requested.add(type);
 		to.checked.add(type);
 	}
 
-	void markSources(Session s, Set<Document> documents) {
-		Node node = nodes.get(s);
+	void markSources(final Session s, final Set<Document> documents) {
+		final Node node = this.nodes.get(s);
 		if (node != null) {
 			node.requested.stream().filter(documents::contains).forEach(node.checked::add);
 		}
 	}
 
 	// Include document-only neighbours so that every link in a rendered table has a destination.
-	void includeRelated(Set<Session> pages, Set<Session> available) {
-		nodes.values().forEach(node -> node.neighbours.retainAll(available));
-		var queue = new ArrayDeque<>(pages);
+	void includeRelated(final Set<Session> pages, final Set<Session> available) {
+		this.nodes.values().forEach(node -> node.neighbours.retainAll(available));
+		final var queue = new ArrayDeque<>(pages);
 		while (!queue.isEmpty()) {
-			Node node = nodes.get(queue.remove());
+			final Node node = this.nodes.get(queue.remove());
 			if (node != null) {
 				node.neighbours.stream().filter(pages::add).forEach(queue::add);
 			}
 		}
 	}
 
-	String render(Session current) {
-		if (!nodes.containsKey(current)) {
+	String render(final Session current) {
+		if (!this.nodes.containsKey(current)) {
 			return "";
 		}
-		if (tables.containsKey(current)) {
-			return tables.get(current);
+		if (this.tables.containsKey(current)) {
+			return this.tables.get(current);
 		}
 		// All pages in a connected group share the same table and relative link depth.
-		var group = new HashSet<Session>();
-		var columns = EnumSet.noneOf(Document.class);
-		var queue = new ArrayDeque<Session>();
+		final var group = new HashSet<Session>();
+		final var columns = EnumSet.noneOf(Document.class);
+		final var queue = new ArrayDeque<Session>();
 		queue.add(current);
 		while (!queue.isEmpty()) {
-			Session next = queue.remove();
+			final Session next = queue.remove();
 			if (group.add(next)) {
-				Node node = nodes.get(next);
+				final Node node = this.nodes.get(next);
 				columns.addAll(node.requested);
 				queue.addAll(node.neighbours);
 			}
 		}
 		if (group.stream().allMatch(s -> s.section().equals(current.section()))) {
-			group.forEach(s -> tables.put(s, ""));
+			group.forEach(s -> this.tables.put(s, ""));
 			return "";
 		}
-		StringBuilder html = new StringBuilder("""
+		final StringBuilder html = new StringBuilder("""
 
 				<div class="overflow-x-auto">
 				<table class="min-w-full text-sm border-collapse">
@@ -100,13 +100,13 @@ final class ReuseTable {
 				        <tr class="border-b">
 				            <th class="text-left px-3 py-2" data-i18n="exam">Exam</th>
 				""");
-		for (Document column : columns) {
+		for (final Document column : columns) {
 			html.append("\n            <th class=\"text-center px-3 py-2\">\n                ")
 					.append(column)
 					.append("\n            </th>\n");
 		}
 		html.append("\n        </tr>\n    </thead>\n    <tbody>\n");
-		for (Session s : group.stream().sorted(ORDER).toList()) {
+		for (final Session s : group.stream().sorted(ReuseTable.ORDER).toList()) {
 			html.append("""
 
 					        <tr class="border-b">
@@ -122,15 +122,15 @@ final class ReuseTable {
 
 					            </td>
 					""".formatted(s.section(), s.subject(), s.year(), PageHtml.slug(s)));
-			for (Document column : columns) {
+			for (final Document column : columns) {
 				html.append("\n            <td class=\"text-center px-3 py-2\">\n                ")
-						.append(nodes.get(s).checked.contains(column) ? "✅" : "❌")
+						.append(this.nodes.get(s).checked.contains(column) ? "✅" : "❌")
 						.append("\n            </td>\n");
 			}
 			html.append("\n        </tr>\n");
 		}
-		String result = html.append("\n    </tbody>\n</table>\n</div>\n").toString();
-		group.forEach(s -> tables.put(s, result));
+		final String result = html.append("\n    </tbody>\n</table>\n</div>\n").toString();
+		group.forEach(s -> this.tables.put(s, result));
 		return result;
 	}
 }

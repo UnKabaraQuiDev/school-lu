@@ -71,7 +71,7 @@ public final class RemoveDuplicatedExamsMain {
 				readable.add(pdf);
 			} else {
 				try {
-					repairLink(exams, pdf, apply, plannedDirectories);
+					RemoveDuplicatedExamsMain.repairLink(exams, pdf, apply, plannedDirectories);
 				} catch (final IOException ex) {
 					System.err.println("[WARNING] Could not repair " + exams.relativize(pdf) + ": " + ex.getMessage());
 				}
@@ -110,8 +110,8 @@ public final class RemoveDuplicatedExamsMain {
 	private static void repairLink(final Path exams, final Path child, final boolean apply, final Set<Path> plannedDirectories)
 			throws IOException {
 		final Path old = child.getParent().resolve(Files.readSymbolicLink(child)).normalize();
-		final var source = LANGUAGE.matcher(old.getFileName().toString());
-		final var alias = LANGUAGE.matcher(child.getFileName().toString());
+		final var source = RemoveDuplicatedExamsMain.LANGUAGE.matcher(old.getFileName().toString());
+		final var alias = RemoveDuplicatedExamsMain.LANGUAGE.matcher(child.getFileName().toString());
 		if (!source.find() || !alias.find() || !old.startsWith(exams) || !Files.notExists(old, NOFOLLOW_LINKS)) {
 			throw new IOException("Cannot identify a renamed parent for " + old);
 		}
@@ -126,16 +126,16 @@ public final class RemoveDuplicatedExamsMain {
 		if (Files.exists(crop, NOFOLLOW_LINKS) && !Files.isSymbolicLink(crop)) {
 			throw new IOException("Refusing to replace existing crop data at " + crop);
 		}
-		ensureCrop(parentCrop, apply, plannedDirectories);
-		change(child, target, apply);
-		if (!linksTo(crop, parentCrop)) {
-			change(crop, parentCrop, apply);
+		RemoveDuplicatedExamsMain.ensureCrop(parentCrop, apply, plannedDirectories);
+		RemoveDuplicatedExamsMain.change(child, target, apply);
+		if (!RemoveDuplicatedExamsMain.linksTo(crop, parentCrop)) {
+			RemoveDuplicatedExamsMain.change(crop, parentCrop, apply);
 		}
 	}
 
 	private static void ensureCrop(final Path directory, final boolean apply, final Set<Path> plannedDirectories) throws IOException {
 		if (!Files.isDirectory(directory) && (apply || plannedDirectories.add(directory))) {
-			change(directory, null, apply);
+			RemoveDuplicatedExamsMain.change(directory, null, apply);
 		}
 	}
 
@@ -182,7 +182,7 @@ public final class RemoveDuplicatedExamsMain {
 		final Path target = (preferred == null ? pdf : preferred).toRealPath();
 		final Path cropDirectory = ExamFiles.output(pdf);
 		final Path targetDirectory = ExamFiles.output(target);
-		ensureCrop(targetDirectory, apply, plannedDirectories);
+		RemoveDuplicatedExamsMain.ensureCrop(targetDirectory, apply, plannedDirectories);
 
 		if (pdf.equals(target)) {
 			return;

@@ -25,7 +25,7 @@ final class LanguageRenamer {
 	private ExamDates dates;
 
 	List<Path> scan(final Path root, final ExamImport.Catalog catalog) throws IOException {
-		return scan(root, catalog, false);
+		return this.scan(root, catalog, false);
 	}
 
 	List<Path> scan(final Path root, final ExamImport.Catalog catalog, final boolean dates) throws IOException {
@@ -49,27 +49,28 @@ final class LanguageRenamer {
 					catalog.add(fields);
 					catalog.index(path);
 				}
-				if (dates ? fields != null : isUnknown(path)) {
+				if (dates ? fields != null : LanguageRenamer.isUnknown(path)) {
 					pending.add(path);
 				}
 			}
 		}
 		pending.sort(Comparator.comparing(Path::toString, String.CASE_INSENSITIVE_ORDER));
-		if (dates)
+		if (dates) {
 			pending.sort(Comparator.comparing(path -> !this.dates.date(path).isEmpty()));
+		}
 		return pending;
 	}
 
 	static boolean isUnknown(final Path pdf) {
-		return UNKNOWN.matcher(pdf.getFileName().toString()).find();
+		return LanguageRenamer.UNKNOWN.matcher(pdf.getFileName().toString()).find();
 	}
 
 	static Path target(final Path pdf, final String language) {
 		final String code = ExamImport.languageFilename(language);
-		if (code.equals("VNONE")) {
+		if ("VNONE".equals(code)) {
 			throw new IllegalArgumentException("Choose a language other than VNONE.");
 		}
-		final var marker = UNKNOWN.matcher(pdf.getFileName().toString());
+		final var marker = LanguageRenamer.UNKNOWN.matcher(pdf.getFileName().toString());
 		if (!marker.find()) {
 			throw new IllegalArgumentException("The selected PDF has no VNONE language marker.");
 		}
@@ -77,7 +78,7 @@ final class LanguageRenamer {
 	}
 
 	void rename(final Path pdf, final String language) throws IOException {
-		move(pdf, target(pdf, language));
+		this.move(pdf, LanguageRenamer.target(pdf, language));
 	}
 
 	String date(final Path file) {
@@ -96,11 +97,13 @@ final class LanguageRenamer {
 		final var changes = new ArrayList<DateChange>();
 		for (final Path file : files) {
 			final var scan = cache.result(file);
-			if (scan == null || !this.dates.date(file).isEmpty())
+			if (scan == null || !this.dates.date(file).isEmpty()) {
 				continue;
+			}
 			final String date = drafts.getOrDefault(file, scan.date()).strip();
-			if (date.isEmpty())
+			if (date.isEmpty()) {
 				continue;
+			}
 			try {
 				ExamDates.validate(date);
 				changes.add(new DateChange(file, date));
@@ -144,22 +147,22 @@ final class LanguageRenamer {
 				cropMoved = true;
 			}
 			for (final var link : replacements.entrySet()) {
-				replaceLink(link.getKey(), this.links.get(link.getKey()), link.getValue());
+				LanguageRenamer.replaceLink(link.getKey(), this.links.get(link.getKey()), link.getValue());
 				changed.add(link.getKey());
 			}
 			this.dates.renamed(pdf, target);
 		} catch (final IOException failure) {
 			for (final Path link : changed) {
 				try {
-					replaceLink(link, replacements.get(link), this.links.get(link));
+					LanguageRenamer.replaceLink(link, replacements.get(link), this.links.get(link));
 				} catch (final IOException ex) {
 					failure.addSuppressed(ex);
 				}
 			}
 			if (cropMoved) {
-				rollback(newCrop, crop, failure);
+				LanguageRenamer.rollback(newCrop, crop, failure);
 			}
-			rollback(target, pdf, failure);
+			LanguageRenamer.rollback(target, pdf, failure);
 			throw failure;
 		}
 		this.links.putAll(replacements);

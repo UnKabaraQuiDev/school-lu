@@ -26,6 +26,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 
 import org.apache.pdfbox.rendering.ImageType;
@@ -112,8 +113,8 @@ final class ExamPreview extends JPanel implements AutoCloseable {
 		this.overlay = new OcrOverlay(this.sheet, scan);
 		controls.add(this.overlay.controls);
 		this.add(controls, BorderLayout.SOUTH);
-		this.scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-		this.scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+		this.scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+		this.scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_ALWAYS);
 		this.scroll.getVerticalScrollBar().setUnitIncrement(24);
 		this.scroll.getHorizontalScrollBar().setUnitIncrement(24);
 		this.add(this.scroll, BorderLayout.CENTER);

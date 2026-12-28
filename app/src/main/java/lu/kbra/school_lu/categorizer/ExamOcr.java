@@ -28,10 +28,10 @@ final class ExamOcr {
 	// Fractions of the displayed page, independent of preview zoom and render resolution.
 	record Box(int page, double x, double y, double width, double height) {
 		Rectangle pixels(final Rectangle area) {
-			return new Rectangle(area.x + (int) Math.round(x * area.width),
-					area.y + (int) Math.round(y * area.height),
-					Math.max(1, (int) Math.round(width * area.width)),
-					Math.max(1, (int) Math.round(height * area.height))).intersection(area);
+			return new Rectangle(area.x + (int) Math.round(this.x * area.width),
+					area.y + (int) Math.round(this.y * area.height),
+					Math.max(1, (int) Math.round(this.width * area.width)),
+					Math.max(1, (int) Math.round(this.height * area.height))).intersection(area);
 		}
 
 		static Box from(final int page, final Rectangle r, final Rectangle area) {
@@ -47,9 +47,10 @@ final class ExamOcr {
 		static final Result EMPTY = new Result("", null, "", null);
 
 		String season() {
-			if (date.isEmpty())
+			if (this.date.isEmpty()) {
 				return "";
-			return switch (LocalDate.parse(date).getMonthValue()) {
+			}
+			return switch (LocalDate.parse(this.date).getMonthValue()) {
 			case 1, 2 -> "SUMMER";
 			case 5, 6, 7 -> "SUMMER";
 			case 9 -> "SEPTEMBER";
@@ -58,34 +59,39 @@ final class ExamOcr {
 		}
 
 		Result replace(final Field field, final Result scan) {
-			if (field == Field.DATE && !scan.date.isEmpty())
-				return new Result(scan.date, scan.dateBox, sections, sectionBox);
-			if (field == Field.SECTIONS && !scan.sections.isEmpty())
-				return new Result(date, dateBox, scan.sections, scan.sectionBox);
+			if (field == Field.DATE && !scan.date.isEmpty()) {
+				return new Result(scan.date, scan.dateBox, this.sections, this.sectionBox);
+			}
+			if (field == Field.SECTIONS && !scan.sections.isEmpty()) {
+				return new Result(this.date, this.dateBox, scan.sections, scan.sectionBox);
+			}
 			return this;
 		}
 
 		ExamImport.Fields apply(final ExamImport.Fields values, final String namedSeason) {
-			final String season = !namedSeason.isEmpty() ? namedSeason : season();
-			return new ExamImport.Fields(sections.isEmpty() ? values.section() : sections,
+			final String season = !namedSeason.isEmpty() ? namedSeason : this.season();
+			return new ExamImport.Fields(this.sections.isEmpty() ? values.section() : this.sections,
 					values.subject(),
-					date.isEmpty() ? values.year() : date.substring(0, 4),
+					this.date.isEmpty() ? values.year() : this.date.substring(0, 4),
 					season.isEmpty() ? values.season() : season,
 					values.subtype(),
 					values.name(),
 					values.language(),
 					values.type(),
-					date.isEmpty() ? values.date() : date);
+					this.date.isEmpty() ? values.date() : this.date);
 		}
 	}
 
-	private static final Pattern DATE = Pattern.compile("(?iu)(?<!\\d)(\\d{1,2})(?:\\s*[./-]\\s*(\\d{1,2})\\s*[./-]\\s*"
-			+ "|(?:er|\\.)?\\s+(janvier|januar|january|f[eé]vrier|februar[y]?|mai|may|juin|juni|june|juillet|juli|july|septembre|september)\\s+)"
-			+ "((?:19|20)?\\d{2})(?!\\d)");
+	private static final Pattern DATE = Pattern.compile(
+			"""
+					(?iu)(?<!\\d)(\\d{1,2})(?:\\s*[./-]\\s*(\\d{1,2})\\s*[./-]\\s*\
+					|(?:er|\\.)?\\s+(janvier|januar|january|f[eé]vrier|februar[y]?|mai|may|juin|juni|june|juillet|juli|july|septembre|september)\\s+)\
+					((?:19|20)?\\d{2})(?!\\d)""");
 
 	private static int month(final java.util.regex.Matcher dates) {
-		if (dates.group(2) != null)
+		if (dates.group(2) != null) {
 			return Integer.parseInt(dates.group(2));
+		}
 		return switch (dates.group(3).toLowerCase(Locale.ROOT)) {
 		case "janvier", "januar", "january" -> 1;
 		case "fevrier", "février", "februar", "february" -> 2;
@@ -119,8 +125,9 @@ final class ExamOcr {
 		String line = "";
 		for (final String row : rows) {
 			final String[] cells = row.split("\\t", 12);
-			if (cells.length != 12 || !"5".equals(cells[0]) || cells[11].isBlank())
+			if (cells.length != 12 || !"5".equals(cells[0]) || cells[11].isBlank()) {
 				continue;
+			}
 			final String key = String.join("/", cells[2], cells[3], cells[4]);
 			text.append(key.equals(line) ? ' ' : '\n');
 			line = key;
@@ -134,17 +141,19 @@ final class ExamOcr {
 							Integer.parseInt(cells[9]))));
 		}
 		Result best = Result.EMPTY;
-		final var dates = DATE.matcher(text);
+		final var dates = ExamOcr.DATE.matcher(text);
 		while (dates.find()) {
 			int year = Integer.parseInt(dates.group(4));
-			if (year < 100)
+			if (year < 100) {
 				year += year < 70 ? 2000 : 1900;
+			}
 			try {
-				final var date = LocalDate.of(year, month(dates), Integer.parseInt(dates.group(1)));
-				final Box box = Box.from(page, bounds(words, dates.start(), dates.end()).intersection(area), area);
+				final var date = LocalDate.of(year, ExamOcr.month(dates), Integer.parseInt(dates.group(1)));
+				final Box box = Box.from(page, ExamOcr.bounds(words, dates.start(), dates.end()).intersection(area), area);
 				final var candidate = new Result(date.toString(), box, "", null);
-				if (best.date.isEmpty() || best.season().isEmpty())
+				if (best.date.isEmpty() || best.season().isEmpty()) {
 					best = candidate;
+				}
 				if (!namedSeason.isEmpty() && namedSeason.equals(candidate.season())) {
 					best = candidate;
 					break;
@@ -155,9 +164,9 @@ final class ExamOcr {
 		}
 		final var codes = new LinkedHashSet<String>();
 		Rectangle region = null;
-		final var label = LABEL.matcher(text);
+		final var label = ExamOcr.LABEL.matcher(text);
 		final int afterLabel = label.find() ? label.end() : -1;
-		final var sections = SECTION.matcher(text);
+		final var sections = ExamOcr.SECTION.matcher(text);
 		while (sections.find()) {
 			final String code = sections.group(1).toUpperCase(Locale.ROOT);
 			final int start = sections.start();
@@ -167,10 +176,11 @@ final class ExamOcr {
 			final boolean labelled = afterLabel >= 0 && start >= afterLabel && text.substring(afterLabel, start).isBlank();
 			final boolean list = text.substring(Math.max(0, start - 3), start).contains("/")
 					|| text.substring(end, Math.min(text.length(), end + 3)).contains("/");
-			if (!labelled && !list && !code.equals(sections.group(1)) && crop.width == area.width)
+			if (!labelled && !list && !code.equals(sections.group(1)) && crop.width == area.width) {
 				continue;
+			}
 			codes.add(code);
-			final Rectangle r = bounds(words, sections.start(), sections.end());
+			final Rectangle r = ExamOcr.bounds(words, sections.start(), sections.end());
 			region = region == null ? r : region.union(r);
 		}
 		return new Result(best.date,
@@ -180,6 +190,8 @@ final class ExamOcr {
 	}
 
 	static final class EngineUnavailable extends IOException {
+		private static final long serialVersionUID = 7235311072662176440L;
+
 		EngineUnavailable(final IOException cause) {
 			super("Install Tesseract and add it to PATH", cause);
 		}
@@ -199,8 +211,9 @@ final class ExamOcr {
 				crop = box.pixels(area);
 				ImageIO.write(image.getSubimage(crop.x, crop.y, crop.width, crop.height), "png", input.toFile());
 			}
-			if (Thread.interrupted())
+			if (Thread.interrupted()) {
 				throw new InterruptedException();
+			}
 			final Path output = Files.createTempFile("exam-", ".tsv");
 			try {
 				final var builder = new ProcessBuilder("tesseract",
@@ -218,15 +231,18 @@ final class ExamOcr {
 					throw new EngineUnavailable(ex);
 				}
 				try {
-					if (!process.waitFor(45, TimeUnit.SECONDS))
+					if (!process.waitFor(45, TimeUnit.SECONDS)) {
 						throw new IOException("Tesseract timed out");
-					if (process.exitValue() != 0)
+					}
+					if (process.exitValue() != 0) {
 						throw new IOException("Tesseract failed. Check the English language data.");
+					}
 				} finally {
-					if (process.isAlive())
+					if (process.isAlive()) {
 						process.destroyForcibly();
+					}
 				}
-				return parse(Files.readAllLines(output), box.page, crop, area, namedSeason);
+				return ExamOcr.parse(Files.readAllLines(output), box.page, crop, area, namedSeason);
 			} finally {
 				Files.deleteIfExists(output);
 			}

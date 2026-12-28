@@ -20,7 +20,7 @@ public final class ValidateExamsMain {
 	}
 
 	private record Entry(Path path, ExamName exam, String part, String language) {
-		static Entry read(Path path) {
+		static Entry read(final Path path) {
 			final ExamName exam = ExamName.attachment(path);
 			if (exam == null) {
 				return null;
@@ -35,22 +35,22 @@ public final class ValidateExamsMain {
 		}
 
 		boolean attachment() {
-			return path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".zip") || exam.qualifier().equals("DATA");
+			return this.path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".zip") || "DATA".equals(this.exam.qualifier());
 		}
 
-		String describe(Path root) {
-			return root.relativize(path) + " [" + language + "]";
+		String describe(final Path root) {
+			return root.relativize(this.path) + " [" + this.language + "]";
 		}
 	}
 
-	public static void main(String[] args) throws IOException {
+	public static void main(final String[] args) throws IOException {
 		if (MaintenanceOptions.help(args)) {
 			System.out.println("Usage: ValidateExamsMain [--exams-dir PATH | --repo-root PATH]");
 			return;
 		}
-		final Path root = args.length > 0 && args[0].equals("--repo-root") ? Repository.fromArgs(args).exams()
+		final Path root = args.length > 0 && "--repo-root".equals(args[0]) ? Repository.fromArgs(args).exams()
 				: MaintenanceOptions.parse(args, false).exams();
-		final List<String> errors = validate(root);
+		final List<String> errors = ValidateExamsMain.validate(root);
 		errors.forEach(System.err::println);
 		System.out.printf("Exam validation finished with %d error(s).%n", errors.size());
 		if (!errors.isEmpty()) {
@@ -58,12 +58,12 @@ public final class ValidateExamsMain {
 		}
 	}
 
-	static List<String> validate(Path exams) throws IOException {
+	static List<String> validate(final Path exams) throws IOException {
 		final Path root = exams.toAbsolutePath().normalize();
 		final List<String> errors = new ArrayList<>(ExamDates.read(root).conflicts());
 		final Map<List<String>, List<Entry>> sessions = new LinkedHashMap<>();
 		try (var paths = Files.walk(root)) {
-			for (Path path : paths.filter(ValidateExamsMain::isExam).sorted().toList()) {
+			for (final Path path : paths.filter(ValidateExamsMain::isExam).sorted().toList()) {
 				final Entry file = Entry.read(path);
 				if (file == null) {
 					errors.add("Invalid exam filename or missing language: " + root.relativize(path));
@@ -83,7 +83,7 @@ public final class ValidateExamsMain {
 						} else if (file != null && !file.language.equals(parent.language)) {
 							errors.add("Link language mismatch: " + file.describe(root) + " -> " + parent.describe(root));
 						}
-					} catch (IOException ex) {
+					} catch (final IOException ex) {
 						errors.add("Cannot read link " + path + ": " + ex.getMessage());
 						continue;
 					}
@@ -96,13 +96,13 @@ public final class ValidateExamsMain {
 						.add(file);
 			}
 		}
-		for (List<Entry> session : sessions.values()) {
+		for (final List<Entry> session : sessions.values()) {
 			final var pdfs = session.stream().filter(e -> !e.attachment()).toList();
-			for (Entry file : session) {
-				if (!file.attachment() && file.exam.qualifier().equals("STATEMENT")) {
+			for (final Entry file : session) {
+				if (!file.attachment() && "STATEMENT".equals(file.exam.qualifier())) {
 					continue;
 				}
-				final var matches = associatedPdfs(file, pdfs);
+				final var matches = ValidateExamsMain.associatedPdfs(file, pdfs);
 				if (matches.isEmpty()) {
 					if (file.attachment()) {
 						errors.add("No associated PDF: " + file.describe(root));
@@ -116,18 +116,18 @@ public final class ValidateExamsMain {
 		return errors;
 	}
 
-	private static boolean isExam(Path path) {
+	private static boolean isExam(final Path path) {
 		final String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
 		return name.endsWith(".pdf") || name.endsWith(".zip");
 	}
 
-	private static List<Entry> associatedPdfs(Entry file, List<Entry> pdfs) {
+	private static List<Entry> associatedPdfs(final Entry file, final List<Entry> pdfs) {
 		// Named supplements (e.g. FUNCTIONS) can accompany an unnamed statement.
 		var candidates = pdfs.stream().filter(p -> p.part.equals(file.part)).toList();
 		if (candidates.isEmpty() && file.attachment()) {
 			candidates = pdfs.stream().filter(p -> p.part.isEmpty()).toList();
 		}
-		final var statements = candidates.stream().filter(p -> p.exam.qualifier().equals("STATEMENT")).toList();
+		final var statements = candidates.stream().filter(p -> "STATEMENT".equals(p.exam.qualifier())).toList();
 		if (!statements.isEmpty() || !file.attachment()) {
 			candidates = statements;
 		}

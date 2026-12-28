@@ -33,57 +33,58 @@ final class OcrOverlay extends MouseAdapter {
 
 	OcrOverlay(final JComponent sheet, final BiConsumer<Field, Box> scan) {
 		this.sheet = sheet;
-		controls.add(field);
-		controls.add(rerun);
-		controls.setVisible(false);
-		field.setToolTipText("Choose a field and draw a box, drag inside to move or drag the lower right corner to resize.");
-		field.addActionListener(event -> refresh());
-		rerun.addActionListener(event -> scan.accept(selected(), boxes.get(selected())));
+		this.controls.add(this.field);
+		this.controls.add(this.rerun);
+		this.controls.setVisible(false);
+		this.field.setToolTipText("Choose a field and draw a box, drag inside to move or drag the lower right corner to resize.");
+		this.field.addActionListener(event -> this.refresh());
+		this.rerun.addActionListener(event -> scan.accept(this.selected(), this.boxes.get(this.selected())));
 		sheet.addMouseListener(this);
 		sheet.addMouseMotionListener(this);
 	}
 
 	void show(final ExamOcr.Result result, final Field changed) {
 		if (result == null) {
-			boxes.clear();
-			anchor = null;
+			this.boxes.clear();
+			this.anchor = null;
 		} else if (changed == null) {
 			// A user may already be drawing a box while the header scan finishes.
-			boxes.putIfAbsent(Field.DATE, result.dateBox());
-			boxes.putIfAbsent(Field.SECTIONS, result.sectionBox());
+			this.boxes.putIfAbsent(Field.DATE, result.dateBox());
+			this.boxes.putIfAbsent(Field.SECTIONS, result.sectionBox());
 		} else {
-			boxes.put(changed, changed == Field.DATE ? result.dateBox() : result.sectionBox());
+			this.boxes.put(changed, changed == Field.DATE ? result.dateBox() : result.sectionBox());
 		}
-		controls.setVisible(result != null);
-		refresh();
+		this.controls.setVisible(result != null);
+		this.refresh();
 	}
 
 	void page(final int index) {
-		page = index;
-		area = null;
-		anchor = null;
-		refresh();
+		this.page = index;
+		this.area = null;
+		this.anchor = null;
+		this.refresh();
 	}
 
 	private Field selected() {
-		return (Field) field.getSelectedItem();
+		return (Field) this.field.getSelectedItem();
 	}
 
 	private void refresh() {
-		final Box box = boxes.get(selected());
-		rerun.setEnabled(box != null && box.page() == page);
-		sheet.repaint();
+		final Box box = this.boxes.get(this.selected());
+		this.rerun.setEnabled(box != null && box.page() == this.page);
+		this.sheet.repaint();
 	}
 
 	void paint(final Graphics2D g, final Rectangle image) {
-		area = image;
+		this.area = image;
 		for (final Field kind : Field.values()) {
-			final Box box = boxes.get(kind);
-			if (box == null || box.page() != page)
+			final Box box = this.boxes.get(kind);
+			if (box == null || box.page() != this.page) {
 				continue;
-			final Rectangle r = box.pixels(area);
+			}
+			final Rectangle r = box.pixels(this.area);
 			g.setColor(kind == Field.DATE ? new Color(0, 115, 215) : new Color(189, 71, 0));
-			g.setStroke(new BasicStroke(kind == selected() ? 2 : 1));
+			g.setStroke(new BasicStroke(kind == this.selected() ? 2 : 1));
 			g.draw(r);
 			g.fillRect(r.x + r.width - 5, r.y + r.height - 5, 10, 10);
 		}
@@ -91,19 +92,21 @@ final class OcrOverlay extends MouseAdapter {
 
 	@Override
 	public void mousePressed(final MouseEvent event) {
-		if (!controls.isVisible() || area == null || !area.contains(event.getPoint()))
+		if (!this.controls.isVisible() || this.area == null || !this.area.contains(event.getPoint())) {
 			return;
-		anchor = event.getPoint();
-		original = null;
+		}
+		this.anchor = event.getPoint();
+		this.original = null;
 		for (final Field kind : Field.values()) {
-			final Box box = boxes.get(kind);
-			if (box == null || box.page() != page)
+			final Box box = this.boxes.get(kind);
+			if (box == null || box.page() != this.page) {
 				continue;
-			final Rectangle r = box.pixels(area);
-			resize = anchor.distance(r.getMaxX(), r.getMaxY()) <= 10;
-			if (resize || r.contains(anchor)) {
-				field.setSelectedItem(kind);
-				original = r;
+			}
+			final Rectangle r = box.pixels(this.area);
+			this.resize = this.anchor.distance(r.getMaxX(), r.getMaxY()) <= 10;
+			if (this.resize || r.contains(this.anchor)) {
+				this.field.setSelectedItem(kind);
+				this.original = r;
 				break;
 			}
 		}
@@ -111,29 +114,30 @@ final class OcrOverlay extends MouseAdapter {
 
 	@Override
 	public void mouseDragged(final MouseEvent event) {
-		if (anchor == null)
+		if (this.anchor == null) {
 			return;
+		}
 		final Point point = event.getPoint();
 		final Rectangle r;
-		if (original == null) {
-			r = new Rectangle(anchor);
+		if (this.original == null) {
+			r = new Rectangle(this.anchor);
 			r.add(point);
-		} else if (resize) {
-			r = new Rectangle(original.x, original.y, point.x - original.x, point.y - original.y);
+		} else if (this.resize) {
+			r = new Rectangle(this.original.x, this.original.y, point.x - this.original.x, point.y - this.original.y);
 		} else {
-			r = new Rectangle(original);
-			r.x = Math.max(area.x, Math.min(original.x + point.x - anchor.x, area.x + area.width - r.width));
-			r.y = Math.max(area.y, Math.min(original.y + point.y - anchor.y, area.y + area.height - r.height));
+			r = new Rectangle(this.original);
+			r.x = Math.max(this.area.x, Math.min(this.original.x + point.x - this.anchor.x, this.area.x + this.area.width - r.width));
+			r.y = Math.max(this.area.y, Math.min(this.original.y + point.y - this.anchor.y, this.area.y + this.area.height - r.height));
 		}
-		final Rectangle clipped = r.intersection(area);
+		final Rectangle clipped = r.intersection(this.area);
 		if (clipped.width >= 5 && clipped.height >= 5) {
-			boxes.put(selected(), Box.from(page, clipped, area));
-			refresh();
+			this.boxes.put(this.selected(), Box.from(this.page, clipped, this.area));
+			this.refresh();
 		}
 	}
 
 	@Override
 	public void mouseReleased(final MouseEvent event) {
-		anchor = null;
+		this.anchor = null;
 	}
 }
