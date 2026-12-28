@@ -3,6 +3,8 @@ package lu.kbra.school_lu.endpoints;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.http.CacheControl;
@@ -112,7 +114,11 @@ public class HistoryController {
 		return this.userExerciseTable.byUserAndOffsetAndLimitAnyStatus(userData, status, (page - 1) * pageSize, pageSize)
 				.stream()
 				.map(o -> {
-					final ExerciseData exercise = this.exerciseTable.byId(o.getExerciseId()).get();
+					final Optional<ExerciseData> exOpt = this.exerciseTable.byId(o.getExerciseId());
+					if (exOpt.isEmpty()) {
+						return null;
+					}
+					final ExerciseData exercise = exOpt.get();
 					final ExamData examData = this.examTable.byExercise(exercise);
 
 					final String subjectName = this.subjectTable.nameByExam(examData);
@@ -138,6 +144,7 @@ public class HistoryController {
 							o.getStatus(),
 							o.getTimestamp());
 				})
+				.filter(Objects::nonNull)
 				.toList();
 	}
 
