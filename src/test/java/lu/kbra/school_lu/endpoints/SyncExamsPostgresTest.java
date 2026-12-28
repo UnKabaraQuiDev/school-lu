@@ -1,0 +1,123 @@
+package lu.kbra.school_lu.endpoints;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.boot.SpringApplication;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import lu.kbra.school_lu.SlMain;
+
+/**
+ * Uses a disposable PostgreSQL instance; creates and removes its own database. Run with
+ * SCHOOL_LU_TEST_DB_PORT and mvn test -DargLine=--add-opens=java.base/java.lang=ALL-UNNAMED,
+ * matching the PCLib JVM option already used by the application's Dockerfile.
+ */
+@EnabledIfEnvironmentVariable(named = "SCHOOL_LU_TEST_DB_PORT", matches = "[0-9]+")
+class SyncExamsPostgresTest {
+
+	private static final String INDEX = """
+			Section,Subject,Year,Season,Subtype,Name,Language,Qualifier,Attachement,Source,Date
+			CB,PHYSI,2019,SEPTEMBER,REP,,VFRENCH,STATEMENT,rep.pdf,,2019-09-23
+			CB,PHYSI,2019,SEPTEMBER,REP,,VFRENCH,SOLUTION,solution.pdf,,
+			CB,PHYSI,2019,SEPTEMBER,AJOU,,VFRENCH,STATEMENT,ajou.pdf,,
+			CB,PHYSI,2019,SEPTEMBER,REP,AJOU,VFRENCH,STATEMENT,alias-ajou.pdf,CB:PHYSI:2019:SEPTEMBER:AJOU:VFRENCH:STATEMENT,
+			CC,PHYSI,2019,SEPTEMBER,REP,,VFRENCH,STATEMENT,alias-rep.pdf,CB:PHYSI:2019:SEPTEMBER:REP:VFRENCH:STATEMENT,
+			""";
+	private static final String EXERCISES = """
+			Section,Subject,Year,Season,Subtype,Name,Source,Exercise Index,Qualifier,Alternative Index,Additive box,Subtractive boxes,Attachment,Tags,SourceExam
+			CB,PHYSI,2019,SEPTEMBER,REP,VFRENCH,rep.pdf,1,STATEMENT,0,"((0, 0), (10, 20))",,rep/1.webp,,
+			CC,PHYSI,2019,SEPTEMBER,REP,VFRENCH,alias-rep.pdf,1,STATEMENT,0,"((0, 0), (10, 20))",,alias-rep/1.webp,,CB:PHYSI:2019:SEPTEMBER:REP:VFRENCH:STATEMENT
+			""";
+
+	private static long count(final Connection connection, final String sql) throws Exception {
+		try (Statement statement = connection.createStatement(); ResultSet result = statement.executeQuery(sql)) {
+			assertTrue(result.next());
+			return result.getLong(1);
+		}
+	}
+
+	@Test
+	void repeatedImportsReuseDocumentsAndPartsEvenWhenLinkedPartNamesCollide() throws Exception {
+		final String database = "sync_regression_" + UUID.randomUUID().toString().replace("-", "");
+		final String port = System.getenv("SCHOOL_LU_TEST_DB_PORT");
+		final String password = System.getenv().getOrDefault("SCHOOL_LU_TEST_DB_PASSWORD", "sync-test");
+		final String address = "jdbc:postgresql://127.0.0.1:" + port + "/";
+		try {
+			try (var context = SpringApplication.run(SlMain.class,
+					"--server.address=127.0.0.1",
+					"--server.port=0",
+					"--management.server.port=0",
+					"--pclib.db.postgres-main.host=127.0.0.1",
+					"--pclib.db.postgres-main.port=" + port,
+					"--pclib.db.postgres-main.password=" + password,
+					"--pclib.db.postgres-main.name=" + database,
+					"--app.security.remember-me.sk=sync-test",
+					"--app.index.sync-key=sync-test");
+					Connection connection = DriverManager.getConnection(address + database, "postgres", password)) {
+				final var mvc = MockMvcBuilders.standaloneSetup(context.getBean(CiIndexController.class)).build();
+				long document = 0;
+				long part = 0;
+				for (int pass = 0; pass < 3; pass++) {
+					final var pending = mvc.perform(multipart("/ci/index/exams")
+							.file(new MockMultipartFile("file", "index.csv", "text/csv", INDEX.getBytes(StandardCharsets.UTF_8)))
+							.header("X-Index-Sync-Key", "sync-test")).andReturn();
+					assertFalse(pending.getAsyncResult(15000) instanceof Throwable);
+					final var response = mvc.perform(asyncDispatch(pending)).andReturn().getResponse();
+					assertEquals(200, response.getStatus());
+					assertTrue(response.getContentAsString().contains("event:complete"));
+					assertFalse(response.getContentAsString().contains("event:warning"));
+					assertEquals(3, count(connection, "SELECT count(*) FROM exam_attachment"));
+					assertEquals(2, count(connection, "SELECT count(*) FROM exam_part"));
+					assertEquals(3, count(connection, "SELECT count(*) FROM exam"));
+					assertEquals(4, count(connection, "SELECT count(*) FROM exam_part_exam"));
+					if (pass == 0) {
+						document = count(connection, "SELECT id FROM exam_attachment WHERE location='rep.pdf'");
+						part = count(connection, "SELECT exam_part_id FROM exam_attachment WHERE location='rep.pdf'");
+					} else {
+						assertEquals(document, count(connection, "SELECT id FROM exam_attachment WHERE location='rep.pdf'"));
+						assertEquals(part, count(connection, "SELECT exam_part_id FROM exam_attachment WHERE location='rep.pdf'"));
+					}
+				}
+				assertEquals(1,
+						count(connection, "SELECT count(*) FROM exam_attachment WHERE location='rep.pdf' AND usage_date='2019-09-23'"));
+				assertEquals(1,
+						count(connection,
+								"SELECT count(DISTINCT exam_part_id) FROM exam_attachment WHERE location IN ('rep.pdf','solution.pdf')"));
+				assertEquals(1,
+						count(connection,
+								"SELECT count(*) FROM pg_constraint WHERE conrelid='exam_attachment'::regclass "
+										+ "AND contype='u' AND pg_get_constraintdef(oid)='UNIQUE (location)'"));
+				for (int pass = 0; pass < 2; pass++) {
+					final var pending = mvc.perform(multipart("/ci/index/exercises")
+							.file(new MockMultipartFile("file", "index.csv", "text/csv", EXERCISES.getBytes(StandardCharsets.UTF_8)))
+							.header("X-Index-Sync-Key", "sync-test")).andReturn();
+					assertFalse(pending.getAsyncResult(15000) instanceof Throwable);
+					final var response = mvc.perform(asyncDispatch(pending)).andReturn().getResponse();
+					assertTrue(response.getContentAsString().contains("event:complete"));
+					assertFalse(response.getContentAsString().contains("event:warning"));
+					assertEquals(1, count(connection, "SELECT count(*) FROM exercise"));
+					assertEquals(1, count(connection, "SELECT count(*) FROM exercise_attachment"));
+					assertEquals(part, count(connection, "SELECT exam_part_id FROM exercise"));
+					assertEquals(document, count(connection, "SELECT exam_attachment_id FROM exercise_attachment"));
+					assertEquals(3, count(connection, "SELECT count(*) FROM exam_attachment"));
+				}
+			}
+		} finally {
+			try (Connection admin = DriverManager.getConnection(address + "postgres", "postgres", password);
+					Statement statement = admin.createStatement()) {
+				statement.execute("DROP DATABASE IF EXISTS " + database + " WITH (FORCE)");
+			}
+		}
+	}
+}

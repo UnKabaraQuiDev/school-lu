@@ -3,10 +3,12 @@ package lu.kbra.school_lu.endpoints;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
@@ -62,6 +64,49 @@ public class SyncExamsController {
 			throw new IllegalArgumentException("Invalid language at record " + record.getRecordNumber());
 		}
 		return name == null ? language : name + "_" + language;
+	}
+
+	static String reference(final CSVRecord record) {
+		final String name = partName(record);
+		return normalizeReference(String.join(":",
+				record.get("Section"),
+				record.get("Subject"),
+				record.get("Year"),
+				record.get("Season"),
+				record.get("Subtype"),
+				name == null ? "" : name,
+				record.get("Qualifier")));
+	}
+
+	static String normalizeReference(final String reference) {
+		final String[] tokens = reference.split(":", -1);
+		if (tokens.length != 7) {
+			throw new IllegalArgumentException("Invalid source reference: " + reference);
+		}
+		tokens[0] = tokens[0].toUpperCase(Locale.ROOT);
+		tokens[1] = tokens[1].toUpperCase(Locale.ROOT);
+		tokens[6] = tokens[6].trim().toUpperCase(Locale.ROOT);
+		final ExamSeason season = ExamSeason.fromCsv(tokens[3]);
+		if (season != null) {
+			tokens[3] = season.name();
+		}
+		return String.join(":", tokens);
+	}
+
+	static String sourceLocation(final String source, final Map<String, CSVRecord> records) {
+		String key = normalizeReference(source);
+		final Set<String> seen = new HashSet<>();
+		while (seen.add(key)) {
+			final CSVRecord record = records.get(key);
+			if (record == null) {
+				return null; // Partial uploads can still resolve a previously imported source below.
+			}
+			if (record.get("Source").isBlank()) {
+				return PCUtils.nullIfBlank(record.get("Attachement"));
+			}
+			key = normalizeReference(record.get("Source"));
+		}
+		throw new IllegalArgumentException("Cyclic source reference: " + source);
 	}
 
 	private final SectionTable sectionTable;
@@ -163,6 +208,17 @@ public class SyncExamsController {
 				records.sort(java.util.Comparator.comparing(row -> !row.get("Source").isBlank()));
 
 				final int rowCount = records.size();
+				final Map<String, CSVRecord> recordsByReference = new HashMap<>();
+				final Map<String, List<String>> locationsByPart = new HashMap<>();
+				final Map<String, ExamPartData> partsByReference = new HashMap<>();
+				for (final CSVRecord row : records) {
+					final String key = reference(row);
+					recordsByReference.put(key, row);
+					if (row.get("Source").isBlank()) {
+						locationsByPart.computeIfAbsent(key.substring(0, key.lastIndexOf(':')), ignored -> new ArrayList<>())
+								.add(row.get("Attachement"));
+					}
+				}
 
 				final Map<String, SectionData> sectionDatas = new HashMap<>();
 				final Map<String, Map<String, SubjectData>> subjectDatas = new HashMap<>();
@@ -246,56 +302,72 @@ public class SyncExamsController {
 					examData = examTable.loadUniqueIfExistsElseInsert(new ExamData(subjectData.getId(), year, season, subtype));
 
 					if (source != null) {
-						final String[] sourceTokens = source.split(":");
-						final String sourceSection = sourceTokens[0];
-						final String sourceSubject = sourceTokens[1];
-						final int sourceYear = Integer.parseInt(sourceTokens[2]);
-						final ExamSeason sourceSeason = ExamSeason.fromCsv(sourceTokens[3]);
-						final ExamType sourceSubtype = switch (sourceTokens[4]) {
-						case "NORMAL" -> ExamType.NORMAL;
-						case "REP" -> ExamType.REP;
-						case "AJOU" -> ExamType.AJOU;
-						default -> null;
-						};
-						final String sourceName = PCUtils.nullIfBlank(sourceTokens[5]);
-						final ExamAttachmentType sourceQualifier = switch (sourceTokens[6]) {
-						case "SOLUTION" -> ExamAttachmentType.SOLUTION;
-						case "STATEMENT" -> ExamAttachmentType.STATEMENT;
-						case "ORAL" -> ExamAttachmentType.ORAL;
-						case "DATA" -> ExamAttachmentType.DATA;
-						default -> null;
-						};
-
-						final ExamData parentExamData = examTable
-								.bySectionSubjectYearSeasonSubtype(sourceSection, sourceSubject, sourceYear, sourceSeason, sourceSubtype);
-						if (parentExamData == null) {
-							emitter.send(SseEmitter.event().name("warning").data("Parent exam not found: " + source));
-							continue;
+						final String sourceLocation = sourceLocation(source, recordsByReference);
+						if (sourceLocation != null) {
+							// Resolve the real PDF, including rows inserted in this transaction. A shared
+							// part's name can occur more than once among an exam's linked parts.
+							examAttachmentData = examAttachmentTable.loadUniqueIfExists(new ExamAttachmentData(sourceLocation))
+									.orElse(null);
+						} else {
+							final String[] tokens = normalizeReference(source).split(":", -1);
+							final ExamData parent = examTable.bySectionSubjectYearSeasonSubtype(tokens[0],
+									tokens[1],
+									Integer.parseInt(tokens[2]),
+									ExamSeason.fromCsv(tokens[3]),
+									ExamType.valueOf(tokens[4]));
+							examAttachmentData = parent == null ? null
+									: examAttachmentTable.byExamAndPartNameAndQualifier(parent,
+											PCUtils.nullIfBlank(tokens[5]),
+											ExamAttachmentType.valueOf(tokens[6]));
 						}
-
-						examPartData = examPartTable.byExamAndPartName(parentExamData, sourceName);
-						if (examPartData == null) {
-							emitter.send(SseEmitter.event().name("warning").data("Parent exam part not found: " + source));
-							continue;
-						}
-
-						examAttachmentData = examAttachmentTable
-								.loadUniqueIfExistsElseInsert(new ExamAttachmentData(examPartData.getId(), qualifier, attachment));
 						if (examAttachmentData == null) {
-							emitter.send(SseEmitter.event().name("warning").data("Parent exam attachement not found: " + source));
+							emitter.send(SseEmitter.event().name("warning").data("Source attachment not found: " + source));
 							continue;
 						}
+						examPartData = examPartTable.load(new ExamPartData(examAttachmentData.getExamPartId()));
 					} else {
-						examPartData = examPartTable.byExamAndPartName(examData, name);
-						if (examPartData == null) {
-							examPartData = examPartTable.insert(new ExamPartData(name));
+						final String key = reference(record);
+						final String partKey = key.substring(0, key.lastIndexOf(':'));
+						final ExamAttachmentData existing = examAttachmentTable.loadUniqueIfExists(new ExamAttachmentData(attachment))
+								.orElse(null);
+						if (existing != null) {
+							// Location is globally unique: keep the document's actual owning part.
+							examAttachmentData = existing;
+							examPartData = examPartTable.load(new ExamPartData(existing.getExamPartId()));
+						} else {
+							examPartData = partsByReference.get(partKey);
+							if (examPartData == null) {
+								// Another qualifier may already identify this part, even if this PDF was renamed.
+								for (final String sibling : locationsByPart.get(partKey)) {
+									final ExamAttachmentData known = examAttachmentTable.loadUniqueIfExists(new ExamAttachmentData(sibling))
+											.orElse(null);
+									if (known != null) {
+										examPartData = examPartTable.load(new ExamPartData(known.getExamPartId()));
+										break;
+									}
+								}
+							}
+							if (examPartData == null) {
+								examPartData = examPartTable.byExamAndPartName(examData, name);
+								if (examPartData == null) {
+									examPartData = examPartTable.insert(new ExamPartData(name));
+								}
+							}
+							final ExamAttachmentData slot = examAttachmentTable
+									.loadUniqueIfExists(new ExamAttachmentData(examPartData.getId(), qualifier))
+									.orElse(null);
+							if (slot == null) {
+								examAttachmentData = examAttachmentTable
+										.insert(new ExamAttachmentData(examPartData.getId(), qualifier, attachment));
+							} else {
+								slot.setLocation(attachment);
+								examAttachmentData = examAttachmentTable.update(slot);
+							}
 						}
-
-						examAttachmentData = examAttachmentTable
-								.loadUniqueIfExistsElseInsert(new ExamAttachmentData(examPartData.getId(), qualifier, attachment));
+						partsByReference.put(partKey, examPartData);
 					}
 
-					if (record.isMapped("Date")) {
+					if (source == null && record.isMapped("Date")) {
 						final String rawDate = record.get("Date").strip();
 						final LocalDate usageDate = rawDate.isEmpty() ? null : LocalDate.parse(rawDate);
 						if (!java.util.Objects.equals(usageDate, examAttachmentData.getUsageDate())) {
