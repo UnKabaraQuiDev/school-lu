@@ -1123,6 +1123,387 @@
       ],
       "title": "Resources usage",
       "type": "timeseries"
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "Rate limiting",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 19,
+      "title": "Current usage vs threshold \u2014 $rate_action / $rate_window",
+      "type": "barchart",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-users"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 16,
+        "h": 13
+      },
+      "description": "Live counts for the 12 busiest matching IPs in the selected action/window. Blue is the current admitted count; red is the configured threshold. Denied requests do not consume more allowance. Search by IP or last verified username / temporary session ID above. Limits are shared per IP; the last identity is context, not a separate user allowance. Requests from the same IP may belong to multiple users. Unidentified means no verified identity has been observed. Counters reset at UTC window boundaries.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "method": "GET",
+          "urlPath": "/rate-limits",
+          "params": [
+            [
+              "action",
+              "$rate_action"
+            ],
+            [
+              "window",
+              "$rate_window"
+            ],
+            [
+              "ip",
+              "$rate_ip"
+            ],
+            [
+              "user",
+              "$rate_user"
+            ],
+            [
+              "limit",
+              "12"
+            ]
+          ],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "Client",
+              "jsonPath": "$[*].client",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Current",
+              "jsonPath": "$[*].current",
+              "type": "number",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Threshold",
+              "jsonPath": "$[*].threshold",
+              "type": "number",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "axisPlacement": "auto",
+            "axisLabel": "Requests in selected window",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Current"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Client",
+        "stacking": "none",
+        "showValue": "always",
+        "groupWidth": 0.8,
+        "barWidth": 0.9,
+        "fullHighlight": true,
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "title": "Rejected requests by IP \u2014 $rate_action / $rate_window",
+      "type": "barchart",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-users"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 41,
+        "w": 8,
+        "h": 13
+      },
+      "description": "Rejections during the selected fixed window for the same 12 matching IPs. A request can be rejected by more than one exhausted window. Identity is the last verified identity seen for the shared IP allowance. Counts return to zero when that window resets.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "method": "GET",
+          "urlPath": "/rate-limits",
+          "params": [
+            [
+              "action",
+              "$rate_action"
+            ],
+            [
+              "window",
+              "$rate_window"
+            ],
+            [
+              "ip",
+              "$rate_ip"
+            ],
+            [
+              "user",
+              "$rate_user"
+            ],
+            [
+              "limit",
+              "12"
+            ]
+          ],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "Client",
+              "jsonPath": "$[*].client",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Rejected",
+              "jsonPath": "$[*].rejected",
+              "type": "number",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "axisPlacement": "auto",
+            "axisLabel": "Rejected requests in selected window",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rejected"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Client",
+        "stacking": "none",
+        "showValue": "always",
+        "groupWidth": 0.8,
+        "barWidth": 0.9,
+        "fullHighlight": true,
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 24,
+        "h": 8
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (window) (rate(school_rate_limit_rejections_total{action=\"$rate_action\"}[$__rate_interval]))",
+          "legendFormat": "{{window}} limit",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(school_rate_limit_capacity_rejections_total{action=\"$rate_action\"}[$__rate_interval]))",
+          "legendFormat": "Tracker capacity",
+          "range": true
+        }
+      ],
+      "title": "Rejection rate by limit level \u2014 $rate_action",
+      "type": "timeseries",
+      "description": "Rejections per second across all IPs for the selected action, split by exhausted window. IP and identity search filters apply to the live bar charts only. One rejected request can exhaust several windows. Tracker capacity means the in-memory IP tracker was full."
     }
   ],
   "preload": false,
@@ -1130,7 +1511,111 @@
   "schemaVersion": 41,
   "tags": [],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "rate_action",
+        "label": "Rate-limit action",
+        "type": "custom",
+        "query": "REQUEST,TEMPORARY_CREATION,REGISTRATION,REPORT,LINK",
+        "current": {
+          "text": "REQUEST",
+          "value": "REQUEST"
+        },
+        "options": [
+          {
+            "text": "REQUEST",
+            "value": "REQUEST",
+            "selected": true
+          },
+          {
+            "text": "TEMPORARY_CREATION",
+            "value": "TEMPORARY_CREATION",
+            "selected": false
+          },
+          {
+            "text": "REGISTRATION",
+            "value": "REGISTRATION",
+            "selected": false
+          },
+          {
+            "text": "REPORT",
+            "value": "REPORT",
+            "selected": false
+          },
+          {
+            "text": "LINK",
+            "value": "LINK",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "rate_window",
+        "label": "Rate-limit window",
+        "type": "custom",
+        "query": "10m,1h,1d,1w",
+        "current": {
+          "text": "10m",
+          "value": "10m"
+        },
+        "options": [
+          {
+            "text": "10m",
+            "value": "10m",
+            "selected": true
+          },
+          {
+            "text": "1h",
+            "value": "1h",
+            "selected": false
+          },
+          {
+            "text": "1d",
+            "value": "1d",
+            "selected": false
+          },
+          {
+            "text": "1w",
+            "value": "1w",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "rate_ip",
+        "label": "Rate-limit IP search",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "rate_user",
+        "label": "Last identity search",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      }
+    ]
   },
   "time": {
     "from": "now-24h",

@@ -74,3 +74,38 @@ startup through its existing automatic schema migration.
 The Errors & Logs dashboard includes the latest 100 audit records. The selected
 account's audit trail is also shown in User Management. PostgreSQL audit history
 is independent of Loki's application-log retention.
+
+The main monitoring dashboard includes **Rate limiting** graphs. Select an action
+(REQUEST, TEMPORARY_CREATION, REGISTRATION, REPORT, or LINK) and a window (10m,
+1h, 1d, or 1w). The grouped bar chart shows each IP's current admitted count next
+to its configured threshold; the adjacent chart shows that IP's rejections in
+the selected window. The 12 matching IPs with the highest current usage are
+shown. Use the IP and last-identity searches to inspect a particular client.
+
+The allowance is shared per IP and action. The label shows the last verified
+registered username or `temporary:<id>` seen for that IP; it is context for the
+shared allowance. Multiple users may share an IP. `unidentified` means no verified
+identity has been observed. Passwords, bearer tokens, and temporary link codes
+are excluded. Client snapshots are available through the existing protected
+datasource at `GET /management/grafana/rate-limits` (also `/management/rate-limits`
+for browser managers), using `action`, `window`, `ip`, `user`, and `limit`
+parameters. Results are limited to 100 clients and require MANAGE_USER_ACCESS or
+the existing Grafana key and configured Grafana username.
+
+The snapshot is read-only and shows zero when a window expires, even if the IP
+has sent no new requests. Windows align to UTC boundaries; weeks begin Monday.
+Denied requests do not increase the admitted count. A request can be rejected by
+several exhausted windows, each counted separately. Retry-After reflects the
+longest exhausted window. Counters and identity attribution are in memory and
+reset when the backend restarts; inactive client entries expire after the week
+resets.
+Dashboard HTTP queries count toward the REQUEST allowance like other requests.
+
+The rejection-rate graph preserves incident history in Prometheus using
+`school_rate_limit_rejections_total{action,window}` and
+`school_rate_limit_capacity_rejections_total{action}`. It shows all four levels
+for the selected action, across all clients; IP/identity search filters apply to
+the live bar charts. Individual IPs and usernames are kept in the protected
+snapshot endpoint rather than Prometheus labels. Tracker-capacity rejections
+mean the existing 100,000-entry IP tracker was full. Deploy the backend and
+recreate Grafana to load these panels; the existing datasource and key are reused.

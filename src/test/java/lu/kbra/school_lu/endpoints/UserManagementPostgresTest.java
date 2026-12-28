@@ -101,6 +101,11 @@ class UserManagementPostgresTest {
 	void requiresBothGrafanaKeyAndConfiguredIdentityAndKeepsCsrfForBrowserWrites() throws Exception {
 		var user = account("scope-test");
 		mvc.perform(get("/management/grafana/users")).andExpect(status().isForbidden());
+		mvc.perform(get("/management/grafana/rate-limits")).andExpect(status().isForbidden());
+		mvc.perform(grafana(get("/management/grafana/rate-limits")))
+				.andExpect(status().isOk())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].threshold").value(600));
+		mvc.perform(grafana(get("/management/grafana/rate-limits")).param("window", "invalid")).andExpect(status().isBadRequest());
 		mvc.perform(
 				get("/management/grafana/users").header("X-Issue-Management-Key", "management-test-key").header("X-Grafana-User", "viewer"))
 				.andExpect(status().isForbidden());
