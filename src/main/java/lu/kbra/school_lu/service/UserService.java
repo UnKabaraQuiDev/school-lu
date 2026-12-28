@@ -29,6 +29,13 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserService implements UserDetailsService {
 
+	private final AuditService audit;
+
+	private UserData created(UserData user) {
+		audit.record(lu.kbra.school_lu.data.LogType.ACCOUNT_CREATED, "Account created", "userId=" + user.getId(), user.getId());
+		return user;
+	}
+
 	private final UserTable userTable;
 	private final UserExerciseTable userExerciseTable;
 	private final UserConfigTable userConfigTable;
@@ -78,7 +85,7 @@ public class UserService implements UserDetailsService {
 		user.setEnabled(true);
 
 		if (progressSource == null || !progressSource.isFake()) {
-			return this.userTable.insertAndReload(user);
+			return created(this.userTable.insertAndReload(user));
 		}
 
 		try (DeferredDBTransaction transaction = this.userTable.getDatabase().createTransaction()) {
@@ -96,7 +103,7 @@ public class UserService implements UserDetailsService {
 					.toList());
 
 			transaction.commit();
-			return registered;
+			return created(registered);
 		}
 	}
 
@@ -107,12 +114,14 @@ public class UserService implements UserDetailsService {
 
 		user.setLastLogin(Instant.now());
 		this.userTable.updateAndReload(user);
+		audit.record(lu.kbra.school_lu.data.LogType.LOGIN, "User logged in", "userId=" + user.getId(), user.getId());
 	}
 
 	@Override
 	public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
 		final UserData userData = this.userTable.byUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found"));
-		return new User(userData.getUsername(), userData.getPasswordHash(), userData.isEnabled(), true, true, true, List.of());
+		return new User(userData
+				.getUsername(), userData.getPasswordHash(), userData.isEnabled() && !userData.isSuspended(), true, true, true, List.of());
 	}
 
 }

@@ -15,12 +15,14 @@ import lombok.RequiredArgsConstructor;
 @Configuration
 @RequiredArgsConstructor
 public class WebMvcConfig implements WebMvcConfigurer {
+	private final AuditInterceptor auditInterceptor;
 
 	private final CurrentUserArgumentResolver currentUserArgumentResolver;
 	private final TrainingAccounts trainingAccounts;
 
 	@Override
 	public void addInterceptors(final InterceptorRegistry registry) {
+		registry.addInterceptor(this.auditInterceptor);
 		registry.addInterceptor(this.trainingAccounts).excludePathPatterns("/learn/link", "/register", "/error");
 	}
 

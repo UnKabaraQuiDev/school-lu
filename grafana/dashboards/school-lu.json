@@ -29,6 +29,11 @@
       "title": "Errors & Logs",
       "type": "link",
       "url": "/d/school-lu-errors/school-lu-errors-logs"
+    },
+    {
+      "title": "User Management",
+      "type": "link",
+      "url": "/d/school-lu-users/user-management"
     }
   ],
   "panels": [

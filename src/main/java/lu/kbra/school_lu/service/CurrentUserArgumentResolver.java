@@ -41,14 +41,22 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
 		final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
 		if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
-			return this.userService.get(authentication);
+			final UserData user = this.userService.get(authentication);
+			if (!user.isEnabled() || user.isSuspended())
+				throw new AccessDeniedException("Account access disabled");
+			webRequest.setAttribute("audit.actor", "user:" + user.getId(), 0);
+			webRequest.setAttribute("audit.targetUserId", user.getId(), 0);
+			return user;
 		}
 		final Temporary temporary = parameter.getParameterAnnotation(CurrentUser.class).temporary();
 		if (temporary == Temporary.DENY) {
 			throw new AccessDeniedException("User is not authenticated");
 		}
-		return this.trainingAccounts.current(webRequest.getNativeRequest(HttpServletRequest.class),
+		final UserData temporaryUser = this.trainingAccounts.current(webRequest.getNativeRequest(HttpServletRequest.class),
 				webRequest.getNativeResponse(HttpServletResponse.class),
 				temporary == Temporary.CREATE);
+		webRequest.setAttribute("audit.actor", "temporary:" + temporaryUser.getId(), 0);
+		webRequest.setAttribute("audit.targetUserId", temporaryUser.getId(), 0);
+		return temporaryUser;
 	}
 }

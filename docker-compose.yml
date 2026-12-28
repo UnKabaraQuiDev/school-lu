@@ -98,7 +98,7 @@ services:
       GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://${GRAFANA_HOST:-localhost}:${GRAFANA_PORT}/}
       GF_PLUGINS_PREINSTALL_SYNC: marcusolsson-json-datasource@1.4.6
       GF_DATAPROXY_SEND_USER_HEADER: "true"
-      GF_SECURITY_ACTIONS_ALLOW_POST_URL: /api/datasources/proxy/uid/school-lu-issues/*/status
+      GF_SECURITY_ACTIONS_ALLOW_POST_URL: /api/datasources/proxy/uid/school-lu-issues/*/status,/api/datasources/proxy/uid/school-lu-users/*
       GRAFANA_ISSUE_KEY: ${GRAFANA_ISSUE_KEY:?Set GRAFANA_ISSUE_KEY}
     ports:
       - "${GRAFANA_PORT:?Set GRAFANA_PORT to CONTAINER_PORT + 1}:3000"

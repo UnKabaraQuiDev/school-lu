@@ -67,6 +67,10 @@ public class UserData implements DatabaseEntry {
 	@Column
 	private boolean enabled;
 
+	@Column
+	@DefaultValue("false")
+	private boolean suspended;
+
 	public UserData(final Long id) {
 		this.id = id;
 	}

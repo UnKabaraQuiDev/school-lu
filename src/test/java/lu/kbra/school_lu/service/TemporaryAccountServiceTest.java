@@ -25,7 +25,9 @@ class TemporaryAccountServiceTest {
 
 	private final Instant now = Instant.parse("2026-12-15T12:00:00Z");
 	private final UserTable users = mock(UserTable.class);
-	private final TemporaryAccountService service = new TemporaryAccountService(users, Clock.fixed(now, ZoneOffset.UTC));
+	private final TemporaryAccountService service = new TemporaryAccountService(users,
+			Clock.fixed(now, ZoneOffset.UTC),
+			mock(AuditService.class));
 
 	private UserData account(Instant last) {
 		UserData user = new UserData("ABC12", "ABC12@school-lu.kbra.lu", UserData.TEMPORARY_PREFIX + UUID.randomUUID());
