@@ -44,6 +44,12 @@ public class ExamAttachmentData implements DatabaseEntry {
 	private String location;
 
 	@Column
+	@Nullable
+	@Unique(3)
+	@MaxLength(64)
+	private String sha256;
+
+	@Column
 	@MaxLength(32)
 	@Nullable
 	private String language;

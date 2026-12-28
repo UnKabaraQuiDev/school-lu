@@ -1,7 +1,5 @@
 package lu.kbra.school_lu.db.table;
 
-import java.util.Optional;
-
 import org.springframework.stereotype.Component;
 
 import lu.kbra.pclib.db.annotations.entry.Nullable;
@@ -20,16 +18,6 @@ public abstract class ExamAttachmentTable extends DeferredDatabaseTable<ExamAtta
 	public ExamAttachmentTable(final DeferredDatabase database) {
 		super(database);
 	}
-
-	public Optional<ExamAttachmentData> byIndexKey(final String indexKey) {
-		// Use the transaction-bound table, including canonical rows inserted earlier in this import.
-		final ExamAttachmentData key = new ExamAttachmentData();
-		key.setIndexKey(indexKey);
-		return this.loadUniqueIfExists(key);
-	}
-
-	@Query(distinct = true, retColumns = { "{M:examPartId}" })
-	public abstract Optional<Long> partIdByIndexKeyLike(@Param(value = "{M:indexKey}", comparator = "LIKE") String pattern);
 
 	@Query(
 			distinct = true,
