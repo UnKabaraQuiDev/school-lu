@@ -198,6 +198,12 @@ public class SyncExercisesController {
 				records.sort(java.util.Comparator.comparing(row -> !row.get("SourceExam").isBlank()));
 
 				final int rowCount = records.size();
+				final Map<String, String> sourceLocations = new HashMap<>();
+				for (final CSVRecord row : records) {
+					if (row.get("SourceExam").isBlank()) {
+						sourceLocations.put(SyncExamsController.reference(row), row.get("Source"));
+					}
+				}
 
 				final Map<String, SectionData> sectionDatas = new HashMap<>();
 				final Map<String, Map<String, SubjectData>> subjectDatas = new HashMap<>();
@@ -311,16 +317,50 @@ public class SyncExercisesController {
 						continue;
 					}
 
-					if (source != null) {
-						// Symlinks reuse the canonical document; they never replace its path or metadata.
-						examAttachmentData = attachmentResolver.source(source).orElse(null);
+					final ExamAttachmentData existing = source == null
+							? examAttachmentTable.loadUniqueIfExists(new ExamAttachmentData(attachement)).orElse(null)
+							: null;
+					if (existing != null) {
+						examAttachmentData = existing;
+						examPartData = examPartTable.load(new ExamPartData(existing.getExamPartId()));
+					} else if (source != null) {
+						final String sourceLocation = sourceLocations.get(SyncExamsController.normalizeReference(source));
+						if (sourceLocation != null) {
+							examAttachmentData = examAttachmentTable.loadUniqueIfExists(new ExamAttachmentData(sourceLocation))
+									.orElse(null);
+						} else {
+							final String[] tokens = SyncExamsController.normalizeReference(source).split(":", -1);
+							final ExamData parent = examTable.bySectionSubjectYearSeasonSubtype(tokens[0],
+									tokens[1],
+									Integer.parseInt(tokens[2]),
+									ExamSeason.fromCsv(tokens[3]),
+									ExamType.valueOf(tokens[4]));
+							examAttachmentData = parent == null ? null
+									: examAttachmentTable.byExamAndPartNameAndQualifier(parent,
+											PCUtils.nullIfBlank(tokens[5]),
+											ExamAttachmentType.valueOf(tokens[6]));
+						}
 						if (examAttachmentData == null) {
-							emitter.send(SseEmitter.event().name("warning").data("Source attachment not found: " + source));
+							emitter.send(SseEmitter.event().name("warning").data("Parent exam attachment not found: " + source));
 							continue;
 						}
+						examPartData = examPartTable.load(new ExamPartData(examAttachmentData.getExamPartId()));
 					} else {
-						final String indexKey = IndexAttachmentResolver.key(section, subject, year, season, subtype, name, qualifier);
-						examAttachmentData = attachmentResolver.canonical(indexKey, name, qualifier, attachement);
+						examPartData = examPartTable.byExamAndPartName(examData, name);
+						if (examPartData == null) {
+							examPartData = examPartTable.insert(new ExamPartData(name));
+						}
+
+						final ExamAttachmentData slot = examAttachmentTable
+								.loadUniqueIfExists(new ExamAttachmentData(examPartData.getId(), qualifier))
+								.orElse(null);
+						if (slot == null) {
+							examAttachmentData = examAttachmentTable
+									.insert(new ExamAttachmentData(examPartData.getId(), qualifier, attachement));
+						} else {
+							slot.setLocation(attachement);
+							examAttachmentData = examAttachmentTable.update(slot);
+						}
 					}
 					examPartData = examPartTable.load(new ExamPartData(examAttachmentData.getExamPartId()));
 
