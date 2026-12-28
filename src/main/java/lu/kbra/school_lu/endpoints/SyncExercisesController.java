@@ -56,6 +56,7 @@ import lu.kbra.school_lu.db.table.ExerciseTagTable;
 import lu.kbra.school_lu.db.table.SectionTable;
 import lu.kbra.school_lu.db.table.SubjectTable;
 import lu.kbra.school_lu.db.table.TagTable;
+import lu.kbra.school_lu.service.IndexAttachmentResolver;
 import lu.kbra.school_lu.service.UserPermissionService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -231,6 +232,7 @@ public class SyncExercisesController {
 				final ExamPartExamTable examPartExamTable = transaction.use(this.examPartExamTable);
 				final ExamPartTable examPartTable = transaction.use(this.examPartTable);
 				final ExamAttachmentTable examAttachmentTable = transaction.use(this.examAttachmentTable);
+				final IndexAttachmentResolver attachmentResolver = new IndexAttachmentResolver(examPartTable, examAttachmentTable);
 
 				int index = 0;
 				for (final CSVRecord record : records) {
@@ -360,6 +362,7 @@ public class SyncExercisesController {
 							examAttachmentData = examAttachmentTable.update(slot);
 						}
 					}
+					examPartData = examPartTable.load(new ExamPartData(examAttachmentData.getExamPartId()));
 
 					final ExerciseData exerciseData = this.exerciseTable
 							.loadUniqueIfExistsElseInsert(new ExerciseData(examPartData.getId(), exerciseIndex));

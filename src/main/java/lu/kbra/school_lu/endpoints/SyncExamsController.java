@@ -45,6 +45,7 @@ import lu.kbra.school_lu.db.table.ExamPartTable;
 import lu.kbra.school_lu.db.table.ExamTable;
 import lu.kbra.school_lu.db.table.SectionTable;
 import lu.kbra.school_lu.db.table.SubjectTable;
+import lu.kbra.school_lu.service.IndexAttachmentResolver;
 import lu.kbra.school_lu.service.UserPermissionService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -229,6 +230,7 @@ public class SyncExamsController {
 				final ExamPartExamTable examPartExamTable = transaction.use(this.examPartExamTable);
 				final ExamPartTable examPartTable = transaction.use(this.examPartTable);
 				final ExamAttachmentTable examAttachmentTable = transaction.use(this.examAttachmentTable);
+				final IndexAttachmentResolver attachmentResolver = new IndexAttachmentResolver(examPartTable, examAttachmentTable);
 
 				int index = 0;
 				for (final CSVRecord record : records) {
@@ -366,6 +368,7 @@ public class SyncExamsController {
 						}
 						partsByReference.put(partKey, examPartData);
 					}
+					examPartData = examPartTable.load(new ExamPartData(examAttachmentData.getExamPartId()));
 
 					if (source == null && record.isMapped("Date")) {
 						final String rawDate = record.get("Date").strip();
