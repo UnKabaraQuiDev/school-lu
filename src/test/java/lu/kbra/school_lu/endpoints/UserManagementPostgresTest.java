@@ -53,7 +53,8 @@ class UserManagementPostgresTest {
 				"--pclib.db.postgres-main.name=" + database,
 				"--app.security.remember-me.sk=management-test",
 				"--app.grafana.issue-key=management-test-key",
-				"--app.grafana.issue-user=management-admin");
+				"--app.grafana.issue-user=management-admin",
+				"--TRUSTED_PROXY_REGEX=203[.]0[.]113[.]10|192[.]0[.]2[.]13");
 		connection = DriverManager.getConnection("jdbc:postgresql://127.0.0.1:" + port + "/" + database, "postgres", password);
 		mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(context.getBean("springSecurityFilterChain", Filter.class)).build();
 		management = context.getBean(UserManagementService.class);
@@ -95,6 +96,64 @@ class UserManagementPostgresTest {
 		var session = new MockHttpSession();
 		session.setAttribute("SPRING_SECURITY_CONTEXT", security);
 		return session;
+	}
+
+	@Test
+	void realHttpRequestsUseClientBeyondBothTrustedProxyHops() throws Exception {
+		int port = context.getEnvironment().getRequiredProperty("local.server.port", Integer.class);
+		var client = java.net.http.HttpClient.newHttpClient();
+		var limiter = context.getBean(IpRateLimiter.class);
+		for (String chain : List.of("198.51.100.81, 203.0.113.10, 192.0.2.13",
+				"198.51.100.82, 198.51.100.99, 203.0.113.10, 192.0.2.13",
+				"2001:db8::81, 203.0.113.10, 192.0.2.13")) {
+			var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + "/tags/list"))
+					.header("X-Forwarded-For", chain)
+					.header("X-Real-IP", "198.51.100.250")
+					.header("X-Forwarded-Proto", "https")
+					.GET()
+					.build();
+			assertEquals(200, client.send(request, java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode());
+		}
+		for (String expected : List.of("198.51.100.81", "198.51.100.99", "2001:db8::81"))
+			assertEquals(1,
+					limiter.snapshot(IpRateLimiter.Action.REQUEST, IpRateLimiter.Window.TEN_MINUTES, expected, "", 100)
+							.getFirst()
+							.current());
+		for (String absent : List.of("198.51.100.82", "198.51.100.250", "203.0.113.10", "192.0.2.13"))
+			assertTrue(limiter.snapshot(IpRateLimiter.Action.REQUEST, IpRateLimiter.Window.TEN_MINUTES, absent, "", 100).isEmpty());
+	}
+
+	@Test
+	void selectedUserHistoryIncludesUnnamedSharedPartsAndMatchingHistoryCount() throws Exception {
+		var user = account("history-selector");
+		var other = account("other-selector");
+		var temp = temporary.create();
+		long part = number("INSERT INTO exam_part(name) VALUES (NULL) RETURNING id");
+		long exercise = number("INSERT INTO exercise(exam_part_id,exercise_index) VALUES (" + part + ",1) RETURNING id");
+		try (var stmt = connection.createStatement()) {
+			stmt.executeUpdate("INSERT INTO section(name) VALUES ('sel-CI'),('sel-CB')");
+			stmt.executeUpdate("INSERT INTO subject(section_id,name) SELECT id,'ENGLA' FROM section WHERE name LIKE 'sel-%'");
+			stmt.executeUpdate(
+					"INSERT INTO exam(subject_id,year,season,subtype) SELECT id,2022,'SUMMER','NORMAL' FROM subject WHERE section_id IN (SELECT id FROM section WHERE name LIKE 'sel-%')");
+			stmt.executeUpdate("INSERT INTO exam_part_exam(exam_part_id,exam_id) SELECT " + part
+					+ ",id FROM exam WHERE subject_id IN (SELECT id FROM subject WHERE section_id IN (SELECT id FROM section WHERE name LIKE 'sel-%'))");
+		}
+		management.history(user.getId(), exercise, ExerciseStatus.SUCCESS, null, false, "test-admin");
+		management.history(temp.getId(), exercise, ExerciseStatus.FAILED, null, false, "test-admin");
+		var history = management.history(user.getId(), 0, 100, "test-admin");
+		assertEquals(1, history.size());
+		assertEquals("SUCCESS", history.getFirst().get("status"));
+		assertTrue(history.getFirst().get("exams").toString().contains("sel-CI/ENGLA/2022"));
+		assertTrue(history.getFirst().get("exams").toString().contains("sel-CB/ENGLA/2022"));
+		assertTrue(management.history(other.getId(), 0, 100, "test-admin").isEmpty());
+		assertEquals("FAILED", management.history(temp.getId(), 0, 100, "test-admin").getFirst().get("status"));
+		var search = management.search(user.getEmail(), "ALL", 0, 50, "test-admin").getFirst();
+		assertEquals(1L, ((Number) search.get("historyCount")).longValue());
+		assertTrue(search.get("label").toString().contains(user.getUsername()));
+		assertTrue(search.get("label").toString().contains("#" + user.getId()));
+		mvc.perform(grafana(get("/management/grafana/users/{id}/history", user.getId())))
+				.andExpect(status().isOk())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].userId").value(user.getId()));
 	}
 
 	@Test

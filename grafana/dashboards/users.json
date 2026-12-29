@@ -2,7 +2,7 @@
   "title": "school-lu users",
   "uid": "school-lu-users",
   "schemaVersion": 41,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "tags": [
     "school-lu",
@@ -74,20 +74,64 @@
       },
       {
         "name": "userId",
-        "label": "Selected user / session ID",
-        "type": "textbox",
-        "query": "0",
-        "current": {
-          "text": "0",
-          "value": "0"
+        "label": "Selected user / session",
+        "type": "query",
+        "datasource": {
+          "type": "marcusolsson-json-datasource",
+          "uid": "school-lu-users"
         },
-        "options": [
-          {
-            "text": "0",
-            "value": "0",
-            "selected": true
-          }
-        ]
+        "query": {
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "refId": "A",
+          "method": "GET",
+          "urlPath": "/users",
+          "params": [
+            [
+              "query",
+              "$query"
+            ],
+            [
+              "kind",
+              "$kind"
+            ],
+            [
+              "offset",
+              "$user_offset"
+            ],
+            [
+              "limit",
+              "50"
+            ]
+          ],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "Account",
+              "jsonPath": "$count($) > 0 ? $.label : \"No matching accounts\"",
+              "type": "string",
+              "language": "jsonata"
+            },
+            {
+              "name": "ID",
+              "jsonPath": "$count($) > 0 ? $map($, function($user) { $string($user.id) }) : \"0\"",
+              "type": "string",
+              "language": "jsonata"
+            }
+          ],
+          "experimentalVariableTextField": "Account",
+          "experimentalVariableValueField": "ID"
+        },
+        "refresh": 1,
+        "options": [],
+        "multi": false,
+        "includeAll": false,
+        "sort": 0,
+        "definition": "Accounts matching the email/username and kind filters"
       },
       {
         "name": "user_offset",
@@ -155,13 +199,13 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Search by email or username, then click the account ID to manage it. Temporary sessions are included. Confirmed changes are recorded in the audit trail. Refresh the dashboard after an action to see the result. Only the configured Grafana management user can access these panels."
+        "content": "Search by email or username, then choose the account in **Selected user / session**. The first matching account is selected automatically. Temporary sessions are included. Exercise records shows the history count for each account. Confirmed changes are recorded in the audit trail."
       }
     },
     {
       "id": 2,
       "title": "Users and temporary sessions",
-      "description": "Search matches email or username. Click an ID to select an account. Temporary sessions can be suspended and restored with the same controls; their credentials stay locked.",
+      "description": "Search matches email or username. The account selector follows the search results; click an ID or use the selector to choose a different account. Exercise records shows how many history entries belong to each account. Temporary sessions are included.",
       "type": "table",
       "datasource": {
         "type": "marcusolsson-json-datasource",
@@ -241,6 +285,12 @@
               "language": "jsonpath"
             },
             {
+              "name": "Exercise records",
+              "jsonPath": "$[*].historyCount",
+              "type": "number",
+              "language": "jsonpath"
+            },
+            {
               "name": "Created",
               "jsonPath": "$[*].createdAt",
               "type": "time",
@@ -288,7 +338,7 @@
                 "value": [
                   {
                     "title": "Manage this user / session",
-                    "url": "/d/school-lu-users/user-management?var-userId=${__value.raw}&var-query=${query:percentencode}&var-kind=${kind:percentencode}&var-user_offset=${user_offset}&var-history_offset=0",
+                    "url": "/d/school-lu-users/school-lu-users?var-userId=${__value.raw}&var-query=${query:percentencode}&var-kind=${kind:percentencode}&var-user_offset=${user_offset}&var-history_offset=0",
                     "targetBlank": false
                   }
                 ]

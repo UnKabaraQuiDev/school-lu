@@ -24,7 +24,9 @@ existing environment variables. No additional credentials or published ports
 are needed for Loki or Alloy.
 
 **User Management** is linked from the overview. Search by email or username,
-then click an account ID to select it. The dashboard includes registered accounts
+then choose the account in **Selected user / session**. The first matching
+account is selected automatically; the selector shows username, ID, and email.
+The **Exercise records** column shows each account's history count. The dashboard includes registered accounts
 and temporary sessions, permission grant/revoke controls, and exercise-history
 status and removal actions. Use the exercise ID editor to add a missing history
 entry. Edits use the current timestamp; the API also accepts an explicit ISO-8601
@@ -109,3 +111,13 @@ the live bar charts. Individual IPs and usernames are kept in the protected
 snapshot endpoint rather than Prometheus labels. Tracker-capacity rejections
 mean the existing 100,000-entry IP tracker was full. Deploy the backend and
 recreate Grafana to load these panels; the existing datasource and key are reused.
+
+Forwarded client IPs use Tomcat's native forwarding support. Restart Backend
+reads `vars.BACKEND_PROXY_1_IP` and `vars.BACKEND_PROXY_2_IP`, validates the
+addresses, and passes an exact `TRUSTED_PROXY_REGEX` to Compose. No proxy address
+is hardcoded in application configuration. `BACKEND_INTERNAL_IP` is also stored
+as an Actions repository variable for the backend CT address. The existing Nginx
+instances continue forwarding the chain; application rate limits use the client
+address resolved beyond both trusted hops. The forwarding behavior is covered by
+real HTTP integration tests for multiple hops and IPv6 clients. See the
+[Tomcat forwarding reference](https://tomcat.apache.org/tomcat-11.0-doc/config/valve.html#Remote_IP_Valve).
