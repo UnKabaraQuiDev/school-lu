@@ -59,8 +59,9 @@ public class UserManagementService {
 		String pattern = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
 		try (var c = users.getDatabase().use()) {
 			var result = rows(c,
-					"SELECT u.id,u.username,u.email,CASE WHEN " + TEMP + " THEN 'TEMPORARY' ELSE 'REGISTERED' END AS kind,"
-							+ "(NOT u.suspended AND (u.enabled OR " + TEMP
+					"SELECT u.id,u.username,u.email,u.username || ' (#' || u.id::text || ') — ' || u.email AS label,"
+							+ "(SELECT count(*) FROM user_exercise WHERE user_id=u.id) AS \"historyCount\",CASE WHEN " + TEMP
+							+ " THEN 'TEMPORARY' ELSE 'REGISTERED' END AS kind," + "(NOT u.suspended AND (u.enabled OR " + TEMP
 							+ ")) AS enabled,u.created_at AS \"createdAt\",u.last_login AS \"lastLogin\"," + "CASE WHEN " + TEMP
 							+ " THEN u.last_login + interval '30 days' END AS \"expiresAt\","
 							+ "COALESCE((SELECT string_agg(permission,', ' ORDER BY permission) FROM user_permission WHERE user_id=u.id),'') AS permissions "

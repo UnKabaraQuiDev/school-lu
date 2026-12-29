@@ -24,6 +24,12 @@ management:
         include: health,prometheus
 server:
   forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      remote-ip-header: X-Forwarded-For
+      protocol-header: X-Forwarded-Proto
+      # Supplied from Actions repository variables by Restart Backend.
+      trusted-proxies: ${TRUSTED_PROXY_REGEX:}
 
 spring:
   servlet:
