@@ -87,6 +87,12 @@ jobs:
 
             RUNNING_IMAGE="$(docker inspect --format '{{.Image}}' school-lu)"
             test "$RUNNING_IMAGE" = "$EXPECTED_IMAGE"
+            CONFIGURED_PROXY_REGEX="$(docker inspect --format '{{range .Config.Env}}{{if eq (index (split . "=") 0) "SERVER_TOMCAT_REMOTEIP_TRUSTED_PROXIES"}}{{index (split . "=") 1}}{{end}}{{end}}' school-lu)"
+            if [ "$CONFIGURED_PROXY_REGEX" != "$TRUSTED_PROXY_REGEX" ]; then
+              echo "The running backend is missing the configured proxy trust setting." >&2
+              exit 1
+            fi
+            echo "Verified forwarded-client IP configuration in the running backend"
             echo "Started revision $APP_GIT_REVISION ($RUNNING_IMAGE)"
 
             docker compose up -d --no-deps node-exporter
