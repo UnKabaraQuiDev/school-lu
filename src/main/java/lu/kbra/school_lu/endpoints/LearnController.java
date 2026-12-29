@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lu.kbra.school_lu.data.CurrentUser;
 import lu.kbra.school_lu.data.CurrentUser.Temporary;
 import lu.kbra.school_lu.data.ExerciseStatus;
+import lu.kbra.school_lu.data.LogType;
 import lu.kbra.school_lu.db.data.ExamData;
 import lu.kbra.school_lu.db.data.ExerciseData;
 import lu.kbra.school_lu.db.data.SubjectData;
@@ -48,6 +49,7 @@ import lu.kbra.school_lu.endpoints.ReturnTypes.NextExercise;
 import lu.kbra.school_lu.endpoints.ReturnTypes.Tag;
 import lu.kbra.school_lu.endpoints.ReturnTypes.TagBottleneck;
 import lu.kbra.school_lu.endpoints.ReturnTypes.YearRange;
+import lu.kbra.school_lu.service.AuditService;
 import lu.kbra.school_lu.service.UserConfigService;
 
 import jakarta.validation.Valid;
@@ -71,6 +73,7 @@ public class LearnController {
 	private final UserExerciseTable userExerciseTable;
 
 	private final UserConfigService userConfigService;
+	private final AuditService audit;
 
 	private final ObjectMapper objectMapper;
 
@@ -262,6 +265,10 @@ public class LearnController {
 			return ResponseEntity.badRequest().body(new ErrorBody("Invalid exercise id.", exerciseId));
 		}
 		this.userExerciseTable.updateIfExistsElseInsert(new UserExerciseData(userData.getId(), exerciseId, status));
+		this.audit.record(LogType.HISTORY_CHANGED,
+				"Exercise status updated",
+				"exerciseId=" + exerciseId + ", status=" + status,
+				userData.getId());
 		return ResponseEntity.accepted().build();
 	}
 

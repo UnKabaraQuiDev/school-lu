@@ -131,6 +131,10 @@ public class IssueController {
 				|| this.grafanaUser.isBlank() || !this.grafanaUser.equals(user)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
 		}
+		var context = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+		if (context != null)
+			context.setAttribute("audit.actor", "grafana:" + user, 0);
+
 	}
 
 	@PatchMapping("/{id}")

@@ -1,6 +1,6 @@
 {
   "uid": "school-lu-errors",
-  "title": "School-lu - errors",
+  "title": "School-lu errors",
   "schemaVersion": 41,
   "version": 1,
   "tags": [
@@ -19,6 +19,11 @@
       "title": "Overview",
       "type": "link",
       "url": "/d/school-lu/school-lu"
+    },
+    {
+      "title": "User Management",
+      "type": "link",
+      "url": "/d/school-lu-users/user-management"
     }
   ],
   "templating": {
@@ -184,6 +189,98 @@
         "enableLogDetails": true,
         "sortOrder": "Descending",
         "dedupStrategy": "none"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Account and management audit trail",
+      "description": "",
+      "type": "table",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-users"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 14
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "refId": "A",
+          "method": "GET",
+          "urlPath": "/logs",
+          "params": [
+            [
+              "limit",
+              "100"
+            ]
+          ],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "Time",
+              "jsonPath": "$[*].timestamp",
+              "type": "time",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Type",
+              "jsonPath": "$[*].type",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Title",
+              "jsonPath": "$[*].title",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Details",
+              "jsonPath": "$[*].details",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Actor",
+              "jsonPath": "$[*].actor",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Target user",
+              "jsonPath": "$[*].targetUserId",
+              "type": "number",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        }
       }
     }
   ]

@@ -28,7 +28,7 @@ class RateLimitFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain)
 			throws ServletException,
 				IOException {
-		final long wait = this.limiter.retryAfter(request.getRemoteAddr(), Action.REQUEST);
+		final long wait = this.limiter.retryAfter(request, Action.REQUEST);
 		if (wait > 0) {
 			// This filter runs before CorsFilter so even preflight requests are counted.
 			response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(wait));
@@ -36,6 +36,10 @@ class RateLimitFilter extends OncePerRequestFilter {
 			this.corsProcessor.processRequest(this.cors.getCorsConfiguration(request), request, response);
 			return;
 		}
-		chain.doFilter(request, response);
+		try {
+			chain.doFilter(request, response);
+		} finally {
+			this.limiter.observeIdentity(request);
+		}
 	}
 }

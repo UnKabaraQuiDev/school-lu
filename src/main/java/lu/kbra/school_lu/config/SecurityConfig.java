@@ -49,15 +49,19 @@ public class SecurityConfig {
 			final HttpSecurity http,
 			@Qualifier("corsConfigurationSource") final CorsConfigurationSource source,
 			final UserService userService,
+			final lu.kbra.school_lu.service.AuditService audit,
 			final IpRateLimiter limiter,
 			@Value("${app.security.remember-me.sk}") final String rememberMeSk)
 			throws Exception {
 		return http.addFilterBefore(new RateLimitFilter(limiter, source), CorsFilter.class)
+				.addFilterAfter(new AccountAccessFilter(userService),
+						org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
 				.cors(cors -> cors.configurationSource(source))
 				.csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
 						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
 						.ignoringRequestMatchers(
-								PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/issues/grafana/{id}/status")))
+								PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/issues/grafana/{id}/status"),
+								PathPatternRequestMatcher.withDefaults().matcher("/management/grafana/**")))
 				.authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health", "/actuator/prometheus")
 						.permitAll()
 						.requestMatchers("/login", "/register", "/logout", "/error", "/csrf", "/p/**")
@@ -71,6 +75,8 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/issues", "/ci/index/exams", "/ci/index/exercises")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/subjects/**", "/sections/list", "/tags/list", "/tags/*")
+						.permitAll()
+						.requestMatchers("/management/grafana/**")
 						.permitAll()
 						.anyRequest()
 						.authenticated())
@@ -87,6 +93,12 @@ public class SecurityConfig {
 						.permitAll())
 				.logout(logout -> logout.logoutSuccessHandler((request, response, authentication) -> {
 					if (authentication != null) {
+						var account = userService.optGet(authentication);
+						audit.recordAs(lu.kbra.school_lu.data.LogType.LOGOUT,
+								"User logged out",
+								"",
+								account.map(lu.kbra.school_lu.db.data.UserData::getId).orElse(null),
+								"user:" + account.map(user -> user.getId().toString()).orElse(authentication.getName()));
 						SecurityConfig.log.info("User: {} logged out from {} [{}]",
 								authentication.getName(),
 								request.getRemoteAddr(),

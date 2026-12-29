@@ -1,0 +1,950 @@
+{
+  "title": "school-lu users",
+  "uid": "school-lu-users",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "school-lu",
+    "users",
+    "administration"
+  ],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "links": [
+    {
+      "title": "Overview",
+      "type": "link",
+      "url": "/d/school-lu/school-lu"
+    },
+    {
+      "title": "Errors & Logs",
+      "type": "link",
+      "url": "/d/school-lu-errors/school-lu-errors"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "query",
+        "label": "Email / username",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "kind",
+        "label": "Account kind",
+        "type": "custom",
+        "query": "ALL,REGISTERED,TEMPORARY",
+        "current": {
+          "text": "ALL",
+          "value": "ALL"
+        },
+        "options": [
+          {
+            "text": "ALL",
+            "value": "ALL",
+            "selected": true
+          },
+          {
+            "text": "REGISTERED",
+            "value": "REGISTERED",
+            "selected": false
+          },
+          {
+            "text": "TEMPORARY",
+            "value": "TEMPORARY",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "userId",
+        "label": "Selected user / session ID",
+        "type": "textbox",
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "user_offset",
+        "label": "Users offset (50 per page)",
+        "type": "textbox",
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "history_offset",
+        "label": "History offset (100 per page)",
+        "type": "textbox",
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "exerciseId",
+        "label": "Exercise ID to add / edit",
+        "type": "textbox",
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "User Management",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Search by email or username, then click the account ID to manage it. Temporary sessions are included. Confirmed changes are recorded in the audit trail. Refresh the dashboard after an action to see the result. Only the configured Grafana management user can access these panels."
+      }
+    },
+    {
+      "id": 2,
+      "title": "Users and temporary sessions",
+      "description": "Search matches email or username. Click an ID to select an account. Temporary sessions can be suspended and restored with the same controls; their credentials stay locked.",
+      "type": "table",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-users"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 13
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "refId": "A",
+          "method": "GET",
+          "urlPath": "/users",
+          "params": [
+            [
+              "query",
+              "$query"
+            ],
+            [
+              "kind",
+              "$kind"
+            ],
+            [
+              "offset",
+              "$user_offset"
+            ],
+            [
+              "limit",
+              "50"
+            ]
+          ],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "ID",
+              "jsonPath": "$[*].id",
+              "type": "number",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Username",
+              "jsonPath": "$[*].username",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Email",
+              "jsonPath": "$[*].email",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Kind",
+              "jsonPath": "$[*].kind",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Access enabled",
+              "jsonPath": "$[*].enabled",
+              "type": "boolean",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Permissions",
+              "jsonPath": "$[*].permissions",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Created",
+              "jsonPath": "$[*].createdAt",
+              "type": "time",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Last active",
+              "jsonPath": "$[*].lastLogin",
+              "type": "time",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Expires",
+              "jsonPath": "$[*].expiresAt",
+              "type": "time",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Actions",
+              "jsonPath": "$[*].id",
+              "type": "number",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Manage this user / session",
+                    "url": "/d/school-lu-users/user-management?var-userId=${__value.raw}&var-query=${query:percentencode}&var-kind=${kind:percentencode}&var-user_offset=${user_offset}&var-history_offset=0",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actions"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "actions"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 460
+              },
+              {
+                "id": "actions",
+                "value": [
+                  {
+                    "type": "fetch",
+                    "title": "Enable",
+                    "confirmation": "Enable account #${__value.raw}?",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${__value.raw}/access",
+                      "body": "{\"enabled\":true}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Disable",
+                    "confirmation": "Disable account #${__value.raw}? Existing sessions lose access.",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${__value.raw}/access",
+                      "body": "{\"enabled\":false}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Permissions for user / session $userId",
+      "description": "",
+      "type": "table",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-users"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 13
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "refId": "A",
+          "method": "GET",
+          "urlPath": "/users/${userId}/permissions",
+          "params": [],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "Permission",
+              "jsonPath": "$[*].permission",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Granted",
+              "jsonPath": "$[*].granted",
+              "type": "boolean",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Actions",
+              "jsonPath": "$[*].permission",
+              "type": "string",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actions"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "actions"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 460
+              },
+              {
+                "id": "actions",
+                "value": [
+                  {
+                    "type": "fetch",
+                    "title": "Grant",
+                    "confirmation": "Grant ${__value.raw} to account #${userId}?",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/permissions",
+                      "body": "{\"permission\":\"${__value.raw}\",\"grant\":true}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Revoke",
+                    "confirmation": "Revoke ${__value.raw} from account #${userId}?",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/permissions",
+                      "body": "{\"permission\":\"${__value.raw}\",\"grant\":false}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Exercise history for user / session $userId",
+      "description": "Updates set the timestamp to now. Use the History offset to view older entries. Shared exam parts appear once per exercise.",
+      "type": "table",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-users"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 24,
+        "h": 15
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "refId": "A",
+          "method": "GET",
+          "urlPath": "/users/${userId}/history",
+          "params": [
+            [
+              "offset",
+              "$history_offset"
+            ],
+            [
+              "limit",
+              "100"
+            ]
+          ],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "Exercise ID",
+              "jsonPath": "$[*].exerciseId",
+              "type": "number",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Status",
+              "jsonPath": "$[*].status",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Timestamp",
+              "jsonPath": "$[*].timestamp",
+              "type": "time",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Exercise index",
+              "jsonPath": "$[*].exerciseIndex",
+              "type": "number",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Part",
+              "jsonPath": "$[*].partName",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Exams",
+              "jsonPath": "$[*].exams",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Actions",
+              "jsonPath": "$[*].exerciseId",
+              "type": "number",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actions"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "actions"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 460
+              },
+              {
+                "id": "actions",
+                "value": [
+                  {
+                    "type": "fetch",
+                    "title": "Success",
+                    "confirmation": "Set exercise #${__value.raw} to SUCCESS for account #${userId}? Timestamp will be set to now.",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/history/${__value.raw}",
+                      "body": "{\"status\":\"SUCCESS\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Failed",
+                    "confirmation": "Set exercise #${__value.raw} to FAILED for account #${userId}? Timestamp will be set to now.",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/history/${__value.raw}",
+                      "body": "{\"status\":\"FAILED\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Skip",
+                    "confirmation": "Set exercise #${__value.raw} to SKIP for account #${userId}? Timestamp will be set to now.",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/history/${__value.raw}",
+                      "body": "{\"status\":\"SKIP\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Remove",
+                    "confirmation": "Remove exercise #${__value.raw} from account #${userId} history?",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/history/${__value.raw}/remove",
+                      "body": "{}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Add / edit exercise $exerciseId for user / session $userId",
+      "description": "Enter an exercise ID above to add a missing history entry or restore a removed entry. Select a status to save it.",
+      "type": "table",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-users"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "refId": "A",
+          "method": "GET",
+          "urlPath": "/users/${userId}/history-entry/${exerciseId}",
+          "params": [],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "Exercise ID",
+              "jsonPath": "$[*].exerciseId",
+              "type": "number",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Status",
+              "jsonPath": "$[*].status",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Timestamp",
+              "jsonPath": "$[*].timestamp",
+              "type": "time",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Exercise index",
+              "jsonPath": "$[*].exerciseIndex",
+              "type": "number",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Part",
+              "jsonPath": "$[*].partName",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Actions",
+              "jsonPath": "$[*].exerciseId",
+              "type": "number",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actions"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "actions"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 460
+              },
+              {
+                "id": "actions",
+                "value": [
+                  {
+                    "type": "fetch",
+                    "title": "Success",
+                    "confirmation": "Set exercise #${__value.raw} to SUCCESS for account #${userId}? Timestamp will be set to now.",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/history/${__value.raw}",
+                      "body": "{\"status\":\"SUCCESS\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Failed",
+                    "confirmation": "Set exercise #${__value.raw} to FAILED for account #${userId}? Timestamp will be set to now.",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/history/${__value.raw}",
+                      "body": "{\"status\":\"FAILED\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Skip",
+                    "confirmation": "Set exercise #${__value.raw} to SKIP for account #${userId}? Timestamp will be set to now.",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/history/${__value.raw}",
+                      "body": "{\"status\":\"SKIP\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "type": "fetch",
+                    "title": "Remove",
+                    "confirmation": "Remove exercise #${__value.raw} from account #${userId} history?",
+                    "fetch": {
+                      "method": "POST",
+                      "url": "/api/datasources/proxy/uid/school-lu-users/users/${userId}/history/${__value.raw}/remove",
+                      "body": "{}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Audit trail for user / session $userId (0 = all)",
+      "description": "",
+      "type": "table",
+      "datasource": {
+        "type": "marcusolsson-json-datasource",
+        "uid": "school-lu-users"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "marcusolsson-json-datasource",
+            "uid": "school-lu-users"
+          },
+          "refId": "A",
+          "method": "GET",
+          "urlPath": "/logs",
+          "params": [
+            [
+              "userId",
+              "$userId"
+            ],
+            [
+              "limit",
+              "100"
+            ]
+          ],
+          "headers": [],
+          "body": "",
+          "cacheDurationSeconds": 0,
+          "fields": [
+            {
+              "name": "Time",
+              "jsonPath": "$[*].timestamp",
+              "type": "time",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Type",
+              "jsonPath": "$[*].type",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Title",
+              "jsonPath": "$[*].title",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Details",
+              "jsonPath": "$[*].details",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Actor",
+              "jsonPath": "$[*].actor",
+              "type": "string",
+              "language": "jsonpath"
+            },
+            {
+              "name": "Target user",
+              "jsonPath": "$[*].targetUserId",
+              "type": "number",
+              "language": "jsonpath"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        }
+      }
+    }
+  ]
+}

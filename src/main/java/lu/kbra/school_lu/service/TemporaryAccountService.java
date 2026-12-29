@@ -36,6 +36,8 @@ public class TemporaryAccountService {
 	private final UserTable users;
 	private final Clock clock;
 
+	private final AuditService audit;
+
 	public UserData create() {
 		for (int attempt = 0; attempt < 10; attempt++) {
 			final StringBuilder code = new StringBuilder();
@@ -48,7 +50,12 @@ public class TemporaryAccountService {
 			user.setEnabled(false);
 			user.setLastLogin(this.clock.instant());
 			try {
-				return this.users.insertAndReload(user);
+				final UserData saved = this.users.insertAndReload(user);
+				audit.record(lu.kbra.school_lu.data.LogType.ACCOUNT_CREATED,
+						"Temporary session created",
+						"userId=" + saved.getId(),
+						saved.getId());
+				return saved;
 			} catch (final DBException e) {
 				// Only a unique violation can be resolved by generating another code.
 				if (!(e.getCause() instanceof final SQLException sql) || !"23505".equals(sql.getSQLState())) {
@@ -60,7 +67,11 @@ public class TemporaryAccountService {
 	}
 
 	public UserData link(final String code) {
-		return this.users.byUsername(code).flatMap(this::active).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		final UserData user = this.users.byUsername(code)
+				.flatMap(this::active)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		audit.record(lu.kbra.school_lu.data.LogType.ACCOUNT_LINKED, "Temporary session linked", "userId=" + user.getId(), user.getId());
+		return user;
 	}
 
 	public String token(final UserData user) {
@@ -74,6 +85,7 @@ public class TemporaryAccountService {
 		}
 		return this.users.loadIfExists(new UserData(Long.parseLong(matcher.group(1))))
 				.filter(UserData::isFake)
+				.filter(candidate -> !candidate.isSuspended())
 				.filter(user -> MessageDigest.isEqual(value.getBytes(StandardCharsets.US_ASCII),
 						this.token(user).getBytes(StandardCharsets.US_ASCII)))
 				.flatMap(this::active);
@@ -82,7 +94,7 @@ public class TemporaryAccountService {
 	private Optional<UserData> active(final UserData user) {
 		final Instant now = this.clock.instant();
 		final Instant last = user.getLastLogin();
-		if (!user.isFake() || last == null || !last.plus(TemporaryAccountService.LIFETIME).isAfter(now)) {
+		if (!user.isFake() || user.isSuspended() || last == null || !last.plus(TemporaryAccountService.LIFETIME).isAfter(now)) {
 			return Optional.empty();
 		}
 		if (!last.isBefore(now.truncatedTo(ChronoUnit.DAYS))) {
@@ -95,6 +107,7 @@ public class TemporaryAccountService {
 			// A second device may already have renewed this account.
 			return this.users.loadIfExists(new UserData(user.getId()))
 					.filter(UserData::isFake)
+					.filter(candidate -> !candidate.isSuspended())
 					.filter(updated -> updated.getLastLogin().isAfter(now.minus(TemporaryAccountService.LIFETIME)));
 		}
 	}
@@ -104,6 +117,12 @@ public class TemporaryAccountService {
 		this.users.inactiveSince(this.clock.instant().minus(TemporaryAccountService.LIFETIME))
 				.stream()
 				.filter(UserData::isFake)
-				.forEach(this.users::deleteIfExists);
+				.forEach(user -> {
+					this.users.deleteIfExists(user);
+					audit.record(lu.kbra.school_lu.data.LogType.ACCOUNT_EXPIRED,
+							"Temporary session expired",
+							"userId=" + user.getId(),
+							user.getId());
+				});
 	}
 }

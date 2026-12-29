@@ -64,6 +64,7 @@ public class TrainingAccounts implements HandlerInterceptor {
 
 	private UserData attach(final HttpServletRequest request, final HttpServletResponse response, final UserData user) {
 		request.setAttribute(TrainingAccounts.ATTRIBUTE, user);
+		this.limiter.identify(request, user);
 		this.setCookie(request, response, this.accounts.token(user), (int) TemporaryAccountService.LIFETIME.toSeconds());
 		return user;
 	}

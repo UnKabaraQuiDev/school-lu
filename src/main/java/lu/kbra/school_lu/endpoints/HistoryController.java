@@ -25,6 +25,7 @@ import lu.kbra.pclib.PCUtils;
 import lu.kbra.school_lu.data.CurrentUser;
 import lu.kbra.school_lu.data.CurrentUser.Temporary;
 import lu.kbra.school_lu.data.ExerciseStatus;
+import lu.kbra.school_lu.data.LogType;
 import lu.kbra.school_lu.db.data.ExamData;
 import lu.kbra.school_lu.db.data.ExerciseData;
 import lu.kbra.school_lu.db.data.UserData;
@@ -39,6 +40,7 @@ import lu.kbra.school_lu.db.table.UserExerciseTable;
 import lu.kbra.school_lu.endpoints.ReturnTypes.Exam;
 import lu.kbra.school_lu.endpoints.ReturnTypes.ExerciseHistory;
 import lu.kbra.school_lu.endpoints.ReturnTypes.Tag;
+import lu.kbra.school_lu.service.AuditService;
 import lu.kbra.school_lu.service.UserConfigService;
 
 import jakarta.validation.constraints.NotEmpty;
@@ -63,6 +65,7 @@ public class HistoryController {
 	private final TagTable tagTable;
 
 	private final UserConfigService userConfigService;
+	private final AuditService audit;
 
 	private final ObjectMapper objectMapper;
 
@@ -152,9 +155,12 @@ public class HistoryController {
 	public ResponseEntity<?> removeExercise(
 			@CurrentUser(temporary = Temporary.CREATE) final UserData userData,
 			@Positive @PathVariable final long exerciseId) {
-		return this.userExerciseTable.deleteIfExists(new UserExerciseData(userData.getId(), exerciseId)).isPresent()
-				? ResponseEntity.accepted().build()
-				: ResponseEntity.noContent().build();
+		boolean removed = this.userExerciseTable.deleteIfExists(new UserExerciseData(userData.getId(), exerciseId)).isPresent();
+		this.audit.record(LogType.HISTORY_CHANGED,
+				"History entry removed",
+				"exerciseId=" + exerciseId + ", removed=" + removed,
+				userData.getId());
+		return removed ? ResponseEntity.accepted().build() : ResponseEntity.noContent().build();
 	}
 
 	@PatchMapping("/history/remove")
@@ -172,6 +178,10 @@ public class HistoryController {
 		}
 
 		this.userExerciseTable.deleteAll(existingExercises);
+		this.audit.record(LogType.HISTORY_CHANGED,
+				"History entries removed",
+				"exerciseIds=" + existingExercises.stream().map(UserExerciseData::getExerciseId).toList(),
+				userData.getId());
 
 		return ResponseEntity.ok(existingExercises.size());
 	}
